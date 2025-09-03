@@ -429,3 +429,263 @@ fn test_get_balance_caller_convenience() {
     );
     stop_cheat_caller_address(contract_address);
 }
+
+// ============== SETTLEMENT FUNCTION TESTS ==============
+
+#[test]
+fn test_settle_balance_success() {
+    let (dispatcher, contract_address, erc20_dispatcher) = __setup__();
+
+    // Create group with 2 members
+    start_cheat_caller_address(contract_address, CREATOR());
+    let group_id = dispatcher.create_group('Lagos Beach Trip');
+    dispatcher.add_member(group_id, MEMBER_1());
+
+    // CREATOR pays $20, so MEMBER_1 owes $10
+    dispatcher.add_expense(group_id, 2000, "Test expense"); // $20.00 in cents
+    stop_cheat_caller_address(contract_address);
+
+    // Check initial balances
+    let creator_balance = dispatcher.get_user_balance(CREATOR(), group_id);
+    let member1_balance = dispatcher.get_user_balance(MEMBER_1(), group_id);
+
+    assert(creator_balance > 0, 'Creator should be owed money');
+    assert(member1_balance < 0, 'Member1 should owe money');
+
+    // MEMBER_1 settles their balance
+    start_cheat_caller_address(contract_address, MEMBER_1());
+
+    // First approve contract to spend MEMBER_1's USDC
+    let debt_amount: felt252 = (-member1_balance).try_into().unwrap();
+    start_cheat_caller_address(erc20_dispatcher.contract_address, MEMBER_1());
+    erc20_dispatcher.approve(contract_address, debt_amount.into());
+    stop_cheat_caller_address(erc20_dispatcher.contract_address);
+
+    start_cheat_caller_address(contract_address, MEMBER_1());
+    let settled_amount = dispatcher.settle_balance(group_id);
+    stop_cheat_caller_address(contract_address);
+
+    // Verify MEMBER_1's balance is now zero
+    let new_member1_balance = dispatcher.get_user_balance(MEMBER_1(), group_id);
+    assert(new_member1_balance == 0, 'Member1 balance should be zero');
+
+    // Verify settled amount matches debt
+    assert!(settled_amount == debt_amount.into(), "Settled amount should match debt");
+}
+
+#[test]
+#[should_panic(expected: ('No balance to settle',))]
+fn test_settle_balance_no_debt() {
+    let (dispatcher, contract_address, _) = __setup__();
+
+    start_cheat_caller_address(contract_address, CREATOR());
+    let group_id = dispatcher.create_group('Lagos Beach Trip');
+    dispatcher.add_member(group_id, MEMBER_1());
+
+    // Add expense so CREATOR is owed money, not owing
+    dispatcher.add_expense(group_id, 2000, "Test expense");
+
+    // CREATOR tries to settle but has positive balance (is owed money)
+    dispatcher.settle_balance(group_id);
+    stop_cheat_caller_address(contract_address);
+}
+
+#[test]
+fn test_withdraw_balance_success() {
+    let (dispatcher, contract_address, erc20_dispatcher) = __setup__();
+
+    // Create group and add expense so CREATOR is owed money
+    start_cheat_caller_address(contract_address, CREATOR());
+    let group_id = dispatcher.create_group('Lagos Beach Trip');
+    dispatcher.add_member(group_id, MEMBER_1());
+    dispatcher.add_expense(group_id, 2000, "Test expense");
+    stop_cheat_caller_address(contract_address);
+
+    // MEMBER_1 settles first (puts money in contract)
+    let member1_balance = dispatcher.get_user_balance(MEMBER_1(), group_id);
+    let debt_amount: felt252 = (-member1_balance).try_into().unwrap();
+
+    start_cheat_caller_address(erc20_dispatcher.contract_address, MEMBER_1());
+    erc20_dispatcher.approve(contract_address, debt_amount.into());
+    stop_cheat_caller_address(erc20_dispatcher.contract_address);
+
+    start_cheat_caller_address(contract_address, MEMBER_1());
+    dispatcher.settle_balance(group_id);
+    stop_cheat_caller_address(contract_address);
+
+    // Now CREATOR can withdraw
+    let creator_balance = dispatcher.get_user_balance(CREATOR(), group_id);
+    let owed_amount: felt252 = creator_balance.into();
+
+    start_cheat_caller_address(contract_address, CREATOR());
+    let withdrawn_amount = dispatcher.withdraw_balance(group_id);
+    stop_cheat_caller_address(contract_address);
+
+    // Verify withdrawal
+    assert!(withdrawn_amount == owed_amount.into(), "Withdrawn amount should match owed");
+
+    let new_creator_balance = dispatcher.get_user_balance(CREATOR(), group_id);
+    assert(new_creator_balance == 0, 'Creator balance should be zero');
+}
+
+#[test]
+#[should_panic(expected: ('No balance to withdraw',))]
+fn test_withdraw_balance_no_credit() {
+    let (dispatcher, contract_address, _) = __setup__();
+
+    start_cheat_caller_address(contract_address, CREATOR());
+    let group_id = dispatcher.create_group('Lagos Beach Trip');
+    dispatcher.add_member(group_id, MEMBER_1());
+
+    // Add expense so MEMBER_1 owes money (negative balance)
+    dispatcher.add_expense(group_id, 2000, "Test expense");
+    stop_cheat_caller_address(contract_address);
+
+    // MEMBER_1 tries to withdraw but has negative balance
+    start_cheat_caller_address(contract_address, MEMBER_1());
+    dispatcher.withdraw_balance(group_id);
+    stop_cheat_caller_address(contract_address);
+}
+
+#[test]
+fn test_get_withdrawable_amount() {
+    let (dispatcher, contract_address, _) = __setup__();
+
+    start_cheat_caller_address(contract_address, CREATOR());
+    let group_id = dispatcher.create_group('Lagos Beach Trip');
+    dispatcher.add_member(group_id, MEMBER_1());
+    dispatcher.add_expense(group_id, 2000, "Test expense");
+    stop_cheat_caller_address(contract_address);
+
+    // CREATOR should have withdrawable amount
+    let creator_withdrawable = dispatcher.get_withdrawable_amount(CREATOR(), group_id);
+    let creator_balance: felt252 = dispatcher.get_user_balance(CREATOR(), group_id).into();
+
+    assert!(creator_withdrawable > 0, "Creator should have withdrawable amount");
+    assert!(
+        creator_withdrawable == creator_balance.into(),
+        "Withdrawable should match positive balance",
+    );
+
+    // MEMBER_1 should have zero withdrawable (they owe money)
+    let member1_withdrawable = dispatcher.get_withdrawable_amount(MEMBER_1(), group_id);
+    assert!(member1_withdrawable == 0, "Member1 should have no withdrawable amount");
+}
+
+#[test]
+fn test_is_group_settled_false() {
+    let (dispatcher, contract_address, _) = __setup__();
+
+    start_cheat_caller_address(contract_address, CREATOR());
+    let group_id = dispatcher.create_group('Lagos Beach Trip');
+    dispatcher.add_member(group_id, MEMBER_1());
+    dispatcher.add_expense(group_id, 2000, "Test expense");
+    stop_cheat_caller_address(contract_address);
+
+    // Group should not be settled (balances are not zero)
+    assert(!dispatcher.is_group_settled(group_id), 'Group should not be settled');
+}
+
+#[test]
+fn test_is_group_settled_true() {
+    let (dispatcher, contract_address, erc20_dispatcher) = __setup__();
+
+    start_cheat_caller_address(contract_address, CREATOR());
+    let group_id = dispatcher.create_group('Lagos Beach Trip');
+    dispatcher.add_member(group_id, MEMBER_1());
+    dispatcher.add_expense(group_id, 2000, "Test expense");
+    stop_cheat_caller_address(contract_address);
+
+    // Complete settlement process
+    let member1_balance = dispatcher.get_user_balance(MEMBER_1(), group_id);
+    let debt_amount: felt252 = (-member1_balance).try_into().unwrap();
+
+    println!("debt_amount: {}", debt_amount);
+
+    // MEMBER_1 settles
+    start_cheat_caller_address(erc20_dispatcher.contract_address, MEMBER_1());
+    erc20_dispatcher.approve(contract_address, debt_amount.into());
+    stop_cheat_caller_address(erc20_dispatcher.contract_address);
+
+    start_cheat_caller_address(contract_address, MEMBER_1());
+    dispatcher.settle_balance(group_id);
+    stop_cheat_caller_address(contract_address);
+
+    // CREATOR withdraws
+    start_cheat_caller_address(contract_address, CREATOR());
+    dispatcher.withdraw_balance(group_id);
+    stop_cheat_caller_address(contract_address);
+
+    // Now group should be settled
+    assert(dispatcher.is_group_settled(group_id), 'Group should be settled');
+}
+
+#[test]
+fn test_complex_settlement_scenario() {
+    let (dispatcher, contract_address, erc20_dispatcher) = __setup__();
+
+    // Create Lagos Beach Trip scenario: 4 members
+    start_cheat_caller_address(contract_address, CREATOR()); // Tolu
+    let group_id = dispatcher.create_group('Lagos Beach Trip');
+    dispatcher.add_member(group_id, MEMBER_1()); // Ife  
+    dispatcher.add_member(group_id, MEMBER_2()); // Chika
+    dispatcher.add_member(group_id, NON_CREATOR()); // Sarah
+
+    // Tolu pays $40 for Airbnb
+    dispatcher.add_expense(group_id, 4000, "Airbnb for 2 nights");
+    stop_cheat_caller_address(contract_address);
+
+    // Sarah pays $20 for Uber
+    start_cheat_caller_address(contract_address, NON_CREATOR());
+    dispatcher.add_expense(group_id, 2000, "Uber rides");
+    stop_cheat_caller_address(contract_address);
+
+    // Check final balances
+    let tolu_balance = dispatcher.get_user_balance(CREATOR(), group_id);
+    let ife_balance = dispatcher.get_user_balance(MEMBER_1(), group_id);
+    let chika_balance = dispatcher.get_user_balance(MEMBER_2(), group_id);
+    let sarah_balance = dispatcher.get_user_balance(NON_CREATOR(), group_id);
+
+    println!("Tolu balance: {}", tolu_balance); // Should be +$25
+    println!("Ife balance: {}", ife_balance); // Should be -$15
+    println!("Chika balance: {}", chika_balance); // Should be -$15  
+    println!("Sarah balance: {}", sarah_balance); // Should be +$5
+
+    // Verify math: Tolu +25, Sarah +5 = +30 | Ife -15, Chika -15 = -30 ✓
+    assert(
+        tolu_balance + sarah_balance + ife_balance + chika_balance == 0,
+        'Balances should sum to zero',
+    );
+
+    // Group should not be settled yet
+    assert!(!dispatcher.is_group_settled(group_id), "Group should not be settled initially");
+}
+
+#[test]
+#[should_panic(expected: ('No balance to settle',))]
+fn test_settle_zero_balance() {
+    let (dispatcher, contract_address, _) = __setup__();
+
+    start_cheat_caller_address(contract_address, CREATOR());
+    let group_id = dispatcher.create_group('Test Group');
+
+    // Don't add any expenses, so everyone has zero balance
+    dispatcher.settle_balance(group_id);
+}
+
+#[test]
+fn test_withdraw_before_anyone_settles() {
+    let (dispatcher, contract_address, erc20_dispatcher) = __setup__();
+
+    start_cheat_caller_address(contract_address, CREATOR());
+    let group_id = dispatcher.create_group('Test Group');
+    dispatcher.add_member(group_id, MEMBER_1());
+    dispatcher.add_expense(group_id, 1000, "Test");
+
+    println!("contract balance: {}", erc20_dispatcher.balance_of(contract_address));
+
+    // CREATOR is owed money, but no one has settled yet
+    // Contract has no USDC to pay out
+    dispatcher.withdraw_balance(group_id);
+    stop_cheat_caller_address(contract_address);
+}

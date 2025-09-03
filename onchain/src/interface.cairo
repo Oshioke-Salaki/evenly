@@ -10,7 +10,12 @@ pub trait IBrokeTogether<TContractState> {
     fn add_expense(
         ref self: TContractState, group_id: u256, amount: u256, description: ByteArray,
     ) -> u256;
-    //    fn settle_balance(ref self: TContractState, group_id: felt252);
+    fn settle_balance(ref self: TContractState, group_id: u256) -> u256;
+    fn withdraw_balance(ref self: TContractState, group_id: u256) -> u256;
+    fn get_withdrawable_amount(
+        self: @TContractState, user: ContractAddress, group_id: u256,
+    ) -> u256;
+    fn is_group_settled(self: @TContractState, group_id: u256) -> bool;
 
     fn is_group_member(self: @TContractState, group_id: u256, user: ContractAddress) -> bool;
     fn get_group_members(self: @TContractState, group_id: u256) -> Span<ContractAddress>;

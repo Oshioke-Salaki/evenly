@@ -9,7 +9,7 @@ pub mod BrokeTogether {
         Map, MutableVecTrait, StoragePathEntry, StoragePointerReadAccess, StoragePointerWriteAccess,
         Vec, VecTrait,
     };
-    use starknet::{ContractAddress, get_block_timestamp, get_caller_address};
+    use starknet::{ContractAddress, get_block_timestamp, get_caller_address, get_contract_address};
 
     #[storage]
     struct Storage {
@@ -27,6 +27,8 @@ pub mod BrokeTogether {
     pub enum Event {
         GroupCreated: GroupCreated,
         ExpenseAdded: ExpenseAdded,
+        BalanceSettled: BalanceSettled,
+        BalanceWithdrawn: BalanceWithdrawn,
     }
 
     #[derive(Drop, starknet::Event)]
@@ -48,6 +50,24 @@ pub mod BrokeTogether {
         amount: u256,
         description: ByteArray,
         timestamp: u64,
+    }
+
+    #[derive(Drop, starknet::Event)]
+    pub struct BalanceSettled {
+        #[key]
+        group_id: u256,
+        #[key]
+        user: ContractAddress,
+        amount: u256,
+    }
+
+    #[derive(Drop, starknet::Event)]
+    pub struct BalanceWithdrawn {
+        #[key]
+        group_id: u256,
+        #[key]
+        user: ContractAddress,
+        amount: u256,
     }
 
     #[constructor]
@@ -192,6 +212,80 @@ pub mod BrokeTogether {
             let expense = self.expenses.entry(expense_id).read();
             assert(expense.expense_id != 0, 'Expense does not exist');
             expense
+        }
+
+        fn settle_balance(ref self: ContractState, group_id: u256) -> u256 {
+            let caller = get_caller_address();
+            let user_balance = self.get_user_balance(caller, group_id);
+
+            // Only people who OWE money can settle
+            assert(user_balance < 0, 'No balance to settle');
+
+            let debt_amount: u128 = (-user_balance).try_into().unwrap(); // Convert to positive
+            let amount_u256: u256 = debt_amount.into();
+
+            // Transfer USDC from user to contract
+            self.token.read().transfer_from(caller, get_contract_address(), amount_u256);
+
+            // Set user's balance to 0
+            self.user_balances.entry((caller, group_id)).write(0);
+
+            // Emit event
+            self.emit(BalanceSettled { group_id, user: caller, amount: amount_u256 });
+
+            amount_u256
+        }
+
+        // Users who are OWED money withdraw from contract
+        fn withdraw_balance(ref self: ContractState, group_id: u256) -> u256 {
+            let caller = get_caller_address();
+            let user_balance = self.get_user_balance(caller, group_id);
+
+            println!("user_balance: {}", user_balance);
+
+            // Only people who are OWED money can withdraw
+            assert(user_balance > 0, 'No balance to withdraw');
+
+            let owed_amount: u128 = user_balance.try_into().unwrap();
+            let amount_u256: u256 = owed_amount.into();
+
+            // Transfer USDC from contract to user
+            self.token.read().transfer(caller, amount_u256);
+
+            // Set user's balance to 0
+            self.user_balances.entry((caller, group_id)).write(0);
+
+            // Emit event
+            self.emit(BalanceWithdrawn { group_id, user: caller, amount: amount_u256 });
+
+            amount_u256
+        }
+
+        // Check how much a user can withdraw
+        fn get_withdrawable_amount(
+            self: @ContractState, user: ContractAddress, group_id: u256,
+        ) -> u256 {
+            let balance = self.get_user_balance(user, group_id);
+            if balance > 0 {
+                let bal_u128: u128 = balance.try_into().unwrap();
+                bal_u128.into()
+            } else {
+                0 // User owes money or is even, nothing to withdraw
+            }
+        }
+
+        // Check if everyone in group has zero balance
+        fn is_group_settled(self: @ContractState, group_id: u256) -> bool {
+            let members = self._get_group_members(group_id);
+
+            for member in members {
+                let balance = self.get_user_balance(*member, group_id);
+                if balance != 0 {
+                    return false; // Someone still owes or is owed money
+                }
+            }
+
+            true
         }
     }
 
