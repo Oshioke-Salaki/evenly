@@ -11,7 +11,6 @@ pub trait IBrokeTogether<TContractState> {
         ref self: TContractState, group_id: u256, amount: u256, description: ByteArray,
     ) -> u256;
     fn settle_balance(ref self: TContractState, group_id: u256) -> u256;
-    fn withdraw_balance(ref self: TContractState, group_id: u256) -> u256;
     fn get_withdrawable_amount(
         self: @TContractState, user: ContractAddress, group_id: u256,
     ) -> u256;

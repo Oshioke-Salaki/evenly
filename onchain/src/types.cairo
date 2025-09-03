@@ -1,17 +1,15 @@
 use starknet::ContractAddress;
 
-#[derive(Drop, Serde, starknet::Store)]
+#[derive(Drop, Serde, starknet::Store, Copy)]
 pub struct Group {
     pub group_id: u256,
     pub name: felt252, // "Lagos Beach Trip"
     pub creator: ContractAddress,
-    // members: Array<ContractAddress>, // I'll think of another way to handle this, maybe a Vec
-    // token: ContractAddress, // this will be universal not just for a group
-    pub status: GroupStatus,
+    pub status: felt252, // GroupStatus
     pub created_at: u64,
-    pub total_expenses: u256,     // Track total expenses
-    pub total_owed: u256,         // Track total amount owed (sum of positive balances)
-    pub creditor_count: u32,      // Number of people owed money
+    pub total_expenses: u256, // Track total expenses
+    pub total_owed: u256, // Track total amount owed (sum of positive balances)
+    pub creditor_count: u32 // Number of people owed money
 }
 
 #[derive(Drop, Serde, starknet::Store, PartialEq)]
@@ -20,6 +18,28 @@ pub enum GroupStatus {
     Open,
     Closed,
 }
+
+impl GroupStatusIntoFelt252 of Into<GroupStatus, felt252> {
+    fn into(self: GroupStatus) -> felt252 {
+        match self {
+            GroupStatus::Open => 'Open',
+            GroupStatus::Closed => 'Closed',
+        }
+    }
+}
+
+impl Felt252TryIntoGroupStatus of TryInto<felt252, GroupStatus> {
+    fn try_into(self: felt252) -> Option<GroupStatus> {
+        if self == 'Open' {
+            Option::Some(GroupStatus::Open)
+        } else if self == 'Closed' {
+            Option::Some(GroupStatus::Closed)
+        } else {
+            Option::None
+        }
+    }
+}
+
 
 #[derive(Drop, Serde, starknet::Store, Clone)]
 pub struct Expense {
