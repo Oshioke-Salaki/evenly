@@ -238,6 +238,16 @@ pub mod BrokeTogether {
             // Set settler balance to 0
             self.user_balances.entry((caller, group_id)).write(0);
 
+                self.emit(
+        Event::BalanceSettled(
+            BalanceSettled {
+                group_id,
+                user: caller,
+                amount: debt_amount,
+            }
+        )
+    );
+
             debt_amount.into()
         }
 
