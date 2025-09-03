@@ -218,9 +218,7 @@ pub mod BrokeTogether {
             // Get all group members
             let members = self._get_group_members(group_id);
             let member_count: i128 = members.len().into();
-            let scaled_amount: u128 = expense_amount.try_into().unwrap()
-                * USDC_SCALE.into()
-                / 100_u128;
+            let scaled_amount: u128 = expense_amount.try_into().unwrap() * USDC_SCALE.into();
             let amount_i128: i128 = scaled_amount.try_into().unwrap();
 
             // Calculate split amount per person

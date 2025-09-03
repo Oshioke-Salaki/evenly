@@ -55,11 +55,6 @@ fn deploy_mock_token() -> (IERC20Dispatcher, ContractAddress) {
     (dispatcher, contract_address)
 }
 
-// Helper to convert dollars to cents (what users input)
-fn dollars_to_cents(dollars: u256) -> u256 {
-    dollars * 100 // $25.50 becomes 2550 cents
-}
-
 // ============== CREATE GROUP TESTS ==============
 
 #[test]
@@ -292,8 +287,8 @@ fn test_add_expense_success() {
     dispatcher.add_member(group_id, MEMBER_1());
     dispatcher.add_member(group_id, MEMBER_2());
 
-    // Add expense - Tolu pays $40.00 for Airbnb
-    let expense_id = dispatcher.add_expense(group_id, dollars_to_cents(40), "Airbnb for 2 nights");
+    // Add expense - Tolu pays 40 USDC for Airbnb
+    let expense_id = dispatcher.add_expense(group_id, 40, "Airbnb for 2 nights");
     stop_cheat_caller_address(contract_address);
 
     assert(expense_id == 1, 'Expense ID should be 1');
@@ -302,7 +297,7 @@ fn test_add_expense_success() {
     let expense = dispatcher.get_expense(expense_id);
     assert(expense.group_id == group_id, 'Wrong group ID');
     assert(expense.payer == CREATOR(), 'Wrong payer');
-    assert(expense.amount == dollars_to_cents(40), 'Wrong amount');
+    assert(expense.amount == 40, 'Wrong amount');
 }
 
 #[test]
@@ -316,7 +311,7 @@ fn test_add_expense_non_member() {
 
     // Try to add expense as non-member
     start_cheat_caller_address(contract_address, NON_CREATOR());
-    dispatcher.add_expense(group_id, dollars_to_cents(25), "Unauthorized expense");
+    dispatcher.add_expense(group_id, 25, "Unauthorized expense");
     stop_cheat_caller_address(contract_address);
 }
 
@@ -338,7 +333,7 @@ fn test_add_expense_empty_description() {
 
     start_cheat_caller_address(contract_address, CREATOR());
     let group_id = dispatcher.create_group('Lagos Beach Trip');
-    dispatcher.add_expense(group_id, dollars_to_cents(25), ""); // Empty description
+    dispatcher.add_expense(group_id, 25, ""); // Empty description
     stop_cheat_caller_address(contract_address);
 }
 
@@ -352,17 +347,17 @@ fn test_balance_calculation_simple() {
     let group_id = dispatcher.create_group('Lagos Beach Trip');
     dispatcher.add_member(group_id, MEMBER_1());
 
-    // CREATOR pays $20, split between 2 people = $10 each
-    dispatcher.add_expense(group_id, dollars_to_cents(20), "Uber rides");
+    // CREATOR pays 20 USDC, split between 2 people = 10 USDC each
+    dispatcher.add_expense(group_id, 20, "Uber rides");
     stop_cheat_caller_address(contract_address);
 
-    // CREATOR should be owed $10 (paid $20, owes $10)
+    // CREATOR should be owed 10 usdc (paid 20 usdc, owes 10 usdc)
     let creator_balance = dispatcher.get_user_balance(CREATOR(), group_id);
     let member1_balance = dispatcher.get_user_balance(MEMBER_1(), group_id);
 
-    // Expected: CREATOR = +$10, MEMBER_1 = -$10 (in USDC wei)
-    let expected_creator = 10_000_000_i128; // +$10 in USDC wei
-    let expected_member1 = -10_000_000_i128; // -$10 in USDC wei
+    // Expected: CREATOR = +10 usdc, MEMBER_1 = -10 usdc
+    let expected_creator = 10_000_000_i128;
+    let expected_member1 = -10_000_000_i128;
 
     assert(creator_balance == expected_creator, 'Creator balance wrong');
     assert(member1_balance == expected_member1, 'Member1 balance wrong');
@@ -376,18 +371,18 @@ fn test_balance_multiple_expenses() {
     let group_id = dispatcher.create_group('Lagos Beach Trip');
     dispatcher.add_member(group_id, MEMBER_1());
 
-    // CREATOR pays $40 for Airbnb
-    dispatcher.add_expense(group_id, dollars_to_cents(40), "Airbnb");
+    // CREATOR pays 40 usdc for Airbnb
+    dispatcher.add_expense(group_id, 40, "Airbnb");
     stop_cheat_caller_address(contract_address);
 
-    // MEMBER_1 pays $20 for Uber
+    // MEMBER_1 pays 20 usdc for Uber
     start_cheat_caller_address(contract_address, MEMBER_1());
-    dispatcher.add_expense(group_id, dollars_to_cents(20), "Uber rides");
+    dispatcher.add_expense(group_id, 20, "Uber rides");
     stop_cheat_caller_address(contract_address);
 
     // Final balances:
-    // CREATOR: +$20 from Airbnb, -$10 from Uber = +$10
-    // MEMBER_1: -$20 from Airbnb, +$10 from Uber = -$10
+    // CREATOR: 20 usdc from Airbnb, -10 from Uber = +10
+    // MEMBER_1: -20 usdc from Airbnb, +10 from Uber = -10
     let creator_balance = dispatcher.get_user_balance(CREATOR(), group_id);
     let member1_balance = dispatcher.get_user_balance(MEMBER_1(), group_id);
 
@@ -404,8 +399,8 @@ fn test_get_group_expenses() {
     start_cheat_caller_address(contract_address, CREATOR());
     let group_id = dispatcher.create_group('Lagos Beach Trip');
 
-    dispatcher.add_expense(group_id, dollars_to_cents(40), "Airbnb");
-    dispatcher.add_expense(group_id, dollars_to_cents(20), "Uber");
+    dispatcher.add_expense(group_id, 40, "Airbnb");
+    dispatcher.add_expense(group_id, 20, "Uber");
     stop_cheat_caller_address(contract_address);
 
     let expenses = dispatcher.get_group_expenses(group_id);
@@ -413,7 +408,7 @@ fn test_get_group_expenses() {
 
     // Verify first expense
     let expense1 = expenses.at(0);
-    assert(*expense1.amount == dollars_to_cents(40), 'Wrong amount for expense 1');
+    assert(*expense1.amount == 40, 'Wrong amount for expense 1');
 }
 
 #[test]
@@ -423,7 +418,7 @@ fn test_get_balance_caller_convenience() {
     start_cheat_caller_address(contract_address, CREATOR());
     let group_id = dispatcher.create_group('Lagos Beach Trip');
     dispatcher.add_member(group_id, MEMBER_1());
-    dispatcher.add_expense(group_id, dollars_to_cents(20), "Test expense");
+    dispatcher.add_expense(group_id, 20, "Test expense");
 
     // Test convenience function
     let balance_via_get_balance = dispatcher.get_balance(group_id);
