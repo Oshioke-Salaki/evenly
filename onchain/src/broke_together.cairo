@@ -306,13 +306,16 @@ pub mod BrokeTogether {
             members.span()
         }
 
+        // Amount in cents, will be converted to USDC wei
         fn _update_balances_after_expense(
             ref self: ContractState, group_id: u256, expense_amount: u256, payer: ContractAddress,
         ) {
             // Get all group members
             let members = self._get_group_members(group_id);
             let member_count: i128 = members.len().into();
-            let scaled_amount: u128 = expense_amount.try_into().unwrap() * USDC_SCALE.into();
+            let scaled_amount: u128 = expense_amount.try_into().unwrap()
+                * USDC_SCALE.into()
+                / 100_u128;
             let amount_i128: i128 = scaled_amount.try_into().unwrap();
 
             // Calculate split amount per person
