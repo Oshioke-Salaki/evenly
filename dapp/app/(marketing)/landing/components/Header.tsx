@@ -60,8 +60,16 @@ export function Header() {
             </button>
           </nav>
 
-          {/* Connect Wallet Button */}
-          <ConnectWalletButton size="sm" />
+          {/* Auth & Connect Wallet */}
+          <div className="flex items-center space-x-4">
+            <a
+              href="/login"
+              className="text-gray-700 hover:text-primary transition-colors duration-200 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md px-3 py-2 font-sans"
+            >
+              Login
+            </a>
+            <ConnectWalletButton size="sm" />
+          </div>
         </div>
       </div>
     </header>

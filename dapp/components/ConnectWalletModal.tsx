@@ -198,6 +198,20 @@ export default function SignupModal({ isOpen, onClose, onSignup }: SignupModalPr
                   'Create Account'
                 )}
               </Button>
+
+              {/* Login Link */}
+              <div className="text-center mt-4">
+                <p className="text-sm text-black/60">
+                  Already have an account?{' '}
+                  <a
+                    href="/login"
+                    className="text-primary hover:text-accent transition-colors duration-200 font-medium"
+                    onClick={handleClose}
+                  >
+                    Sign in
+                  </a>
+                </p>
+              </div>
             </form>
           )}
 
