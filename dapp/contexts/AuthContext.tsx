@@ -1,121 +1,69 @@
-'use client';
+"use client";
 
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { getBalanceOf } from "cavos-service-sdk";
+import { createContext, useContext, useState, ReactNode } from "react";
 
-interface User {
-  address: string;
-  username: string;
-  balance: number;
-  email?: string;
-}
+type User = {
+  user_id: string;
+  email: string;
+  wallet_address: string;
+};
 
-interface AuthContextType {
+type AuthContextType = {
   user: User | null;
-  isConnected: boolean;
-  isLoading: boolean;
-  connect: (email: string, password: string) => Promise<void>;
-  disconnect: () => void;
-  updateBalance: (newBalance: number) => void;
-  openConnectModal: () => void;
-  closeConnectModal: () => void;
-  isConnectModalOpen: boolean;
-}
+  setUser: (user: User | null) => void;
+  logout: () => void;
+  balance: {
+    balance: number;
+    balanceRaw: string;
+  } | null;
+  getBalance: () => Promise<void>;
+};
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-interface AuthProviderProps {
-  children: ReactNode;
-}
-
-export function AuthProvider({ children }: AuthProviderProps) {
+export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [isConnectModalOpen, setIsConnectModalOpen] = useState(false);
+  const [balance, setBalance] = useState<{
+    balance: number;
+    balanceRaw: string;
+  } | null>(null);
 
-  // Check for existing session on mount
-  useEffect(() => {
-    const savedUser = localStorage.getItem('brokeTogether_user');
-    if (savedUser) {
-      try {
-        setUser(JSON.parse(savedUser));
-      } catch (error) {
-        console.error('Error parsing saved user:', error);
-        localStorage.removeItem('brokeTogether_user');
-      }
-    }
-  }, []);
-
-  const connect = async (email: string, password: string) => {
-    setIsLoading(true);
-    
-    try {
-      // Simulate API call for authentication
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      // Mock user data (in real app, this would come from API)
-      const newUser: User = {
-        address: `0x${Math.random().toString(16).substring(2, 10)}...${Math.random().toString(16).substring(2, 6)}`,
-        username: email.split('@')[0],
-        balance: 1250.75,
-        email: email
-      };
-      
-      setUser(newUser);
-      localStorage.setItem('brokeTogether_user', JSON.stringify(newUser));
-      setIsConnectModalOpen(false);
-    } catch (error) {
-      console.error('Authentication failed:', error);
-      throw error;
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const disconnect = () => {
+  const logout = () => {
     setUser(null);
-    localStorage.removeItem('brokeTogether_user');
-    setIsConnectModalOpen(false);
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
   };
 
-  const updateBalance = (newBalance: number) => {
-    if (user) {
-      const updatedUser = { ...user, balance: newBalance };
-      setUser(updatedUser);
-      localStorage.setItem('brokeTogether_user', JSON.stringify(updatedUser));
+  const getBalance = async () => {
+    if (!user?.wallet_address) return;
+
+    try {
+      // TODO: Change to USDC
+      const bal = await getBalanceOf(
+        user.wallet_address,
+        "0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d",
+        "18",
+        process.env.NEXT_PUBLIC_CAVOS_ORG_SECRET!
+      );
+      setBalance(bal);
+      console.log("STRK Balance:", bal);
+    } catch (error) {
+      console.error("Balance check failed:", error);
     }
-  };
-
-  const openConnectModal = () => {
-    setIsConnectModalOpen(true);
-  };
-
-  const closeConnectModal = () => {
-    setIsConnectModalOpen(false);
-  };
-
-  const value: AuthContextType = {
-    user,
-    isConnected: !!user,
-    isLoading,
-    connect,
-    disconnect,
-    updateBalance,
-    openConnectModal,
-    closeConnectModal,
-    isConnectModalOpen
   };
 
   return (
-    <AuthContext.Provider value={value}>
+    <AuthContext.Provider
+      value={{ user, setUser, logout, balance, getBalance }}
+    >
       {children}
     </AuthContext.Provider>
   );
-}
+};
 
-export function useAuth() {
+export const useAuth = () => {
   const context = useContext(AuthContext);
-  if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
+  if (!context) throw new Error("useAuth must be used inside AuthProvider");
   return context;
-}
+};

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Mail, Lock, Check, Loader2, Eye, EyeOff } from "lucide-react";
 import {
   Modal,
@@ -15,14 +16,10 @@ import useCavos from "@/hooks/useCavos";
 interface SignupModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSignup: (email: string, password: string) => void;
 }
 
-export default function SignupModal({
-  isOpen,
-  onClose,
-  onSignup,
-}: SignupModalProps) {
+export default function SignupModal({ isOpen, onClose }: SignupModalProps) {
+  const router = useRouter();
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -77,13 +74,18 @@ export default function SignupModal({
       const result = await cavosAuth.signUp(
         "user1@example.com",
         "Sassword123",
-        process.env.NEXT_CAVOS_ORG_SECRET as string
+        process.env.NEXT_PUBLIC_CAVOS_ORG_SECRET!
       );
       console.log(result);
       console.log("Access token:", result.data.authData.accessToken);
 
       localStorage.setItem("accessToken", result.data.authData.accessToken);
       localStorage.setItem("refreshToken", result.data.authData.refreshToken);
+
+      // ✅ Redirect if signup was successful
+      if (result.success) {
+        router.push("/login");
+      }
 
       return result;
     } catch (err) {
@@ -92,20 +94,6 @@ export default function SignupModal({
       setIsSigningUp(false);
       setFormData({ email: "", password: "", confirmPassword: "" });
     }
-
-    // // Simulate account creation process
-    // await new Promise(resolve => setTimeout(resolve, 2000));
-
-    // setSignupStep('success');
-    // onSignup(formData.email, formData.password);
-
-    // // Close modal after success
-    // setTimeout(() => {
-    //   onClose();
-    //   setSignupStep('form');
-    //   setIsSigningUp(false);
-    //   setFormData({ email: '', password: '', confirmPassword: '' });
-    // }, 1500);
   };
 
   const handleClose = () => {
@@ -257,7 +245,7 @@ export default function SignupModal({
               {/* Login Link */}
               <div className="text-center mt-4">
                 <p className="text-sm text-black/60">
-                  Already have an account?{' '}
+                  Already have an account?{" "}
                   <a
                     href="/login"
                     className="text-primary hover:text-accent transition-colors duration-200 font-medium"

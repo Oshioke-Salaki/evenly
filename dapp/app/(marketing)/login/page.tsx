@@ -1,32 +1,51 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import Link from 'next/link';
-import { Section } from '../landing/components/Section';
+import { useState } from "react";
+import Link from "next/link";
+import { Section } from "../landing/components/Section";
+import useCavos from "@/hooks/useCavos";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/contexts/AuthContext";
 
 export default function LoginPage() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const { cavosAuth } = useCavos();
+  const router = useRouter();
+  const { setUser } = useAuth();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    setError('');
+    setError("");
 
     // TODO: Implement actual authentication logic
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      // For now, just log the credentials (remove in production)
-      console.log('Login attempt:', { email, password });
-      
-      // Redirect to dashboard on success
-      window.location.href = '/dashboard';
+      const result = await cavosAuth.signIn(
+        "user1@example.com",
+        "Sassword123",
+        process.env.NEXT_PUBLIC_CAVOS_ORG_SECRET!
+      );
+
+      setUser({
+        user_id: result.data.user_id,
+        email: result.data.email,
+        wallet_address: result.data.wallet.address,
+      });
+
+      // Store new tokens
+      localStorage.setItem("accessToken", result.data.authData.access_token);
+      localStorage.setItem("refreshToken", result.data.authData.refresh_token);
+
+      if (result.success) {
+        router.push("/dashboard");
+      }
+
+      return result;
     } catch (err) {
-      setError('Invalid email or password. Please try again.');
+      setError("Invalid email or password. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -69,18 +88,14 @@ export default function LoginPage() {
       <Section className="relative z-10 flex items-center justify-center min-h-[calc(100vh-4rem)]">
         <div className="w-full max-w-lg">
           <div className="bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl p-10 border border-white/20 relative overflow-hidden">
-            {/* Card Background Pattern */}
-            <div className="absolute inset-0 bg-gradient-to-br from-white/50 to-white/30 rounded-3xl"></div>
-            <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-primary/10 to-transparent rounded-bl-full"></div>
-            <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-accent/10 to-transparent rounded-tr-full"></div>
             {/* Header */}
             <div className="relative z-10 text-center mb-8">
-             
               <h2 className="text-4xl font-bold mb-3 bg-gradient-to-r from-background to-accent bg-clip-text text-transparent">
                 Welcome Back
               </h2>
               <p className="text-gray-600 font-sans text-lg">
-                Ready to manage your finances <span className="text-primary font-medium">together</span>?
+                Ready to manage your finances{" "}
+                <span className="text-primary font-medium">together</span>?
               </p>
             </div>
 
@@ -94,7 +109,10 @@ export default function LoginPage() {
             {/* Form */}
             <form onSubmit={handleSubmit} className="relative z-10 space-y-5">
               <div>
-                <label htmlFor="email" className="block text-sm font-medium  mb-2 font-sans">
+                <label
+                  htmlFor="email"
+                  className="block text-sm font-medium  mb-2 font-sans"
+                >
                   Email Address
                 </label>
                 <input
@@ -103,13 +121,16 @@ export default function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  className="w-full px-4 py-3 text-lg border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 font-sans"
+                  className="w-full px-4 py-3 text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 font-sans"
                   placeholder="Enter your email"
                 />
               </div>
 
               <div>
-                <label htmlFor="password" className="block text-sm font-medium  mb-2 font-sans">
+                <label
+                  htmlFor="password"
+                  className="block text-sm font-medium  mb-2 font-sans"
+                >
                   Password
                 </label>
                 <input
@@ -118,18 +139,20 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  className="w-full px-4 py-3 text-lg border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 font-sans"
+                  className="w-full px-4 py-3 text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 font-sans"
                   placeholder="Enter your password"
                 />
               </div>
 
-              <div className="flex items-center justify-between">
+              {/* <div className="flex items-center justify-between">
                 <label className="flex items-center">
                   <input
                     type="checkbox"
                     className="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary"
                   />
-                  <span className="ml-2 text-sm text-gray-600 font-sans">Remember me</span>
+                  <span className="ml-2 text-sm text-gray-600 font-sans">
+                    Remember me
+                  </span>
                 </label>
                 <Link
                   href="/forgot-password"
@@ -137,21 +160,21 @@ export default function LoginPage() {
                 >
                   Forgot password?
                 </Link>
-              </div>
+              </div> */}
 
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full bg-primary text-white py-4 px-6 text-lg rounded-lg font-medium hover:bg-primary/90 focus:ring-2 focus:ring-primary focus:ring-offset-2 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed font-sans"
+                className="w-full bg-primary text-white py-3 px-6 text-base rounded-lg font-medium hover:bg-primary/90 focus:ring-2 focus:ring-primary focus:ring-offset-2 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed font-sans"
               >
-                {isLoading ? 'Signing In...' : 'Sign In'}
+                {isLoading ? "Signing In..." : "Sign In"}
               </button>
             </form>
 
             {/* Footer */}
             <div className="mt-8 text-center">
               <p className="text-gray-600 font-sans">
-                Don't have an account?{' '}
+                Don't have an account?{" "}
                 <Link
                   href="/signup"
                   className="text-primary hover:text-accent transition-colors duration-200 font-medium"
@@ -160,7 +183,6 @@ export default function LoginPage() {
                 </Link>
               </p>
             </div>
-
           </div>
         </div>
       </Section>

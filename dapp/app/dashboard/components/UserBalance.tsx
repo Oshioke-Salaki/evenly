@@ -1,23 +1,29 @@
-'use client';
+"use client";
 
-import { DollarSign, TrendingUp, ArrowUpRight, ArrowDownRight } from 'lucide-react';
-import { useAuth } from '@/contexts/AuthContext';
+import {
+  DollarSign,
+  TrendingUp,
+  ArrowUpRight,
+  ArrowDownRight,
+} from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
+import { formatBalance } from "@/lib/utils";
+import { useEffect } from "react";
 
 export default function UserBalance() {
-  const { user } = useAuth();
+  const { user, balance, getBalance } = useAuth();
+
+  useEffect(() => {
+    if (!balance) {
+      getBalance();
+    }
+  }, [balance, getBalance]);
 
   if (!user) {
     return null;
   }
-  const formatBalance = (amount: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(amount);
-  };
 
+  console.log(user);
   return (
     <div className="balance-card financial-card p-8 relative overflow-hidden">
       {/* Background Pattern */}
@@ -25,7 +31,7 @@ export default function UserBalance() {
         <div className="absolute top-0 right-0 w-32 h-32 bg-red-500 rounded-full blur-3xl"></div>
         <div className="absolute bottom-0 left-0 w-24 h-24 bg-red-500 rounded-full blur-2xl"></div>
       </div>
-      
+
       <div className="relative z-10">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
@@ -34,12 +40,8 @@ export default function UserBalance() {
               <DollarSign className="w-7 h-7 text-white" />
             </div>
             <div>
-              <h3 className="text-lg font-semibold text-black">
-                USDC Balance
-              </h3>
-              <p className="text-sm text-black/60">
-                Available Balance
-              </p>
+              <h3 className="text-lg font-semibold text-black">USDC Balance</h3>
+              <p className="text-sm text-black/60">Available Balance</p>
             </div>
           </div>
 
@@ -48,20 +50,18 @@ export default function UserBalance() {
               <TrendingUp className="w-4 h-4" />
               <span className="text-sm font-semibold">+2.4%</span>
             </div>
-            <p className="text-xs text-black/50 mt-1">
-              Last 24h
-            </p>
+            <p className="text-xs text-black/50 mt-1">Last 24h</p>
           </div>
         </div>
 
         {/* Balance Display */}
         <div className="mb-8">
-                      <p className="text-4xl font-bold text-black mb-2">
-              {formatBalance(user.balance)}
-            </p>
-            <p className="text-black/60 text-sm">
-              ≈ {formatBalance(user.balance)} USDC
-            </p>
+          <p className="text-4xl font-bold text-black mb-2">
+            {formatBalance(balance?.balance || 0)}
+          </p>
+          <p className="text-black/60 text-sm">
+            ≈ {formatBalance(balance?.balance || 0)}
+          </p>
         </div>
 
         {/* Quick Actions */}

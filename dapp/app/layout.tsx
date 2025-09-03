@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { AuthProvider } from "@/contexts/AuthContext";
-import GlobalConnectModal from "@/components/GlobalConnectModal";
 
 export const metadata: Metadata = {
   title: "BrokeTogether",
@@ -16,10 +15,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="">
-        <AuthProvider>
-          {children}
-          <GlobalConnectModal />
-        </AuthProvider>
+        <AuthProvider>{children}</AuthProvider>
       </body>
     </html>
   );

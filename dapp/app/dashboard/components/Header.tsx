@@ -1,15 +1,33 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { Wallet, User, LogOut, ChevronDown, Plus, Copy, Eye, DollarSign } from 'lucide-react';
-import { useAuth } from '@/contexts/AuthContext';
-import AddFundsModal from '@/components/AddFundsModal';
+import { useEffect, useState } from "react";
+import {
+  Wallet,
+  User,
+  LogOut,
+  ChevronDown,
+  Plus,
+  Copy,
+  Eye,
+  DollarSign,
+} from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
+import AddFundsModal from "@/components/AddFundsModal";
+import { formatBalance } from "@/lib/utils";
 
 export default function Header() {
-  const { user, disconnect, openConnectModal } = useAuth();
+  const { user, logout, balance, getBalance } = useAuth();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [copySuccess, setCopySuccess] = useState<string | null>(null);
   const [isAddFundsModalOpen, setIsAddFundsModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (!balance) {
+      getBalance();
+    }
+  }, [balance, getBalance]);
+
+  console.log(balance);
 
   if (!user) {
     return (
@@ -21,14 +39,12 @@ export default function Header() {
               <div className="w-10 h-10 bg-red-500 rounded-2xl flex items-center justify-center shadow-lg">
                 <span className="text-white font-bold text-lg">B</span>
               </div>
-              <h1 className="text-xl font-bold text-black">
-                BrokeTogether
-              </h1>
+              <h1 className="text-xl font-bold text-black">BrokeTogether</h1>
             </div>
 
             {/* Connect Button */}
             <button
-              onClick={openConnectModal}
+              // onClick={openConnectModal}
               className="bg-red-500 hover:bg-red-600 text-white px-6 py-3 rounded-2xl font-medium transition-all duration-200 hover:scale-105"
             >
               Connect Wallet
@@ -43,22 +59,13 @@ export default function Header() {
     return `${address.slice(0, 6)}...${address.slice(-4)}`;
   };
 
-  const formatBalance = (amount: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(amount);
-  };
-
   const handleCopy = async (text: string, type: string) => {
     try {
       await navigator.clipboard.writeText(text);
       setCopySuccess(type);
       setTimeout(() => setCopySuccess(null), 2000);
     } catch (err) {
-      console.error('Failed to copy: ', err);
+      console.error("Failed to copy: ", err);
     }
   };
 
@@ -69,12 +76,12 @@ export default function Header() {
 
   const handleViewBalance = () => {
     // TODO: Implement view balance functionality
-    console.log('View balance clicked');
+    console.log("View balance clicked");
     setIsProfileOpen(false);
   };
 
   const handleDisconnect = () => {
-    disconnect();
+    logout();
     setIsProfileOpen(false);
   };
 
@@ -87,29 +94,28 @@ export default function Header() {
             <div className="w-10 h-10 bg-red-500 rounded-2xl flex items-center justify-center shadow-lg">
               <span className="text-white font-bold text-lg">B</span>
             </div>
-            <h1 className="text-xl font-bold text-black">
-              BrokeTogether
-            </h1>
+            <h1 className="text-xl font-bold text-black">BrokeTogether</h1>
           </div>
 
           {/* Wallet/Profile Section */}
           <div className="relative">
             <button
               onClick={() => setIsProfileOpen(!isProfileOpen)}
-              className="flex items-center space-x-3 bg-white border border-black/20 rounded-2xl px-4 py-3 hover:bg-red-50 transition-all duration-200 group"
+              className="flex items-center space-x-2 bg-white border border-black/20 rounded-lg px-4 py-2 hover:bg-red-50 transition-all duration-200 group"
             >
-              <div className="w-10 h-10 bg-red-500 rounded-full flex items-center justify-center">
-                <Wallet className="w-5 h-5 text-white" />
+              <div className="w-7 h-7 bg-red-500 rounded-full flex items-center justify-center">
+                <Wallet className="w-3 h-3 text-white" />
               </div>
               <div className="text-left">
                 <p className="text-sm font-medium text-black">
-                  {formatAddress(user.address)}
-                </p>
-                <p className="text-xs text-black/60">
-                  Connected
+                  {formatAddress(user.wallet_address)}
                 </p>
               </div>
-              <ChevronDown className={`w-4 h-4 text-black/60 transition-transform duration-200 ${isProfileOpen ? 'rotate-180' : ''}`} />
+              <ChevronDown
+                className={`w-4 h-4 text-black/60 transition-transform duration-200 ${
+                  isProfileOpen ? "rotate-180" : ""
+                }`}
+              />
             </button>
 
             {/* Profile Dropdown */}
@@ -119,10 +125,12 @@ export default function Header() {
                 <div className="px-4 py-3 border-b border-black/20">
                   <div className="flex items-center justify-between mb-2">
                     <p className="text-sm font-medium text-black">
-                      {user.username}
+                      {/* {user.username} */}
+                      Oshioke.stark
                     </p>
                     <button
-                      onClick={() => handleCopy(user.username, 'username')}
+                      // onClick={() => handleCopy(user.username, "username")}
+                      onClick={() => handleCopy("Oshioke.stark", "username")}
                       className="p-1 hover:bg-gray-100 rounded-md transition-colors duration-200"
                       title="Copy username"
                     >
@@ -131,10 +139,10 @@ export default function Header() {
                   </div>
                   <div className="flex items-center justify-between">
                     <p className="text-xs text-black/60 font-mono">
-                      {formatAddress(user.address)}
+                      {formatAddress(user.wallet_address)}
                     </p>
                     <button
-                      onClick={() => handleCopy(user.address, 'address')}
+                      onClick={() => handleCopy(user.wallet_address, "address")}
                       className="p-1 hover:bg-gray-100 rounded-md transition-colors duration-200"
                       title="Copy address"
                     >
@@ -143,7 +151,9 @@ export default function Header() {
                   </div>
                   {copySuccess && (
                     <p className="text-xs text-green-600 mt-1">
-                      {copySuccess === 'username' ? 'Username copied!' : 'Address copied!'}
+                      {copySuccess === "username"
+                        ? "Username copied!"
+                        : "Address copied!"}
                     </p>
                   )}
                 </div>
@@ -152,11 +162,14 @@ export default function Header() {
                 <div className="px-4 py-3 border-b border-black/20">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-2">
-                      <DollarSign className="w-4 h-4 text-black/60" />
-                      <span className="text-sm font-medium text-black">Balance</span>
+                      {/* <DollarSign className="w-4 h-4 text-black/60" /> */}
+                      💰
+                      <span className="text-sm font-medium text-black">
+                        Balance
+                      </span>
                     </div>
                     <span className="text-sm font-semibold text-black">
-                      {formatBalance(user.balance)}
+                      {formatBalance(balance!.balance || 0)}
                     </span>
                   </div>
                 </div>
@@ -169,17 +182,7 @@ export default function Header() {
                   >
                     <Plus className="w-4 h-4 text-black/60 group-hover:text-red-500" />
                     <span className="text-sm text-black/60 group-hover:text-red-500">
-                      Add Money
-                    </span>
-                  </button>
-
-                  <button
-                    onClick={handleViewBalance}
-                    className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-gray-50 transition-colors duration-200 group"
-                  >
-                    <Eye className="w-4 h-4 text-black/60 group-hover:text-black" />
-                    <span className="text-sm text-black/60 group-hover:text-black">
-                      View Full Balance
+                      Add funds
                     </span>
                   </button>
 
@@ -189,7 +192,7 @@ export default function Header() {
                   >
                     <LogOut className="w-4 h-4 text-black/60 group-hover:text-red-500" />
                     <span className="text-sm text-black/60 group-hover:text-red-500">
-                      Disconnect Wallet
+                      Logout
                     </span>
                   </button>
                 </div>
@@ -201,7 +204,7 @@ export default function Header() {
 
       {/* Backdrop for mobile */}
       {isProfileOpen && (
-        <div 
+        <div
           className="fixed inset-0 z-30 md:hidden"
           onClick={() => setIsProfileOpen(false)}
         />
@@ -212,7 +215,7 @@ export default function Header() {
         <AddFundsModal
           isOpen={isAddFundsModalOpen}
           onClose={() => setIsAddFundsModalOpen(false)}
-          walletAddress={user.address}
+          walletAddress={user.wallet_address}
         />
       )}
     </header>
