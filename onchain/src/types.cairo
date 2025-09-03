@@ -9,6 +9,9 @@ pub struct Group {
     // token: ContractAddress, // this will be universal not just for a group
     pub status: GroupStatus,
     pub created_at: u64,
+    pub total_expenses: u256,     // Track total expenses
+    pub total_owed: u256,         // Track total amount owed (sum of positive balances)
+    pub creditor_count: u32,      // Number of people owed money
 }
 
 #[derive(Drop, Serde, starknet::Store, PartialEq)]
