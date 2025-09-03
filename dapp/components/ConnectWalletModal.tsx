@@ -1,15 +1,16 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { Mail, Lock, Check, Loader2, Eye, EyeOff } from 'lucide-react';
+import { useState } from "react";
+import { Mail, Lock, Check, Loader2, Eye, EyeOff } from "lucide-react";
 import {
   Modal,
   ModalContent,
   ModalDescription,
   ModalHeader,
   ModalTitle,
-} from '@/components/ui/modal';
-import { Button } from '@/components/ui/button';
+} from "@/components/ui/modal";
+import { Button } from "@/components/ui/button";
+import useCavos from "@/hooks/useCavos";
 
 interface SignupModalProps {
   isOpen: boolean;
@@ -17,37 +18,47 @@ interface SignupModalProps {
   onSignup: (email: string, password: string) => void;
 }
 
-export default function SignupModal({ isOpen, onClose, onSignup }: SignupModalProps) {
+export default function SignupModal({
+  isOpen,
+  onClose,
+  onSignup,
+}: SignupModalProps) {
   const [formData, setFormData] = useState({
-    email: '',
-    password: '',
-    confirmPassword: ''
+    email: "",
+    password: "",
+    confirmPassword: "",
   });
+  const { cavosAuth } = useCavos();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isSigningUp, setIsSigningUp] = useState(false);
-  const [signupStep, setSignupStep] = useState<'form' | 'creating' | 'success'>('form');
-  const [errors, setErrors] = useState<{[key: string]: string}>({});
+  const [signupStep, setSignupStep] = useState<"form" | "creating" | "success">(
+    "form"
+  );
+  const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
   const validateForm = () => {
-    const newErrors: {[key: string]: string} = {};
+    const newErrors: { [key: string]: string } = {};
 
     if (!formData.email) {
-      newErrors.email = 'Email is required';
+      newErrors.email = "Email is required";
     } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = 'Please enter a valid email';
+      newErrors.email = "Please enter a valid email";
     }
 
     if (!formData.password) {
-      newErrors.password = 'Password is required';
+      newErrors.password = "Password is required";
     } else if (formData.password.length < 8) {
-      newErrors.password = 'Password must be at least 8 characters';
+      newErrors.password = "Password must be at least 8 characters";
+    } else if (!/[A-Z]/.test(formData.password)) {
+      newErrors.password =
+        "Password must contain at least one uppercase letter";
     }
 
     if (!formData.confirmPassword) {
-      newErrors.confirmPassword = 'Please confirm your password';
+      newErrors.confirmPassword = "Please confirm your password";
     } else if (formData.password !== formData.confirmPassword) {
-      newErrors.confirmPassword = 'Passwords do not match';
+      newErrors.confirmPassword = "Passwords do not match";
     }
 
     setErrors(newErrors);
@@ -55,34 +66,54 @@ export default function SignupModal({ isOpen, onClose, onSignup }: SignupModalPr
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (!validateForm()) return;
+    try {
+      e.preventDefault();
+      console.log("clicked");
 
-    setIsSigningUp(true);
-    setSignupStep('creating');
-    
-    // Simulate account creation process
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    
-    setSignupStep('success');
-    onSignup(formData.email, formData.password);
-    
-    // Close modal after success
-    setTimeout(() => {
-      onClose();
-      setSignupStep('form');
+      if (!validateForm()) return;
+
+      setIsSigningUp(true);
+      setSignupStep("creating");
+      const result = await cavosAuth.signUp(
+        "user1@example.com",
+        "Sassword123",
+        process.env.NEXT_CAVOS_ORG_SECRET as string
+      );
+      console.log(result);
+      console.log("Access token:", result.data.authData.accessToken);
+
+      localStorage.setItem("accessToken", result.data.authData.accessToken);
+      localStorage.setItem("refreshToken", result.data.authData.refreshToken);
+
+      return result;
+    } catch (err) {
+      console.log(err);
+    } finally {
       setIsSigningUp(false);
-      setFormData({ email: '', password: '', confirmPassword: '' });
-    }, 1500);
+      setFormData({ email: "", password: "", confirmPassword: "" });
+    }
+
+    // // Simulate account creation process
+    // await new Promise(resolve => setTimeout(resolve, 2000));
+
+    // setSignupStep('success');
+    // onSignup(formData.email, formData.password);
+
+    // // Close modal after success
+    // setTimeout(() => {
+    //   onClose();
+    //   setSignupStep('form');
+    //   setIsSigningUp(false);
+    //   setFormData({ email: '', password: '', confirmPassword: '' });
+    // }, 1500);
   };
 
   const handleClose = () => {
-    if (signupStep === 'creating') return; // Prevent closing while creating account
+    if (signupStep === "creating") return; // Prevent closing while creating account
     onClose();
-    setSignupStep('form');
+    setSignupStep("form");
     setIsSigningUp(false);
-    setFormData({ email: '', password: '', confirmPassword: '' });
+    setFormData({ email: "", password: "", confirmPassword: "" });
     setErrors({});
   };
 
@@ -95,14 +126,15 @@ export default function SignupModal({ isOpen, onClose, onSignup }: SignupModalPr
             <span>Create Account</span>
           </ModalTitle>
           <ModalDescription>
-            {signupStep === 'form' && 'Sign up to get started with BrokeTogether.'}
-            {signupStep === 'creating' && 'Creating your account...'}
-            {signupStep === 'success' && 'Account created successfully!'}
+            {signupStep === "form" &&
+              "Sign up to get started with BrokeTogether."}
+            {signupStep === "creating" && "Creating your account..."}
+            {signupStep === "success" && "Account created successfully!"}
           </ModalDescription>
         </ModalHeader>
 
         <div className="py-4">
-          {signupStep === 'form' && (
+          {signupStep === "form" && (
             <form onSubmit={handleSubmit} className="space-y-4">
               {/* Email Field */}
               <div>
@@ -114,10 +146,15 @@ export default function SignupModal({ isOpen, onClose, onSignup }: SignupModalPr
                   <input
                     type="email"
                     value={formData.email}
-                    onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        email: e.target.value,
+                      }))
+                    }
                     placeholder="Enter your email"
                     className={`w-full pl-10 pr-4 py-3 bg-white border rounded-xl text-black placeholder-black/40 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 ${
-                      errors.email ? 'border-red-500' : 'border-black/20'
+                      errors.email ? "border-red-500" : "border-black/20"
                     }`}
                   />
                 </div>
@@ -134,12 +171,17 @@ export default function SignupModal({ isOpen, onClose, onSignup }: SignupModalPr
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-black/40" />
                   <input
-                    type={showPassword ? 'text' : 'password'}
+                    type={showPassword ? "text" : "password"}
                     value={formData.password}
-                    onChange={(e) => setFormData(prev => ({ ...prev, password: e.target.value }))}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        password: e.target.value,
+                      }))
+                    }
                     placeholder="Create a password"
                     className={`w-full pl-10 pr-12 py-3 bg-white border rounded-xl text-black placeholder-black/40 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 ${
-                      errors.password ? 'border-red-500' : 'border-black/20'
+                      errors.password ? "border-red-500" : "border-black/20"
                     }`}
                   />
                   <button
@@ -147,7 +189,11 @@ export default function SignupModal({ isOpen, onClose, onSignup }: SignupModalPr
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-3 top-1/2 transform -translate-y-1/2 text-black/40 hover:text-black/60"
                   >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    {showPassword ? (
+                      <EyeOff className="w-4 h-4" />
+                    ) : (
+                      <Eye className="w-4 h-4" />
+                    )}
                   </button>
                 </div>
                 {errors.password && (
@@ -163,12 +209,19 @@ export default function SignupModal({ isOpen, onClose, onSignup }: SignupModalPr
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-black/40" />
                   <input
-                    type={showConfirmPassword ? 'text' : 'password'}
+                    type={showConfirmPassword ? "text" : "password"}
                     value={formData.confirmPassword}
-                    onChange={(e) => setFormData(prev => ({ ...prev, confirmPassword: e.target.value }))}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        confirmPassword: e.target.value,
+                      }))
+                    }
                     placeholder="Confirm your password"
                     className={`w-full pl-10 pr-12 py-3 bg-white border rounded-xl text-black placeholder-black/40 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 ${
-                      errors.confirmPassword ? 'border-red-500' : 'border-black/20'
+                      errors.confirmPassword
+                        ? "border-red-500"
+                        : "border-black/20"
                     }`}
                   />
                   <button
@@ -176,32 +229,34 @@ export default function SignupModal({ isOpen, onClose, onSignup }: SignupModalPr
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                     className="absolute right-3 top-1/2 transform -translate-y-1/2 text-black/40 hover:text-black/60"
                   >
-                    {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    {showConfirmPassword ? (
+                      <EyeOff className="w-4 h-4" />
+                    ) : (
+                      <Eye className="w-4 h-4" />
+                    )}
                   </button>
                 </div>
                 {errors.confirmPassword && (
-                  <p className="text-red-500 text-sm mt-1">{errors.confirmPassword}</p>
+                  <p className="text-red-500 text-sm mt-1">
+                    {errors.confirmPassword}
+                  </p>
                 )}
               </div>
 
-              <Button 
-                type="submit" 
-                disabled={isSigningUp}
-                className="w-full"
-              >
+              <Button type="submit" disabled={isSigningUp} className="w-full">
                 {isSigningUp ? (
                   <>
                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                     Creating Account...
                   </>
                 ) : (
-                  'Create Account'
+                  "Create Account"
                 )}
               </Button>
             </form>
           )}
 
-          {signupStep === 'creating' && (
+          {signupStep === "creating" && (
             <div className="text-center py-12">
               <div className="w-16 h-16 bg-red-50 border border-red-200 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Loader2 className="w-8 h-8 text-primary animate-spin" />
@@ -212,7 +267,7 @@ export default function SignupModal({ isOpen, onClose, onSignup }: SignupModalPr
             </div>
           )}
 
-          {signupStep === 'success' && (
+          {signupStep === "success" && (
             <div className="text-center py-12">
               <div className="w-16 h-16 bg-red-50 border border-red-200 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Check className="w-8 h-8 text-primary" />
@@ -224,13 +279,16 @@ export default function SignupModal({ isOpen, onClose, onSignup }: SignupModalPr
           )}
         </div>
 
-        {signupStep === 'form' && (
+        {signupStep === "form" && (
           <div className="pt-4 border-t border-black/20">
             <div className="bg-red-50 border border-red-200 rounded-xl p-4">
-              <h4 className="font-semibold text-black text-sm mb-2">Powered by Cavos</h4>
+              <h4 className="font-semibold text-black text-sm mb-2">
+                Powered by Cavos
+              </h4>
               <p className="text-black/60 text-sm">
-                Cavos will create a Starknet account and bind it to your email and password. 
-                You'll have full control over your funds and can access them anytime.
+                Cavos will create a Starknet account and bind it to your email
+                and password. You'll have full control over your funds and can
+                access them anytime.
               </p>
             </div>
           </div>
