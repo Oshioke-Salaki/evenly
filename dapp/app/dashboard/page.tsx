@@ -11,7 +11,8 @@ import FABCreateGroup from './components/FABCreateGroup';
 
 const mockUser = {
   balance: 1250.75,
-  address: '0x742d35Cc6634C0532925a3b8D4C9db96C4b4d8b6'
+  address: '0x742d35Cc6634C0532925a3b8D4C9db96C4b4d8b6',
+  username: 'alice_crypto'
 };
 
 const mockAnalyticsData = [
@@ -100,12 +101,12 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header userAddress={mockUser.address} />
+      <Header />
       
       <main className="container mx-auto px-4 py-8 max-w-7xl">
         {/* User Balance Section */}
         <div className="mb-8">
-          <UserBalance balance={mockUser.balance} />
+          <UserBalance />
         </div>
 
         {/* Activities Overview Section */}

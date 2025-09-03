@@ -1,12 +1,14 @@
 'use client';
 
 import { DollarSign, TrendingUp, ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
 
-interface UserBalanceProps {
-  balance: number;
-}
+export default function UserBalance() {
+  const { user } = useAuth();
 
-export default function UserBalance({ balance }: UserBalanceProps) {
+  if (!user) {
+    return null;
+  }
   const formatBalance = (amount: number) => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
@@ -54,12 +56,12 @@ export default function UserBalance({ balance }: UserBalanceProps) {
 
         {/* Balance Display */}
         <div className="mb-8">
-          <p className="text-4xl font-bold text-black mb-2">
-            {formatBalance(balance)}
-          </p>
-          <p className="text-black/60 text-sm">
-            ≈ {formatBalance(balance)} USDC
-          </p>
+                      <p className="text-4xl font-bold text-black mb-2">
+              {formatBalance(user.balance)}
+            </p>
+            <p className="text-black/60 text-sm">
+              ≈ {formatBalance(user.balance)} USDC
+            </p>
         </div>
 
         {/* Quick Actions */}
