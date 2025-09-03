@@ -241,7 +241,7 @@ pub mod BrokeTogether {
             self
                 .emit(
                     Event::BalanceSettled(
-                        BalanceSettled { group_id, user: caller, amount: debt_amount },
+                        BalanceSettled { group_id, user: caller, amount: debt_amount.into() },
                     ),
                 );
 
