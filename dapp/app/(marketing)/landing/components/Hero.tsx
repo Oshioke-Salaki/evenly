@@ -72,8 +72,9 @@ export function Hero() {
             {/* Main card */}
             <div className="bg-white border-2 border-gray-200 rounded-3xl p-8 shadow-lg pinterest-card relative z-10">
               <div className="text-center">
-                <div className="w-20 h-20 bg-primary rounded-2xl flex items-center justify-center mx-auto mb-6">
-                  <DollarSign className="w-10 h-10 text-white" />
+                <div className="gap-x-1 flex items-center justify-center mx-auto mb-6">
+                  {/* <DollarSign className="w-10 h-10 text-white" /> */}
+                  <img src="/friends.svg" className="w-[75%]" alt="" />
                 </div>
 
                 <h3 className="text-2xl font-bold text-black mb-4">

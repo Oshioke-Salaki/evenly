@@ -73,12 +73,13 @@ export default function LoginPage() {
         <div className="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <Link href="/" className="flex items-center space-x-2 group">
-              <div className="w-8 h-8 bg-gradient-to-br from-primary to-accent rounded-lg flex items-center justify-center transform group-hover:scale-110 transition-transform duration-200">
-                <span className="text-white font-bold text-sm">B</span>
+              <div className="flex items-center space-x-1 flex-shrink-0">
+                <span className="text-2xl">💰</span>
+                <h1 className="text-xl font-bold text-black">
+                  Broke
+                  <span className="text-primary text-bounce">Together</span>
+                </h1>
               </div>
-              <h1 className="text-xl font-bold text-black">
-                Broke<span className="text-primary">Together</span>
-              </h1>
             </Link>
           </div>
         </div>
