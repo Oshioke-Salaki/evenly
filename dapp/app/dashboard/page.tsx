@@ -7,15 +7,11 @@ import ActivitiesOverview from "./components/ActivitiesOverview";
 import GroupsGrid from "./components/GroupsGrid";
 import CreateGroupModal from "./components/CreateGroupModal";
 import FABCreateGroup from "./components/FABCreateGroup";
-import useCavos from "@/hooks/useCavos";
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from "next/navigation";
-
-const mockUser = {
-  balance: 1250.75,
-  address: "0x742d35Cc6634C0532925a3b8D4C9db96C4b4d8b6",
-  username: "alice_crypto",
-};
+import { BROKE_TOGETHER_ABI } from "@/abi/broketogether_abi";
+import { readContractRaw, useContractRead } from "@/hooks/useBlockchain";
+import { RefreshCcw } from "lucide-react";
 
 const mockAnalyticsData = [
   { month: "Jan", spent: 450 },
@@ -35,56 +31,24 @@ const mockActivitiesData = {
   groupsChange: 14.3,
 };
 
-const mockGroups = [
-  {
-    id: "1",
-    name: "Weekend Trip",
-    emoji: "🏖️",
-    members: 4,
-    yourBalance: -45.5,
-    totalOwed: 182.0,
-    isSettled: false,
-    lastActivity: "2 hours ago",
-  },
-  {
-    id: "2",
-    name: "Dinner Club",
-    emoji: "🍕",
-    members: 6,
-    yourBalance: 12.25,
-    totalOwed: 0,
-    isSettled: true,
-    lastActivity: "1 day ago",
-  },
-  {
-    id: "3",
-    name: "Gaming Night",
-    emoji: "🎮",
-    members: 3,
-    yourBalance: -8.0,
-    totalOwed: 24.0,
-    isSettled: false,
-    lastActivity: "3 days ago",
-  },
-  {
-    id: "4",
-    name: "Coffee Runs",
-    emoji: "☕",
-    members: 5,
-    yourBalance: 0,
-    totalOwed: 0,
-    isSettled: true,
-    lastActivity: "1 week ago",
-  },
-];
-
 export default function DashboardPage() {
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [groups, setGroups] = useState(mockGroups);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const { user } = useAuth();
   const router = useRouter();
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [groupsData, setGroupsData] = useState<unknown[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const {
+    data: userGroups,
+    refetch: refetchUserGroups,
+    isLoading: isLoadingUserGroups,
+    isFetching: isFetchingUserGroups,
+    isError,
+    error: readError,
+  } = useContractRead(BROKE_TOGETHER_ABI, "get_user_groups", [
+    user?.wallet_address,
+  ]);
 
   useEffect(() => {
     if (!user) {
@@ -92,26 +56,27 @@ export default function DashboardPage() {
     }
   }, [user]);
 
-  const handleCreateGroup = (groupData: {
-    name: string;
-    emoji: string;
-    members: string[];
-  }) => {
-    // Mock group creation
-    const newGroup = {
-      id: Date.now().toString(),
-      name: groupData.name,
-      emoji: groupData.emoji,
-      members: groupData.members.length + 1, // +1 for creator
-      yourBalance: 0,
-      totalOwed: 0,
-      isSettled: true,
-      lastActivity: "Just now",
-    };
+  useEffect(() => {
+    async function fetchGroups() {
+      if (!userGroups || userGroups.length === 0) return;
+      setIsLoading(true);
+      try {
+        const groupResults = await Promise.all(
+          userGroups.map((groupId: number) =>
+            readContractRaw("get_group", [groupId])
+          )
+        );
+        console.log(groupResults);
+        setGroupsData(groupResults);
+      } catch (err) {
+        console.error("Error fetching groups:", err);
+      } finally {
+        setIsLoading(false);
+      }
+    }
 
-    setGroups((prev) => [newGroup, ...prev]);
-    setIsCreateModalOpen(false);
-  };
+    fetchGroups();
+  }, [userGroups]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -129,7 +94,7 @@ export default function DashboardPage() {
           totalSpent={mockActivitiesData.totalSpent}
           spendingChange={mockActivitiesData.spendingChange}
           totalDebt={mockActivitiesData.totalDebt}
-          totalGroups={mockActivitiesData.totalGroups}
+          totalGroups={userGroups?.length || 0}
           debtChange={mockActivitiesData.debtChange}
           groupsChange={mockActivitiesData.groupsChange}
         />
@@ -138,24 +103,29 @@ export default function DashboardPage() {
         <div className="mb-6">
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-3xl font-bold text-black">Your Groups</h2>
-            <div className="flex items-center space-x-2 text-black/60">
-              <div className="w-2 h-2 bg-red-500 rounded-full"></div>
-              <span className="text-sm">All systems operational</span>
-            </div>
+            <button
+              className="bg-white  border border-black/20 text-black hover:text-red-500 px-4 py-2 rounded-xl font-medium transition-all duration-200 hover:scale-105 flex items-center justify-center space-x-2 text-sm"
+              onClick={() => refetchUserGroups()}
+            >
+              <RefreshCcw className="w-4 h-4" />
+              <span>Refresh Groups</span>
+            </button>
           </div>
 
-          <GroupsGrid groups={groups} isLoading={isLoading} error={error} />
+          <GroupsGrid
+            groups={groupsData}
+            isLoading={isLoading || isFetchingUserGroups || isLoadingUserGroups}
+            error={error}
+          />
         </div>
       </main>
 
       {/* Floating Action Button */}
       <FABCreateGroup onClick={() => setIsCreateModalOpen(true)} />
 
-      {/* Create Group Modal */}
       <CreateGroupModal
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
-        onSubmit={handleCreateGroup}
       />
     </div>
   );

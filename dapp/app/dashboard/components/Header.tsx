@@ -1,22 +1,25 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {
-  Wallet,
-  User,
-  LogOut,
-  ChevronDown,
-  Plus,
-  Copy,
-  Eye,
-  DollarSign,
-} from "lucide-react";
+import { Wallet, LogOut, ChevronDown, Plus, Copy } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import AddFundsModal from "@/components/AddFundsModal";
 import { formatBalance } from "@/lib/utils";
+import { BROKE_TOGETHER_ABI } from "@/abi/broketogether_abi";
+import { shortString } from "starknet";
+import { useContractRead } from "@/hooks/useBlockchain";
 
 export default function Header() {
   const { user, logout, balance, getBalance } = useAuth();
+  const {
+    data: username,
+    refetch: refetchUsername,
+    isLoading: isLoadingUsername,
+    isFetching: isFetchingUsername,
+  } = useContractRead(BROKE_TOGETHER_ABI, "get_username_by_address", [
+    user?.wallet_address,
+  ]);
+
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [copySuccess, setCopySuccess] = useState<string | null>(null);
   const [isAddFundsModalOpen, setIsAddFundsModalOpen] = useState(false);
@@ -123,14 +126,17 @@ export default function Header() {
               <div className="absolute right-0 top-full mt-2 w-80 bg-white border border-black/20 rounded-2xl shadow-2xl py-2 z-50">
                 {/* User Info Section */}
                 <div className="px-4 py-3 border-b border-black/20">
-                  <div className="flex items-center justify-between mb-2">
-                    <p className="text-sm font-medium text-black">
-                      {/* {user.username} */}
-                      Oshioke.stark
+                  <div className="flex items-center justify-between mb-1">
+                    <p className="text-lg font-medium text-black capitalize">
+                      {shortString.decodeShortString(username) || "Loading..."}
                     </p>
                     <button
-                      // onClick={() => handleCopy(user.username, "username")}
-                      onClick={() => handleCopy("Oshioke.stark", "username")}
+                      onClick={() =>
+                        handleCopy(
+                          shortString.decodeShortString(username),
+                          "username"
+                        )
+                      }
                       className="p-1 hover:bg-gray-100 rounded-md transition-colors duration-200"
                       title="Copy username"
                     >

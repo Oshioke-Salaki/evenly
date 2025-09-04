@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { StarknetProvider } from "@/components/Providers";
 
 export const metadata: Metadata = {
   title: "BrokeTogether",
@@ -15,7 +16,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="">
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider>
+          <StarknetProvider>{children}</StarknetProvider>
+        </AuthProvider>
       </body>
     </html>
   );

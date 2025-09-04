@@ -35,9 +35,11 @@ export default function LoginPage() {
         wallet_address: result.data.wallet.address,
       });
 
+      console.log(result);
+
       // Store new tokens
-      localStorage.setItem("accessToken", result.data.authData.access_token);
-      localStorage.setItem("refreshToken", result.data.authData.refresh_token);
+      localStorage.setItem("accessToken", result.data.authData.accessToken);
+      localStorage.setItem("refreshToken", result.data.authData.refreshToken);
 
       if (result.success) {
         router.push("/dashboard");
