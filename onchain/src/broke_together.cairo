@@ -18,8 +18,12 @@ pub mod BrokeTogether {
         groups: Map<u256, Group>, // group_id -> Group
         expenses: Map<u256, Expense>, // expense_id -> Expense
         group_expenses: Map<u256, Vec<u256>>, // group_id -> Vec<expense_id>
-        user_balances: Map<(ContractAddress, u256), i128>,
+        user_balances: Map<
+            (ContractAddress, u256), i128,
+        >, // TODO: use custom struct instead of i128?
         token: IERC20Dispatcher,
+        username_to_address: Map<felt252, ContractAddress>, // "tolu" -> address
+        address_to_username: Map<ContractAddress, felt252> // address -> "tolu" 
     }
 
     #[event]
@@ -72,12 +76,13 @@ pub mod BrokeTogether {
 
     #[constructor]
     fn constructor(ref self: ContractState, token: ContractAddress) {
+        assert(!token.is_zero(), 'token address cannot be zero');
         self.token.write(IERC20Dispatcher { contract_address: token });
     }
 
     #[abi(embed_v0)]
     impl BrokeTogetherImpl of IBrokeTogether<ContractState> {
-        fn create_group(ref self: ContractState, name: felt252) -> u256 {
+        fn create_group(ref self: ContractState, name: felt252, emoji: ByteArray) -> u256 {
             let group_id = self._get_group_id();
             let caller = get_caller_address();
 
@@ -87,6 +92,7 @@ pub mod BrokeTogether {
             let group = Group {
                 group_id,
                 name,
+                emoji: emoji,
                 creator: get_caller_address(),
                 status: GroupStatus::Open.into(),
                 created_at: get_block_timestamp(),
@@ -220,20 +226,33 @@ pub mod BrokeTogether {
         fn settle_balance(ref self: ContractState, group_id: u256) -> u256 {
             let caller = get_caller_address();
             let user_balance = self.get_user_balance(caller, group_id);
+            let group = self.groups.entry(group_id).read();
 
+            assert(group.created_at != 0, 'Group does not exist');
+            assert(self.is_group_member(group_id, caller), 'Not a group member');
+            assert(group.status == GroupStatus::Open.into(), 'Group is closed');
             assert(user_balance < 0, 'No balance to settle');
 
             let debt_amount: felt252 = (-user_balance).into();
-            let group = self.groups.entry(group_id).read();
+
+            // Check contract has enough allowance
+            let allowance = self.token.read().allowance(caller, get_contract_address());
+            assert(allowance >= debt_amount.into(), 'Insufficient allowance');
+
+            // Check user has enough balance
+            let user_token_balance = self.token.read().balance_of(caller);
+            assert(user_token_balance >= debt_amount.into(), 'Insufficient token balance');
 
             assert(group.total_owed > 0, 'No one to pay');
             assert(group.creditor_count > 0, 'No creditors');
 
             let members = self
-                ._distribute_to_all_creditors(group, caller, debt_amount.into(), group.total_owed);
+                ._distribute_to_all_creditors(
+                    group.clone(), caller, debt_amount.into(), group.total_owed,
+                );
 
             // Update group totals after settlement
-            self._update_group_after_settlement(group, debt_amount.into(), members);
+            self._update_group_after_settlement(group.clone(), debt_amount.into(), members);
 
             // Set settler balance to 0
             self.user_balances.entry((caller, group_id)).write(0);
@@ -248,19 +267,6 @@ pub mod BrokeTogether {
             debt_amount.into()
         }
 
-        // Check how much a user can withdraw
-        fn get_withdrawable_amount(
-            self: @ContractState, user: ContractAddress, group_id: u256,
-        ) -> u256 {
-            let balance = self.get_user_balance(user, group_id);
-            if balance > 0 {
-                let bal_u128: u128 = balance.try_into().unwrap();
-                bal_u128.into()
-            } else {
-                0 // User owes money or is even, nothing to withdraw
-            }
-        }
-
         // Check if everyone in group has zero balance
         fn is_group_settled(self: @ContractState, group_id: u256) -> bool {
             let members = self._get_group_members(group_id);
@@ -273,6 +279,66 @@ pub mod BrokeTogether {
             }
 
             true
+        }
+
+        fn close_group(ref self: ContractState, group_id: u256) {
+            let caller = get_caller_address();
+            let mut group = self.groups.entry(group_id).read();
+
+            assert(group.created_at != 0, 'Group does not exist');
+            assert(caller == group.creator, 'Only creator can close group');
+            assert(group.status == GroupStatus::Open.into(), 'Group already closed');
+            assert(self.is_group_settled(group_id), 'Group must be settled first');
+
+            group.status = GroupStatus::Closed.into();
+            self.groups.entry(group_id).write(group);
+        }
+
+        fn get_group(self: @ContractState, group_id: u256) -> Group {
+            let group = self.groups.entry(group_id).read();
+            assert(group.created_at != 0, 'Group does not exist');
+            group
+        }
+
+        fn register_username(ref self: ContractState, username: felt252) {
+            let caller = get_caller_address();
+
+            assert(!username.is_zero(), 'Username cannot be empty');
+            assert(username != '', 'Username cannot be empty');
+            assert(self.username_to_address.entry(username).read().is_zero(), 'Username taken');
+            assert(self.address_to_username.entry(caller).read().is_zero(), 'Already has username');
+
+            self.username_to_address.entry(username).write(caller);
+            self.address_to_username.entry(caller).write(username);
+        }
+
+        fn get_address_by_username(self: @ContractState, username: felt252) -> ContractAddress {
+            let address = self.username_to_address.entry(username).read();
+            address // Returns 0 if no address for that username
+        }
+
+        fn add_member_by_username(ref self: ContractState, group_id: u256, username: felt252) {
+            let member_address = self._get_address_by_username(username);
+            self.add_member(group_id, member_address);
+        }
+
+        fn get_username_by_address(self: @ContractState, address: ContractAddress) -> felt252 {
+            self.address_to_username.entry(address).read() // Returns 0 if no username
+        }
+
+        fn get_user_groups(self: @ContractState, user: ContractAddress) -> Span<u256> {
+            let mut user_groups = array![];
+            let total_groups = self.group_count.read();
+
+            let mut i = 1;
+            while i <= total_groups {
+                if self.is_group_member(i, user) {
+                    user_groups.append(i);
+                }
+                i += 1;
+            }
+
+            user_groups.span()
         }
     }
 
@@ -366,25 +432,6 @@ pub mod BrokeTogether {
             expense_ids.span()
         }
 
-        // fn _get_creditors_and_total(
-        //     self: @ContractState, group_id: u256,
-        // ) -> (Span<(ContractAddress, u256)>, u256) {
-        //     let members = self._get_group_members(group_id);
-        //     let mut creditors = array![];
-        //     let mut total_owed: u256 = 0;
-
-        //     for member in members {
-        //         let balance = self.user_balances.entry((*member, group_id)).read();
-        //         if balance > 0 {
-        //             let owed_amount: felt252 = balance.try_into().unwrap();
-        //             creditors.append((*member, owed_amount.into()));
-        //             total_owed += owed_amount;
-        //         }
-        //     }
-
-        //     (creditors.span(), total_owed)
-        // }
-
         fn _distribute_to_all_creditors(
             ref self: ContractState,
             group: Group,
@@ -447,7 +494,7 @@ pub mod BrokeTogether {
             // Recalculate totals
             let mut new_total_owed: u256 = 0;
             let mut new_creditor_count: u32 = 0;
-            let mut group_copy = group;
+            let mut group_copy = group.clone();
 
             for member in members {
                 let balance = self.user_balances.entry((*member, group.group_id)).read();
@@ -461,6 +508,12 @@ pub mod BrokeTogether {
             group_copy.total_owed = new_total_owed;
             group_copy.creditor_count = new_creditor_count;
             self.groups.entry(group.group_id).write(group_copy);
+        }
+
+        fn _get_address_by_username(self: @ContractState, username: felt252) -> ContractAddress {
+            let address = self.username_to_address.entry(username).read();
+            assert(!address.is_zero(), 'Username not found');
+            address
         }
     }
 }

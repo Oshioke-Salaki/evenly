@@ -4,4 +4,5 @@ pub mod interface;
 pub mod types;
 pub mod mock {
     pub mod erc20;
+    pub mod mock_usdc;
 }

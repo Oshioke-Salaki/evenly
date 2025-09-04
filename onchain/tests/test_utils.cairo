@@ -30,8 +30,13 @@ pub fn usd_to_cents(usd_amount: u256) -> u256 {
     usd_amount * 100 // Convert $25.50 to 2550 cents
 }
 
+pub fn EMOJI() -> ByteArray {
+    let e: ByteArray = "";
+    e
+}
+
 pub fn __setup__() -> (IBrokeTogetherDispatcher, ContractAddress, IERC20Dispatcher) {
-    let (erc20_dispatcher, erc20_address) = deploy_mock_token();
+    let (erc20_dispatcher, erc20_address) = deploy_mock_USDC_token();
     let contract = declare("BrokeTogether").unwrap().contract_class();
     let mut call_data = array![];
     erc20_dispatcher.serialize(ref call_data);
@@ -57,6 +62,16 @@ pub fn deploy_mock_token() -> (IERC20Dispatcher, ContractAddress) {
     (dispatcher, contract_address)
 }
 
+pub fn deploy_mock_USDC_token() -> (IERC20Dispatcher, ContractAddress) {
+    let contract = declare("MockUSDC").unwrap().contract_class();
+    let mut call_data = array![];
+    OWNER().serialize(ref call_data);
+    let (contract_address, _) = contract.deploy(@call_data).unwrap();
+    let dispatcher = IERC20Dispatcher { contract_address };
+
+    (dispatcher, contract_address)
+}
+
 pub fn get_u256(value: i128) -> u256 {
     if value > 0 {
         let felt: felt252 = value.into();
@@ -66,7 +81,4 @@ pub fn get_u256(value: i128) -> u256 {
         return felt.into();
     }
 }
-// pub fn get_i128(value: u256) -> i128 {
-
-// }
 

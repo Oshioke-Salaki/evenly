@@ -1,9 +1,10 @@
 use starknet::ContractAddress;
 
-#[derive(Drop, Serde, starknet::Store, Copy)]
+#[derive(Drop, Serde, starknet::Store, Clone)]
 pub struct Group {
     pub group_id: u256,
     pub name: felt252, // "Lagos Beach Trip"
+    pub emoji: ByteArray,
     pub creator: ContractAddress,
     pub status: felt252, // GroupStatus
     pub created_at: u64,
@@ -52,8 +53,8 @@ pub struct Expense {
 }
 
 #[derive(Drop, Serde, starknet::Store)]
-pub struct Balance {
-    pub user: ContractAddress,
-    pub group_id: u256,
-    pub amount: i128 // Can be positive (owed) or negative (owes)
+pub struct User {
+    pub address: ContractAddress,
+    pub username: felt252, // "tolu_lagos"
+    pub registered_at: u64,
 }

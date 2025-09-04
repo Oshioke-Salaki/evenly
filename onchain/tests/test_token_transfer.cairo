@@ -5,7 +5,7 @@ use snforge_std::{
 };
 use starknet::ContractAddress;
 use super::test_utils::{
-    CREATOR, MEMBER_1, MEMBER_2, NON_CREATOR, OWNER, __setup__, get_u256, usd_to_cents,
+    CREATOR, EMOJI, MEMBER_1, MEMBER_2, NON_CREATOR, OWNER, __setup__, get_u256, usd_to_cents,
 };
 
 #[test]
@@ -14,7 +14,7 @@ fn test_settle_balance_with_token_transfer_verification() {
 
     // Create group with 2 members
     start_cheat_caller_address(contract_address, CREATOR());
-    let group_id = dispatcher.create_group('Token Transfer Test');
+    let group_id = dispatcher.create_group('Token Transfer Test', EMOJI());
     dispatcher.add_member(group_id, MEMBER_1());
 
     // CREATOR pays $20, so MEMBER_1 owes $10
@@ -70,7 +70,7 @@ fn test_proportional_distribution_token_transfers() {
 
     // Create 3-person group for proportional testing
     start_cheat_caller_address(contract_address, CREATOR());
-    let group_id = dispatcher.create_group('Proportional Token Test');
+    let group_id = dispatcher.create_group('Proportional Token Test', EMOJI());
     dispatcher.add_member(group_id, MEMBER_1());
     dispatcher.add_member(group_id, MEMBER_2());
 
@@ -138,7 +138,7 @@ fn test_lagos_beach_trip_with_token_verification() {
 
     // Create the full Lagos Beach Trip scenario
     start_cheat_caller_address(contract_address, CREATOR()); // Tolu
-    let group_id = dispatcher.create_group('Lagos Beach Trip Tokens');
+    let group_id = dispatcher.create_group('Lagos Beach Trip Tokens', EMOJI());
     dispatcher.add_member(group_id, MEMBER_1()); // Ife  
     dispatcher.add_member(group_id, MEMBER_2()); // Chika
     dispatcher.add_member(group_id, NON_CREATOR()); // Sarah
