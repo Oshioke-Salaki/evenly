@@ -24,8 +24,8 @@ export default function LoginPage() {
     // TODO: Implement actual authentication logic
     try {
       const result = await cavosAuth.signIn(
-        "user1@example.com",
-        "Sassword123",
+        "oshioke@example.com",
+        "Sassword1234",
         process.env.NEXT_PUBLIC_CAVOS_ORG_SECRET!
       );
 

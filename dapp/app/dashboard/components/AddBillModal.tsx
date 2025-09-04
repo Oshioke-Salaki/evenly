@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 interface AddBillModalProps {
   isAddBillModalOpen: boolean;
   setIsAddBillModalOpen: (val: boolean) => void;
-  friends: any[];
+  friends: { username: string; address: string }[];
   isLoading: boolean;
   setIsLoading: (val: boolean) => void;
 }
@@ -287,8 +287,8 @@ function AddBillModal({
               className="w-full px-4 py-3 bg-white border border-black/20 rounded-xl text-black focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
             >
               <option value="you">You</option>
-              {friends.map((friend) => (
-                <option key={friend.id} value={friend.username}>
+              {friends.map((friend, i) => (
+                <option key={i} value={friend.username}>
                   {friend.username}
                 </option>
               ))}

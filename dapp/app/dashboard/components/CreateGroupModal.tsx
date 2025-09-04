@@ -60,10 +60,10 @@ export default function CreateGroupModal({
     setIsSubmitting(true);
 
     try {
-      const members = formData.members
-        .split(",")
-        .map((email) => email.trim())
-        .filter((email) => email.length > 0);
+      // const members = formData.members
+      //   .split(",")
+      //   .map((email) => email.trim())
+      //   .filter((email) => email.length > 0);
 
       const result = await cavosAuth.executeCalls(
         user_wallet,
@@ -81,7 +81,6 @@ export default function CreateGroupModal({
         ],
         accessToken
       );
-
       console.log("TX hash:", result.txHash);
     } catch (err) {
       console.log(err);

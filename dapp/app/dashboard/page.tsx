@@ -9,9 +9,8 @@ import CreateGroupModal from "./components/CreateGroupModal";
 import FABCreateGroup from "./components/FABCreateGroup";
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from "next/navigation";
-import { BROKE_TOGETHER_ABI } from "@/abi/broketogether_abi";
-import { readContractRaw, useContractRead } from "@/hooks/useBlockchain";
 import { RefreshCcw } from "lucide-react";
+import { useUserGroups } from "@/hooks/useUserGroups";
 
 const mockAnalyticsData = [
   { month: "Jan", spent: 450 },
@@ -33,50 +32,15 @@ const mockActivitiesData = {
 
 export default function DashboardPage() {
   const { user } = useAuth();
-  const router = useRouter();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [groupsData, setGroupsData] = useState<unknown[]>([]);
+  const {
+    groupsData,
+    refetchUserGroups,
+    isFetchingUserGroups,
+    isLoadingUserGroups,
+  } = useUserGroups(user?.wallet_address);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const {
-    data: userGroups,
-    refetch: refetchUserGroups,
-    isLoading: isLoadingUserGroups,
-    isFetching: isFetchingUserGroups,
-    isError,
-    error: readError,
-  } = useContractRead(BROKE_TOGETHER_ABI, "get_user_groups", [
-    user?.wallet_address,
-  ]);
-
-  useEffect(() => {
-    if (!user) {
-      router.push("/");
-    }
-  }, [user]);
-
-  useEffect(() => {
-    async function fetchGroups() {
-      if (!userGroups || userGroups.length === 0) return;
-      setIsLoading(true);
-      try {
-        const groupResults = await Promise.all(
-          userGroups.map((groupId: number) =>
-            readContractRaw("get_group", [groupId])
-          )
-        );
-        console.log(groupResults);
-        setGroupsData(groupResults);
-      } catch (err) {
-        console.error("Error fetching groups:", err);
-      } finally {
-        setIsLoading(false);
-      }
-    }
-
-    fetchGroups();
-  }, [userGroups]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -94,7 +58,7 @@ export default function DashboardPage() {
           totalSpent={mockActivitiesData.totalSpent}
           spendingChange={mockActivitiesData.spendingChange}
           totalDebt={mockActivitiesData.totalDebt}
-          totalGroups={userGroups?.length || 0}
+          totalGroups={groupsData?.length || 0}
           debtChange={mockActivitiesData.debtChange}
           groupsChange={mockActivitiesData.groupsChange}
         />

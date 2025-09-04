@@ -82,7 +82,7 @@ export default function GroupCard({ group }: GroupCardProps) {
             {String.fromCodePoint(parseInt(group.emoji, 16))}
           </div>
           <div>
-            <h3 className="font-semibold text-black text-lg group-hover:text-red-500 transition-colors duration-200">
+            <h3 className="font-semibold text-black text-lg group-hover:text-red-500 transition-colors duration-200 capitalize">
               {shortString.decodeShortString(group.name)}
             </h3>
             <div className="flex items-center space-x-2 text-black/60">

@@ -12,7 +12,7 @@ import FriendCard from "./FriendCard";
 interface AllFriendsModalProps {
   isViewFriendsModalOpen: boolean;
   setIsViewFriendsModalOpen: (val: boolean) => void;
-  friends: any[];
+  friends: { username: string; address: string }[];
   groupName: string;
 }
 function AllFriendsModal({
