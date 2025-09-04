@@ -1,3 +1,4 @@
+import { formatBalance } from "@/lib/utils";
 import React from "react";
 
 function GroupSummary({ group }: { group: any }) {
@@ -15,7 +16,7 @@ function GroupSummary({ group }: { group: any }) {
           </div>
           <div className="text-right">
             <p className="text-3xl font-bold text-black">
-              ${group.totalOwed.toLocaleString()}
+              {formatBalance(Number(group.total_owed))}
             </p>
             <p className="text-sm text-black/60">Total expenses</p>
           </div>
@@ -28,17 +29,20 @@ function GroupSummary({ group }: { group: any }) {
             </span>
             <span
               className={`text-xl font-bold ${
-                group.yourBalance < 0 ? "text-red-500" : "text-black"
+                ""
+                // group.yourBalance < 0 ? "text-red-500" : "text-black"
               }`}
             >
-              {group.yourBalance < 0 ? "-" : ""}$
-              {Math.abs(group.yourBalance).toLocaleString()}
+              {/* {group.yourBalance < 0 ? "-" : ""}$
+              {Math.abs(group.yourBalance).toLocaleString()} */}
+              "12.5"
             </span>
           </div>
           <p className="text-sm text-black/60 mt-1">
-            {group.yourBalance < 0
+            {/* {group.yourBalance < 0
               ? "You owe this amount"
-              : "You are owed this amount"}
+              : "You are owed this amount"} */}
+            You are owed this amoun
           </p>
         </div>
       </div>

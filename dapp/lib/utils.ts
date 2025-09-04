@@ -21,3 +21,31 @@ export function toEpochTime(date: string | Date): number {
   const d = typeof date === "string" ? new Date(date) : date;
   return Math.floor(d.getTime() / 1000);
 }
+
+export function formatStarknetAddress(
+  address: string | number | bigint
+): string {
+  try {
+    const bigintAddr = BigInt(address);
+    return "0x" + bigintAddr.toString(16);
+  } catch (err) {
+    console.error("Invalid address:", address, err);
+    return "";
+  }
+}
+
+export function normalizeAddress(addr: string): string {
+  if (!addr.startsWith("0x")) throw new Error("Invalid address");
+
+  // Strip prefix and lowercase
+  let hex = addr.slice(2).toLowerCase();
+
+  // Pad to 64 chars (Starknet standard)
+  hex = hex.padStart(64, "0");
+
+  return "0x" + hex;
+}
+
+export function isWalletAddress(input: string): boolean {
+  return input.startsWith("0x");
+}

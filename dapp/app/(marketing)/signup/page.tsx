@@ -62,8 +62,8 @@ export default function SignupPage() {
       setIsSigningUp(true);
       setSignupStep("creating");
       const result = await cavosAuth.signUp(
-        "user1@example.com",
-        "Sassword123",
+        "oshioke@example.com",
+        "Sassword1234",
         process.env.NEXT_PUBLIC_CAVOS_ORG_SECRET!
       );
       console.log(result);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Users, Plus, UserPlus, Receipt } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ClearBillsModal from "../../components/ClearBillsModal";
@@ -11,6 +11,11 @@ import BillCard from "../../components/BillCard";
 import FriendCard from "../../components/FriendCard";
 import GroupSummary from "../../components/GroupSummary";
 import GroupHeader from "../../components/GroupHeader";
+import { readContractRaw, useContractRead } from "@/hooks/useBlockchain";
+import { BROKE_TOGETHER_ABI } from "@/abi/broketogether_abi";
+import { useParams, useSearchParams } from "next/navigation";
+import { formatStarknetAddress } from "@/lib/utils";
+import { shortString } from "starknet";
 
 // Mock data for the group
 const mockGroup = {
@@ -79,19 +84,88 @@ const mockGroup = {
 };
 
 export default function GroupDetailsPage() {
+  const { id: group_id } = useParams();
+  // Modals
   const [isAddFriendModalOpen, setIsAddFriendModalOpen] = useState(false);
   const [isClearBillsModalOpen, setIsClearBillsModalOpen] = useState(false);
   const [isViewFriendsModalOpen, setIsViewFriendsModalOpen] = useState(false);
   const [isAddBillModalOpen, setIsAddBillModalOpen] = useState(false);
 
+  //
+  const [groupData, setGroupData] = useState<any>(undefined);
+  const [groupMembersData, setGroupMembersData] = useState<
+    { username: string; address: string }[]
+  >([]);
+  // Contract reads
+  const { data: group_members_addresses } = useContractRead(
+    BROKE_TOGETHER_ABI,
+    "get_group_members",
+    group_id ? [group_id] : undefined
+  );
+
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    async function fetchGroupInfo() {
+      if (!group_id) return;
+
+      setIsLoading(true);
+
+      try {
+        console.log(group_id);
+        const groupResult: any = await readContractRaw("get_group", [group_id]);
+
+        console.log(groupResult);
+        setGroupData(groupResult);
+      } catch (err) {
+        console.log(err);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    fetchGroupInfo();
+  }, [group_id]);
+
+  useEffect(() => {
+    async function fetchMembers() {
+      if (!group_members_addresses || !group_members_addresses.length) return;
+
+      setIsLoading(true);
+      try {
+        console.log(group_members_addresses);
+        const memberResults = await Promise.all(
+          group_members_addresses.map(async (address: string) => {
+            const username = await readContractRaw("get_username_by_address", [
+              address,
+            ]);
+            return {
+              username: shortString.decodeShortString(username as string),
+              address: formatStarknetAddress(address),
+            };
+          })
+        );
+
+        console.log(memberResults);
+        setGroupMembersData(memberResults);
+      } catch (err) {
+        console.log(err);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    fetchMembers();
+  }, [group_members_addresses]);
+
+  if (!groupData) return;
 
   return (
     <div className="min-h-screen bg-background">
-      <GroupHeader group={mockGroup} />
+      <GroupHeader group={groupData} />
 
       <main className="container mx-auto px-4 py-8 max-w-7xl">
-        <GroupSummary group={mockGroup} />
+        <GroupSummary group={groupData} />
         {/* Friends Section */}
         <div className="mb-8">
           <div className="flex items-center justify-between mb-6">
@@ -103,7 +177,7 @@ export default function GroupDetailsPage() {
                 className="flex items-center space-x-2"
               >
                 <Users className="w-4 h-4" />
-                <span>View All ({mockGroup.friends.length})</span>
+                <span>View All ({groupMembersData.length})</span>
               </Button>
               <Button
                 onClick={() => setIsAddFriendModalOpen(true)}
@@ -116,7 +190,8 @@ export default function GroupDetailsPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {mockGroup.friends.slice(0, 3).map((friend, i) => (
+            {/* {groupMembersData.slice(0, 3).map((friend, i) => ( */}
+            {groupMembersData.slice(0, 3).map((friend, i) => (
               <FriendCard friend={friend} key={i} />
             ))}
           </div>
@@ -146,8 +221,8 @@ export default function GroupDetailsPage() {
           </div>
 
           <div className="space-y-4">
-            {mockGroup.bills.map((bill) => (
-              <BillCard bill={bill} />
+            {mockGroup.bills.map((bill, i) => (
+              <BillCard bill={bill} key={i} />
             ))}
           </div>
         </div>
@@ -155,6 +230,7 @@ export default function GroupDetailsPage() {
 
       {/* Add Friend Modal */}
       <AddFriendModal
+        groupId={group_id as string}
         isLoading={isLoading}
         setIsLoading={setIsLoading}
         isAddFriendModalOpen={isAddFriendModalOpen}
@@ -165,15 +241,15 @@ export default function GroupDetailsPage() {
       <AllFriendsModal
         isViewFriendsModalOpen={isViewFriendsModalOpen}
         setIsViewFriendsModalOpen={setIsViewFriendsModalOpen}
-        friends={mockGroup.friends}
-        groupName={mockGroup.name}
+        friends={groupMembersData}
+        groupName={groupData.name}
       />
 
       {/* Add Bill Modal */}
       <AddBillModal
         isAddBillModalOpen={isAddBillModalOpen}
         setIsAddBillModalOpen={setIsAddBillModalOpen}
-        friends={mockGroup.friends}
+        friends={groupMembersData}
         isLoading={isLoading}
         setIsLoading={setIsLoading}
       />
