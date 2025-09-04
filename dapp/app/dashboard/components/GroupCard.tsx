@@ -8,20 +8,10 @@ import {
   ArrowRight,
   MoreHorizontal,
 } from "lucide-react";
-
-interface Group {
-  id: string;
-  name: string;
-  emoji: string;
-  members: number;
-  yourBalance: number;
-  totalOwed: number;
-  isSettled: boolean;
-  lastActivity: string;
-}
+import { shortString } from "starknet";
 
 interface GroupCardProps {
-  group: Group;
+  group: any;
 }
 
 export default function GroupCard({ group }: GroupCardProps) {
@@ -37,7 +27,7 @@ export default function GroupCard({ group }: GroupCardProps) {
   };
 
   const handleViewDetails = () => {
-    router.push(`/group/${group.id}`);
+    router.push(`/dashboard/group/${group.group_id}`);
   };
 
   const getBalanceStatus = () => {
@@ -89,15 +79,16 @@ export default function GroupCard({ group }: GroupCardProps) {
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center space-x-4">
           <div className="w-12 h-12 bg-red-50 rounded-2xl flex items-center justify-center text-2xl border border-red-200">
-            {group.emoji}
+            {String.fromCodePoint(parseInt(group.emoji, 16))}
           </div>
           <div>
             <h3 className="font-semibold text-black text-lg group-hover:text-red-500 transition-colors duration-200">
-              {group.name}
+              {shortString.decodeShortString(group.name)}
             </h3>
             <div className="flex items-center space-x-2 text-black/60">
               <Users className="w-4 h-4" />
-              <span className="text-sm">{group.members} members</span>
+              {/* TODO: Get actual group members count */}
+              <span className="text-sm">1 members</span>
             </div>
           </div>
         </div>
@@ -120,7 +111,7 @@ export default function GroupCard({ group }: GroupCardProps) {
           </div>
           <div className="text-right">
             <p className="text-black text-sm font-semibold">
-              {formatBalance(group.totalOwed)}
+              {formatBalance(Number(group.total_expenses))}
             </p>
             <p className="text-black/50 text-xs">Total in group</p>
           </div>
