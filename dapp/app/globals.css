@@ -71,7 +71,6 @@ body {
   min-height: 100vh;
 }
 
-/* Playful font utility classes */
 .font-playful {
   font-family: var(--font-playful);
 }

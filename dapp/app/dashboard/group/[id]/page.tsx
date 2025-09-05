@@ -387,24 +387,7 @@ export default function GroupDetailsPage() {
 
               <div className="space-y-3">
                 {groupMembersData.slice(0, 3).map((friend, i) => (
-                  <div key={i} className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-200 hover:bg-gray-100 transition-all duration-200">
-                    <div className="flex items-center space-x-4">
-                      <div className="relative">
-                        <div className="w-12 h-12 bg-black rounded-full flex items-center justify-center text-white text-lg font-semibold">
-                          {friend.username.charAt(0).toUpperCase()}
-                        </div>
-                        <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-white bg-yellow-500"></div>
-                      </div>
-                      <div>
-                        <p className="font-semibold text-black">{friend.username}</p>
-                        <p className="text-sm text-gray-500">Active</p>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <p className="font-bold text-black">$0.00</p>
-                      <p className="text-xs text-gray-500 capitalize">pending</p>
-                    </div>
-                  </div>
+                  <FriendCard key={i} friend={friend} />
                 ))}
               </div>
 
