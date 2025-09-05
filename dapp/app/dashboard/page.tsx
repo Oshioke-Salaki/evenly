@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import Header from "./components/Header";
 import UserBalance from "./components/UserBalance";
 import ActivitiesOverview from "./components/ActivitiesOverview";
@@ -9,6 +10,7 @@ import CreateGroupModal from "./components/CreateGroupModal";
 import { useProfile } from "@/stores/profileStore";
 import { RefreshCcw, Plus } from "lucide-react";
 import { useUserGroups } from "@/hooks/useUserGroups";
+import { hasUsernameSetup } from "@/lib/username-utils";
 
 const mockAnalyticsData = [
   { month: "Jan", spent: 450 },
@@ -29,6 +31,7 @@ const mockActivitiesData = {
 };
 
 export default function DashboardPage() {
+  const router = useRouter();
   const {user} = useProfile();
   
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -40,6 +43,8 @@ export default function DashboardPage() {
   } = useUserGroups(user?.wallet_address);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+ 
 
   return (
     <div className="min-h-screen bg-background">

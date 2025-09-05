@@ -11,33 +11,29 @@ import {
 import { useProfile } from "@/stores/profileStore";
 import { formatBalance } from "@/lib/utils";
 import { useEffect, useState } from "react";
-import { useContractRead } from "@/hooks/useBlockchain";
-import { BROKE_TOGETHER_ABI } from "@/abi/broketogether_abi";
 import { getBalanceOf } from "cavos-service-sdk";
+import AddFundsModal from "@/components/AddFundsModal";
+import SendMoneyModal from "@/components/SendMoneyModal";
 
 export default function UserBalance() {
-  const user = useProfile().user;
+  const {address, username} = useProfile();
+
   const balance = useProfile().balance;
   const setBalance = useProfile().setBalance;
   const [copySuccess, setCopySuccess] = useState(false);
+  const [isAddFundsModalOpen, setIsAddFundsModalOpen] = useState(false);
+  const [isSendMoneyModalOpen, setIsSendMoneyModalOpen] = useState(false);
 
-  const {
-    data: username,
-    refetch: refetchUsername,
-    isLoading: isLoadingUsername,
-    isFetching: isFetchingUsername,
-  } = useContractRead(BROKE_TOGETHER_ABI, "get_username_by_address", [
-    user?.wallet_address,
-  ]);
+ 
 
   // Get balance function
   const getBalance = async () => {
-    if (!user?.wallet_address) return;
+    if (address) return;
 
     try {
       // TODO: Change to USDC
       const bal = await getBalanceOf(
-        user.wallet_address,
+       address,
         "0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d",
         "18",
         process.env.NEXT_PUBLIC_CAVOS_ORG_SECRET!
@@ -53,17 +49,17 @@ export default function UserBalance() {
     if (!balance) {
       getBalance();
     }
-  }, [balance, user?.wallet_address]);
+  }, [balance, address]);
 
   const formatAddress = (address: string) => {
     return `${address.slice(0, 6)}...${address.slice(-4)}`;
   };
 
   const handleCopyAddress = async () => {
-    if (!user?.wallet_address) return;
+    if (address) return;
     
     try {
-      await navigator.clipboard.writeText(user.wallet_address);
+      await navigator.clipboard.writeText(address);
       setCopySuccess(true);
       setTimeout(() => setCopySuccess(false), 2000);
     } catch (err) {
@@ -71,7 +67,7 @@ export default function UserBalance() {
     }
   };
 
-  if (!user) {
+  if (!address) {
     return null;
   }
 
@@ -92,7 +88,7 @@ export default function UserBalance() {
             </div>
             <div>
               <h3 className="text-lg font-semibold text-black flex items-center space-x-2">
-                <span>{formatAddress(user.wallet_address)}</span>
+                <span>{formatAddress(address)}</span>
                 <button
                   onClick={handleCopyAddress}
                   className="p-1 hover:bg-gray-100 rounded transition-colors duration-200"
@@ -132,16 +128,36 @@ export default function UserBalance() {
 
         {/* Quick Actions */}
         <div className="grid grid-cols-2 gap-4">
-          <button className="bg-white hover:bg-gray-50 border border-black/20 text-black hover:text-black px-6 py-3 rounded-xl font-medium transition-all duration-200 hover:scale-105 flex items-center justify-center space-x-2">
+          <button 
+            onClick={() => setIsAddFundsModalOpen(true)}
+            className="bg-white hover:bg-gray-50 border border-black/20 text-black hover:text-black px-6 py-3 rounded-xl font-medium transition-all duration-200 hover:scale-105 flex items-center justify-center space-x-2"
+          >
             <ArrowUpRight className="w-4 h-4" />
             <span>Add Funds</span>
           </button>
-          <button className="bg-white hover:bg-gray-50 border border-black/20 text-black hover:text-black px-6 py-3 rounded-xl font-medium transition-all duration-200 hover:scale-105 flex items-center justify-center space-x-2">
+          <button 
+            onClick={() => setIsSendMoneyModalOpen(true)}
+            className="bg-white hover:bg-gray-50 border border-black/20 text-black hover:text-black px-6 py-3 rounded-xl font-medium transition-all duration-200 hover:scale-105 flex items-center justify-center space-x-2"
+          >
             <ArrowDownRight className="w-4 h-4" />
             <span>Send Money</span>
           </button>
         </div>
       </div>
+
+      {/* Modals */}
+      <AddFundsModal
+        isOpen={isAddFundsModalOpen}
+        onClose={() => setIsAddFundsModalOpen(false)}
+        walletAddress={address || ""}
+        username={username || ""}
+      />
+      <SendMoneyModal
+        isOpen={isSendMoneyModalOpen}
+        onClose={() => setIsSendMoneyModalOpen(false)}
+        userAddress={address || ""}
+        username={username || ""}
+      />
     </div>
   );
 }

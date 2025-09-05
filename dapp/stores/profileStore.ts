@@ -13,10 +13,16 @@ export type Balance = {
 };
 
 interface ProfileState {
+  address: string;
   user: User | null;
   balance: Balance | null;
   isLoading: boolean;
   isAuthenticated: boolean;
+  username: string | null;
+  accessToken: string | null;
+  setAccessToken: (token: string) => void;
+  setUsername: (username: string) => void;
+  setAddress: (address: string) => void;
   setUser: (user: User) => void;
   logout: () => void;
   setBalance: (balance: Balance) => void;
@@ -24,21 +30,36 @@ interface ProfileState {
 }
 
 // Create the store with persistence
+// Create the store with persistence
 export const useProfile = create<ProfileState>()(
   persist(
     (set, get) => ({
       user: null,
       balance: null,
-      isLoading: true,
+      isLoading: true, // start in loading state
       isAuthenticated: false,
+      accessToken: null,
+      address: "",
+      username: null,
 
-      // Actions
+      setUsername: (username: string) => {
+        set({ username });
+      },
+
       setUser: (user: User) => {
         set({
           user,
           isAuthenticated: true,
           isLoading: false,
         });
+      },
+
+      setAccessToken: (token: string) => {
+        set({ accessToken: token });
+      },
+
+      setAddress: (address: string) => {
+        set({ address });
       },
 
       logout: () => {
@@ -63,7 +84,18 @@ export const useProfile = create<ProfileState>()(
       partialize: (state) => ({
         user: state.user,
         isAuthenticated: state.isAuthenticated,
+        username: state.username,
+        address: state.address,
+        balance: state.balance,
+        accessToken: state.accessToken,
       }),
+      onRehydrateStorage: () => (state, error) => {
+        if (!error) {
+          setTimeout(() => {
+            useProfile.setState({ isLoading: false });
+          }, 0);
+        }
+      },
     }
   )
 );

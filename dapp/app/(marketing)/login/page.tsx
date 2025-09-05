@@ -9,14 +9,17 @@ import {
   validateLoginForm,
   type LoginFormData,
   getErrorMessage,
+  getUsernameByAddress,
 } from "@/lib/utils";
 import toast from "react-hot-toast";
-import { Eye, EyeOff, Lock, Mail, Loader2 } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail } from "lucide-react";
+import { hasUsernameSetup } from "@/lib/username-utils";
+import { cairo, shortString } from "starknet";
 
 export default function LoginPage() {
   const router = useRouter();
 
-  const { setUser } = useProfile();
+  const { setUser, setAddress, setAccessToken, setUsername } = useProfile();
 
   const [formData, setFormData] = useState<LoginFormData>({
     email: "",
@@ -40,6 +43,8 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
+
+      // inititate login
       const response = await fetch("/api/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -54,9 +59,26 @@ export default function LoginPage() {
           email: result.user.email,
           wallet_address: result.user.wallet_address,
         });
-        
-        toast.success("Login successful! Redirecting to dashboard...");
-        router.push("/dashboard");
+
+        setAddress(result.user.wallet_address);
+        setAccessToken(result.user.access_token);
+
+        // check if username exists
+
+        const foundUsername = await getUsernameByAddress(
+          result.user.wallet_address
+        );
+
+        if (Number(foundUsername) !== 0) {
+          setUsername(shortString.decodeShortString(foundUsername));
+          router.push("/dashboard");
+          toast.success("Login successful! Redirecting to dashboard...");
+        } else {
+          toast.success("Login successful! Setting up your profile...");
+
+          router.push("/username-setup");
+        }
+
       } else {
         const errorMessage =
           result.error || result.message || "Login failed. Please try again.";
@@ -74,6 +96,13 @@ export default function LoginPage() {
       setIsLoading(false);
     }
   };
+
+
+
+
+
+
+
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-accent/10 relative overflow-hidden">
@@ -126,8 +155,8 @@ export default function LoginPage() {
 
             {/* Error Messages */}
             {errors.general && (
-              <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
-                <p className="text-red-600 text-sm font-medium">
+              <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                <p className="text-blue-600 text-sm font-medium">
                   {errors.general}
                 </p>
               </div>
@@ -153,14 +182,14 @@ export default function LoginPage() {
                     }
                     className={`w-full pl-10 pr-4 py-3 text-base border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 font-sans ${
                       errors.email
-                        ? "border-red-300 bg-red-50"
+                        ? "border-blue-300 bg-blue-50"
                         : "border-gray-300"
                     }`}
                     placeholder="Enter your email"
                   />
                 </div>
                 {errors.email && (
-                  <p className="mt-1 text-sm text-red-600">{errors.email}</p>
+                  <p className="mt-1 text-sm text-blue-600">{errors.email}</p>
                 )}
               </div>
 
@@ -182,7 +211,7 @@ export default function LoginPage() {
                     }
                     className={`w-full pl-10 pr-12 py-3 text-base border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 font-sans ${
                       errors.password
-                        ? "border-red-300 bg-red-50"
+                        ? "border-blue-300 bg-blue-50"
                         : "border-gray-300"
                     }`}
                     placeholder="Enter your password"
@@ -200,7 +229,9 @@ export default function LoginPage() {
                   </button>
                 </div>
                 {errors.password && (
-                  <p className="mt-1 text-sm text-red-600">{errors.password}</p>
+                  <p className="mt-1 text-sm text-blue-600">
+                    {errors.password}
+                  </p>
                 )}
               </div>
 

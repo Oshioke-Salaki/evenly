@@ -18,9 +18,12 @@ import { shortString } from "starknet";
 import { useContractRead } from "@/hooks/useBlockchain";
 import { useProfile } from "@/stores/profileStore";
 import { getBalanceOf } from "cavos-service-sdk";
+import Link from "next/link";
 
 export default function Header() {
+
   const { user, balance, logout, setBalance } = useProfile();
+
   const {
     data: username,
     refetch: refetchUsername,
@@ -60,20 +63,18 @@ export default function Header() {
     }
   }, [balance, user?.wallet_address]);
 
-  console.log(user);
-
   if (!user) {
     return (
       <header className="bg-white/80 backdrop-blur-md border-b border-black/20 sticky top-0 z-40">
         <div className="container mx-auto px-4 py-4 max-w-7xl">
           <div className="flex items-center justify-between">
             {/* Logo */}
-            <div className="flex items-center space-x-3">
+            <Link href="/" className="flex items-center space-x-3">
               <div className="w-10 h-10 bg-black rounded-2xl flex items-center justify-center shadow-lg">
                 <span className="text-white font-bold text-lg">B</span>
               </div>
               <h1 className="text-xl font-bold text-black">BrokeTogether</h1>
-            </div>
+            </Link>
 
             {/* Connect Button */}
             <button
@@ -112,8 +113,6 @@ export default function Header() {
     setIsProfileOpen(false);
   };
 
-
-
   const handleDisconnect = async () => {
     try {
       // Call logout API to clear cookies
@@ -134,22 +133,19 @@ export default function Header() {
     }
   };
 
-
-
-
-
-
   return (
     <header className="bg-white/80 backdrop-blur-md border-b border-black/20 sticky top-0 z-40">
       <div className="container mx-auto px-4 py-4 max-w-7xl">
         <div className="flex items-center justify-between">
           {/* Logo */}
-          <div className="flex items-center space-x-4">
-            <div className="w-10 h-10 bg-secondary/10 rounded-full flex items-center justify-center border border-secondary/20">
-              <User className="w-5 h-5 text-secondary" />
+          <Link href="/" className="flex items-center space-x-3">
+            <div className="flex items-center space-x-4">
+              <div className="w-10 h-10 bg-secondary/10 rounded-full flex items-center justify-center border border-secondary/20">
+                <User className="w-5 h-5 text-secondary" />
+              </div>
+              <h1 className="text-xl font-bold text-black">BrokeTogether</h1>
             </div>
-            <h1 className="text-xl font-bold text-black">BrokeTogether</h1>
-          </div>
+          </Link>
 
           {/* Wallet/Profile Section */}
           <div className="relative">
@@ -230,7 +226,7 @@ export default function Header() {
                       </span>
                     </div>
                     <span className="text-sm font-semibold text-black">
-                      {formatBalance(balance!.balance || 0)}
+                      {formatBalance(balance?.balance || 0)}
                     </span>
                   </div>
                 </div>

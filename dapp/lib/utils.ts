@@ -1,3 +1,4 @@
+import { readContractRaw } from "@/hooks/useBlockchain";
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { z } from "zod";
@@ -120,44 +121,16 @@ export function validateLoginForm(data: LoginFormData) {
   }
 }
 
-// JWT utility functions
-export function decodeJWT(token: string) {
-  try {
-    const base64Url = token.split(".")[1];
-    const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
-    const jsonPayload = decodeURIComponent(
-      atob(base64)
-        .split("")
-        .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
-        .join("")
-    );
-    return JSON.parse(jsonPayload);
-  } catch (error) {
-    console.error("Failed to decode JWT:", error);
-    return null;
-  }
-}
-
-export function isTokenValid(token: string): boolean {
-  try {
-    const decoded = decodeJWT(token);
-    if (!decoded || !decoded.exp) return false;
-
-    const currentTime = Math.floor(Date.now() / 1000);
-    return decoded.exp > currentTime;
-  } catch (error) {
-    console.error("Token validation failed:", error);
-    return false;
-  }
-}
-
 export function getTokenFromStorage(): string | null {
   if (typeof window === "undefined") return null;
   return localStorage.getItem("accessToken");
 }
 
 // Helper function to extract error message from various error formats
-export function getErrorMessage(error: any, fallback: string = "An unexpected error occurred. Please try again."): string {
+export function getErrorMessage(
+  error: any,
+  fallback: string = "An unexpected error occurred. Please try again."
+): string {
   return (
     error?.response?.data?.error ||
     error?.response?.data?.message ||
@@ -167,4 +140,40 @@ export function getErrorMessage(error: any, fallback: string = "An unexpected er
   );
 }
 
+export const getAddressByUsername = async (
+  username: string
+): Promise<string> => {
+  const result: any = await readContractRaw("get_address_by_username", [
+    username,
+  ]);
+  return result.toString();
+};
 
+export const getUsernameByAddress = async (
+  address: string
+): Promise<string> => {
+  const result: any = await readContractRaw("get_username_by_address", [
+    address,
+  ]);
+  return result.toString();
+};
+
+export async function checkUsernameStatus(username: string): Promise<{
+  status: "available" | "taken" | "error";
+  message?: string;
+}> {
+  try {
+    const result = await getAddressByUsername(username);
+    const isTaken = Number(result) !== 0;
+    return {
+      status: isTaken ? "taken" : "available",
+      message: isTaken ? "Username is already taken" : "Username is available",
+    };
+  } catch (error) {
+    console.error("Error checking username availability:", error);
+    return {
+      status: "error",
+      message: "Error checking username availability. Please try again.",
+    };
+  }
+}

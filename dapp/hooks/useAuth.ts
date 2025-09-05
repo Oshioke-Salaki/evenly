@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { getBalanceOf } from "cavos-service-sdk";
-import { useAuthStore } from "@/stores/authStore";
 import { useProfile } from "@/stores/profileStore";
 
 export const useAuth = () => {

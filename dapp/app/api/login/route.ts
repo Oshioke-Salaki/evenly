@@ -57,6 +57,8 @@ export async function POST(request: NextRequest) {
         user_id: result.data.user_id,
         email: result.data.email,
         wallet_address: result.data.wallet.address,
+        access_token: result.data.authData.accessToken,
+        token: result.data.authData.accessToken,
       },
     });
   } catch (error: any) {
