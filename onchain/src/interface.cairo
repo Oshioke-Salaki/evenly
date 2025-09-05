@@ -21,6 +21,7 @@ pub trait IBrokeTogether<TContractState> {
     fn get_balance(self: @TContractState, group_id: u256) -> i128;
     fn close_group(ref self: TContractState, group_id: u256);
     fn get_group(self: @TContractState, group_id: u256) -> Group;
+    fn get_group_member_count(self: @TContractState, group_id: u256) -> u32;
 
     fn register_username(ref self: TContractState, username: felt252);
     fn get_address_by_username(self: @TContractState, username: felt252) -> ContractAddress;

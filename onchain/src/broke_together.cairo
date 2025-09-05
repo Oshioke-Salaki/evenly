@@ -99,6 +99,7 @@ pub mod BrokeTogether {
                 total_expenses: 0,
                 total_owed: 0,
                 creditor_count: 0,
+                total_members: 1,
             };
 
             self.groups.entry(group_id).write(group);
@@ -122,12 +123,14 @@ pub mod BrokeTogether {
 
         fn add_member(ref self: ContractState, group_id: u256, member: ContractAddress) {
             let caller = get_caller_address();
-            let group = self.groups.entry(group_id).read();
+            let mut group = self.groups.entry(group_id).read();
             assert(caller == group.creator, 'Only creator can add members');
             assert(group.status == GroupStatus::Open.into(), 'Group is closed');
             assert(!member.is_zero(), 'Member address cannot be zero');
             assert(!self.is_group_member(group_id, member), 'Already a member');
 
+            group.total_members += 1;
+            self.groups.entry(group_id).write(group);
             self.group_members.entry(group_id).push(member);
         }
 
@@ -339,6 +342,12 @@ pub mod BrokeTogether {
             }
 
             user_groups.span()
+        }
+
+        fn get_group_member_count(self: @ContractState, group_id: u256) -> u32 {
+            let group = self.groups.entry(group_id).read();
+            assert(group.created_at != 0, 'Group does not exist');
+            group.total_members
         }
     }
 

@@ -65,8 +65,12 @@ fn test_add_member_success() {
     assert(dispatcher.is_group_member(group_id, MEMBER_2()), 'Member 2 should be added');
 
     // Verify total member count
+    let members_count = dispatcher.get_group(group_id).total_members;
+    let total_members = dispatcher.get_group_member_count(group_id);
     let members = dispatcher.get_group_members(group_id);
     assert(members.len() == 3, 'Should have 3 members total'); // creator + 2 added
+    assert(members_count == 3, 'wrong members count');
+    assert(total_members == 3, 'wrong total_members count');
 }
 
 #[test]

@@ -10,7 +10,8 @@ pub struct Group {
     pub created_at: u64,
     pub total_expenses: u256, // Track total expenses
     pub total_owed: u256, // Track total amount owed (sum of positive balances)
-    pub creditor_count: u32 // Number of people owed money
+    pub creditor_count: u32, // Number of people owed money
+    pub total_members: u32,
 }
 
 #[derive(Drop, Serde, starknet::Store, PartialEq)]
