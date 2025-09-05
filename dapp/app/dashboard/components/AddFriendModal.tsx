@@ -8,7 +8,7 @@ import {
   ModalHeader,
   ModalTitle,
 } from "@/components/ui/modal";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuthStore } from "@/stores/authStore";
 import useCavos from "@/hooks/useCavos";
 import { useValidateFriendInput } from "@/hooks/useValidateUserInput";
 import {
@@ -35,7 +35,7 @@ function AddFriendModal({
   setIsLoading,
 }: AddFriendModalProps) {
   const { cavosAuth } = useCavos();
-  const { user } = useAuth();
+  const user = useAuthStore((state) => state.user);
   let user_wallet = user?.wallet_address;
   let accessToken = localStorage.getItem("accessToken");
   const [newFriendInput, setNewFriendInput] = useState("");

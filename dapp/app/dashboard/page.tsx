@@ -1,15 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Header from "./components/Header";
 import UserBalance from "./components/UserBalance";
 import ActivitiesOverview from "./components/ActivitiesOverview";
 import GroupsGrid from "./components/GroupsGrid";
 import CreateGroupModal from "./components/CreateGroupModal";
-import FABCreateGroup from "./components/FABCreateGroup";
-import { useAuth } from "@/contexts/AuthContext";
-import { useRouter } from "next/navigation";
-import { RefreshCcw } from "lucide-react";
+import { useProfile } from "@/stores/profileStore";
+import { RefreshCcw, Plus } from "lucide-react";
 import { useUserGroups } from "@/hooks/useUserGroups";
 
 const mockAnalyticsData = [
@@ -31,7 +29,8 @@ const mockActivitiesData = {
 };
 
 export default function DashboardPage() {
-  const { user } = useAuth();
+  const {user} = useProfile();
+  
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const {
     groupsData,
@@ -52,7 +51,6 @@ export default function DashboardPage() {
           <UserBalance />
         </div>
 
-        {/* Activities Overview Section */}
         <ActivitiesOverview
           analyticsData={mockAnalyticsData}
           totalSpent={mockActivitiesData.totalSpent}
@@ -63,17 +61,25 @@ export default function DashboardPage() {
           groupsChange={mockActivitiesData.groupsChange}
         />
 
-        {/* Groups Section */}
         <div className="mb-6">
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-3xl font-bold text-black">Your Groups</h2>
-            <button
-              className="bg-white  border border-black/20 text-black hover:text-red-500 px-4 py-2 rounded-xl font-medium transition-all duration-200 hover:scale-105 flex items-center justify-center space-x-2 text-sm"
-              onClick={() => refetchUserGroups()}
-            >
-              <RefreshCcw className="w-4 h-4" />
-              <span>Refresh Groups</span>
-            </button>
+            <h2 className="text-3xl font-bold text-black">My Groups</h2>
+            <div className="flex items-center space-x-3">
+              <button
+                className="bg-white border border-black/20 text-black hover:text-black px-4 py-2 rounded-xl font-medium transition-all duration-200 hover:scale-105 flex items-center justify-center space-x-2 text-sm"
+                onClick={() => refetchUserGroups()}
+              >
+                <RefreshCcw className="w-4 h-4" />
+                <span>Refresh Groups</span>
+              </button>
+              <button
+                className="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-xl font-medium transition-all duration-200 hover:scale-105 flex items-center justify-center space-x-2 text-sm"
+                onClick={() => setIsCreateModalOpen(true)}
+              >
+                <Plus className="w-4 h-4" />
+                <span>Create Group</span>
+              </button>
+            </div>
           </div>
 
           <GroupsGrid
@@ -83,9 +89,6 @@ export default function DashboardPage() {
           />
         </div>
       </main>
-
-      {/* Floating Action Button */}
-      <FABCreateGroup onClick={() => setIsCreateModalOpen(true)} />
 
       <CreateGroupModal
         isOpen={isCreateModalOpen}

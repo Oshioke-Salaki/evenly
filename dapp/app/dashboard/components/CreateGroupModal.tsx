@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import useCavos from "@/hooks/useCavos";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuthStore } from "@/stores/authStore";
 import { BROKE_TOGETHER_CA } from "@/lib/utils";
 import { byteArray } from "starknet";
 
@@ -41,7 +41,7 @@ export default function CreateGroupModal({
   onClose,
 }: CreateGroupModalProps) {
   const { cavosAuth } = useCavos();
-  const { user } = useAuth();
+  const user = useAuthStore((state) => state.user);
   let user_wallet = user?.wallet_address;
   let accessToken = localStorage.getItem("accessToken");
   const [formData, setFormData] = useState({

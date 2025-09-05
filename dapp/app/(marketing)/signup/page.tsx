@@ -7,10 +7,12 @@ import useCavos from "@/hooks/useCavos";
 import { useRouter } from "next/navigation";
 import { Check, Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { validateSignupForm, type SignupFormData, getErrorMessage } from "@/lib/utils";
+import toast from "react-hot-toast";
 
 export default function SignupPage() {
   const router = useRouter();
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<SignupFormData>({
     email: "",
     password: "",
     confirmPassword: "",
@@ -19,70 +21,43 @@ export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isSigningUp, setIsSigningUp] = useState(false);
-  const [signupStep, setSignupStep] = useState<"form" | "creating" | "success">(
-    "form"
+  const [signupStatus, setSignupStatus] = useState<"idle" | "pending" | "success">(
+    "idle"
   );
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
   const validateForm = () => {
-    const newErrors: { [key: string]: string } = {};
-
-    if (!formData.email) {
-      newErrors.email = "Email is required";
-    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = "Please enter a valid email";
-    }
-
-    if (!formData.password) {
-      newErrors.password = "Password is required";
-    } else if (formData.password.length < 8) {
-      newErrors.password = "Password must be at least 8 characters";
-    } else if (!/[A-Z]/.test(formData.password)) {
-      newErrors.password =
-        "Password must contain at least one uppercase letter";
-    }
-
-    if (!formData.confirmPassword) {
-      newErrors.confirmPassword = "Please confirm your password";
-    } else if (formData.password !== formData.confirmPassword) {
-      newErrors.confirmPassword = "Passwords do not match";
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    const validation = validateSignupForm(formData);
+    setErrors(validation.errors);
+    return validation.success;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!validateForm()) return;
+
+    setIsSigningUp(true);
+    setSignupStatus("pending");
+
     try {
-      e.preventDefault();
-      console.log("clicked");
-
-      if (!validateForm()) return;
-
-      setIsSigningUp(true);
-      setSignupStep("creating");
       const result = await cavosAuth.signUp(
-        "oshioke@example.com",
-        "Sassword1234",
+        formData.email,
+        formData.password,
         process.env.NEXT_PUBLIC_CAVOS_ORG_SECRET!
       );
-      console.log(result);
-      console.log("Access token:", result.data.authData.accessToken);
 
-      localStorage.setItem("accessToken", result.data.authData.accessToken);
-      localStorage.setItem("refreshToken", result.data.authData.refreshToken);
-
-      // ✅ Redirect if signup was successful
       if (result.success) {
-        router.push("/login");
+        setSignupStatus("success");
+        setTimeout(() => router.push("/login"), 1500);
+      } else {
+        toast.error(result.error || result.message || "Signup failed. Please try again.");
+        setSignupStatus("idle");
       }
-
-      return result;
-    } catch (err) {
-      console.log(err);
+    } catch (err: any) {
+      toast.error(getErrorMessage(err, "Signup failed. Please try again."));
+      setSignupStatus("idle");
     } finally {
       setIsSigningUp(false);
-      setFormData({ email: "", password: "", confirmPassword: "" });
     }
   };
 
@@ -123,15 +98,15 @@ export default function SignupPage() {
                 Create Account
               </h2>
               <p className="text-gray-600 font-sans text-lg">
-                {signupStep === "form" &&
+                {signupStatus === "idle" &&
                   "Sign up to get started with BrokeTogether."}
-                {signupStep === "creating" && "Creating your account..."}
-                {signupStep === "success" && "Account created successfully!"}
+                {signupStatus === "pending" && "Creating your account..."}
+                {signupStatus === "success" && "Account created successfully!"}
               </p>
             </div>
 
             <div className="py-4">
-              {signupStep === "form" && (
+              {signupStatus === "idle" && (
                 <form onSubmit={handleSubmit} className="space-y-4 z-10">
                   {/* Email Field */}
                   <div>
@@ -261,7 +236,7 @@ export default function SignupPage() {
                     )}
                   </Button>
 
-                  {signupStep === "form" && (
+                  {signupStatus === "idle" && (
                     <div className="">
                       <div className="bg-red-50 border border-red-200 rounded-xl p-4">
                         <h4 className="font-medium text-black text-sm mb-2">
@@ -294,7 +269,7 @@ export default function SignupPage() {
                 </form>
               )}
 
-              {signupStep === "creating" && (
+              {signupStatus === "pending" && (
                 <div className="text-center py-12">
                   <div className="w-16 h-16 bg-red-50 border border-red-200 rounded-full flex items-center justify-center mx-auto mb-4">
                     <Loader2 className="w-8 h-8 text-primary animate-spin" />
@@ -305,7 +280,7 @@ export default function SignupPage() {
                 </div>
               )}
 
-              {signupStep === "success" && (
+              {signupStatus === "success" && (
                 <div className="text-center py-12">
                   <div className="w-16 h-16 bg-red-50 border border-red-200 rounded-full flex items-center justify-center mx-auto mb-4">
                     <Check className="w-8 h-8 text-primary" />

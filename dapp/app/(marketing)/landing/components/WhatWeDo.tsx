@@ -76,12 +76,12 @@ export function WhatWeDo() {
               }`}
             >
               {/* Pinterest-style corner accent */}
-              <div className="absolute top-4 right-4 w-3 h-3 bg-primary rounded-full opacity-20 group-hover:opacity-100 group-hover:scale-150 transition-all duration-300" />
+              <div className="absolute top-4 right-4 w-3 h-3 bg-secondary rounded-full opacity-60 group-hover:opacity-100 group-hover:scale-150 transition-all duration-300" />
 
               {/* Icon with Pinterest styling */}
               <div className="relative mb-6">
-                <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
-                  <IconComponent size={28} className="text-primary" />
+                <div className="w-16 h-16 bg-secondary/10 rounded-2xl flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-all duration-300 group-hover:bg-secondary/20">
+                  <IconComponent size={28} className="text-secondary group-hover:text-secondary-dark" />
                 </div>
               </div>
 
@@ -100,7 +100,7 @@ export function WhatWeDo() {
               </div>
 
               {/* Subtle bottom accent */}
-              <div className="absolute bottom-0 left-0 right-0 h-1 bg-primary/20 rounded-b-3xl group-hover:bg-primary transition-colors duration-300" />
+              <div className="absolute bottom-0 left-0 right-0 h-1 bg-secondary/30 rounded-b-3xl group-hover:bg-secondary transition-colors duration-300" />
             </div>
           );
         })}

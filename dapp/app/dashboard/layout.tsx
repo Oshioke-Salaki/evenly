@@ -1,18 +1,9 @@
 "use client";
 
-import { useAuth } from "@/contexts/AuthContext";
-import { useRouter } from "next/navigation";
 import React, { useEffect } from "react";
+import { useProfile } from "@/stores/profileStore";
 
 function layout({ children }: { children: React.ReactNode }) {
-  const { user } = useAuth();
-  const router = useRouter();
-  useEffect(() => {
-    if (!user) {
-      router.push("/");
-    }
-  }, [user]);
-
   return <div>{children}</div>;
 }
 
