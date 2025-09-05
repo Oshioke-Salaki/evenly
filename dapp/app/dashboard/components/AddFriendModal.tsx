@@ -8,14 +8,13 @@ import {
   ModalHeader,
   ModalTitle,
 } from "@/components/ui/modal";
-import { useAuth } from "@/contexts/AuthContext";
 import useCavos from "@/hooks/useCavos";
 import { useValidateFriendInput } from "@/hooks/useValidateUserInput";
 import {
   BROKE_TOGETHER_CA,
   isWalletAddress,
-  normalizeAddress,
 } from "@/lib/utils";
+import { useProfile } from "@/stores/profileStore";
 import { formatAmount } from "cavos-service-sdk";
 import { useState } from "react";
 import { byteArray, shortString } from "starknet";
@@ -34,14 +33,14 @@ function AddFriendModal({
   isLoading,
   setIsLoading,
 }: AddFriendModalProps) {
+
+  
   const { cavosAuth } = useCavos();
-  const { user } = useAuth();
-  let user_wallet = user?.wallet_address;
-  let accessToken = localStorage.getItem("accessToken");
+ const {  address, accessToken } = useProfile();
   const [newFriendInput, setNewFriendInput] = useState("");
   const isValid = useValidateFriendInput(newFriendInput);
   const handleAddFriend = async () => {
-    if (!user_wallet || !accessToken) return;
+    if (!address || !accessToken) return;
     if (!newFriendInput.trim()) return;
 
     setIsLoading(true);
@@ -68,10 +67,10 @@ function AddFriendModal({
         };
       }
 
-      console.log(call, user_wallet, accessToken, "call");
+      console.log(call, address, accessToken, "call");
 
       const result = await cavosAuth.executeCalls(
-        user_wallet,
+        address,
         [call],
         accessToken
       );
@@ -126,7 +125,7 @@ function AddFriendModal({
               {isLoading ? "Adding..." : "Add Friend"}
             </Button>
             {isValid === false && (
-              <p className="text-red-500 text-sm">Not a registered user</p>
+              <p className="text-blue-500 text-sm">Not a registered user</p>
             )}
           </div>
         </ModalFooter>

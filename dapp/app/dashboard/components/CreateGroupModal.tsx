@@ -12,9 +12,9 @@ import {
 } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import useCavos from "@/hooks/useCavos";
-import { useAuth } from "@/contexts/AuthContext";
 import { BROKE_TOGETHER_CA } from "@/lib/utils";
 import { byteArray } from "starknet";
+import { useProfile } from "@/stores/profileStore";
 
 interface CreateGroupModalProps {
   isOpen: boolean;
@@ -41,9 +41,9 @@ export default function CreateGroupModal({
   onClose,
 }: CreateGroupModalProps) {
   const { cavosAuth } = useCavos();
-  const { user } = useAuth();
-  let user_wallet = user?.wallet_address;
-  let accessToken = localStorage.getItem("accessToken");
+
+  const { user, address, accessToken } = useProfile();
+
   const [formData, setFormData] = useState({
     name: "",
     emoji: "🍕",
@@ -53,8 +53,10 @@ export default function CreateGroupModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("clicked");
-    if (!user_wallet || !accessToken) return;
+
+    console.log(address, user, accessToken, "address, accessToken")
+
+    if (!address || !accessToken) return;
     if (!formData.name.trim()) return;
 
     setIsSubmitting(true);
@@ -66,7 +68,7 @@ export default function CreateGroupModal({
       //   .filter((email) => email.length > 0);
 
       const result = await cavosAuth.executeCalls(
-        user_wallet,
+        address,
         [
           {
             contractAddress: BROKE_TOGETHER_CA,
@@ -131,8 +133,8 @@ export default function CreateGroupModal({
                   onClick={() => setFormData((prev) => ({ ...prev, emoji }))}
                   className={`w-12 h-12 text-2xl rounded-xl border-2 transition-all duration-200 hover:scale-110 ${
                     formData.emoji === emoji
-                      ? "border-primary bg-red-50"
-                      : "border-black/20 hover:border-red-200"
+                      ? "border-primary bg-blue-50"
+                      : "border-black/20 hover:border-blue-200"
                   }`}
                 >
                   {emoji}

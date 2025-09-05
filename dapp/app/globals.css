@@ -3,30 +3,14 @@
 
 @theme {
   --color-background: #FFFFFF;
-  --color-primary: #E60023;
-  --color-accent: #E60023;
+  --color-primary: #000000;
+  --color-accent: #000000;
+  --color-secondary: #3B82F6;
+  --color-secondary-light: #60A5FA;
+  --color-secondary-dark: #1D4ED8;
   --color-white: #FFFFFF;
   --color-black: #000000;
-  --color-red-50: #FEF2F2;
-  --color-red-100: #FEE2E2;
-  --color-red-200: #FECACA;
-  --color-red-300: #FCA5A5;
-  --color-red-400: #F87171;
-  --color-red-500: #E60023;
-  --color-red-600: #DC2626;
-  --color-red-700: #B91C1C;
-  --color-red-800: #991B1B;
-  --color-red-900: #7F1D1D;
-  --color-gray-50: #F9FAFB;
-  --color-gray-100: #F3F4F6;
-  --color-gray-200: #E5E7EB;
-  --color-gray-300: #D1D5DB;
-  --color-gray-400: #9CA3AF;
-  --color-gray-500: #6B7280;
-  --color-gray-600: #4B5563;
-  --color-gray-700: #374151;
-  --color-gray-800: #1F2937;
-  --color-gray-900: #111827;
+
   
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
   --font-alt: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
@@ -87,7 +71,6 @@ body {
   min-height: 100vh;
 }
 
-/* Playful font utility classes */
 .font-playful {
   font-family: var(--font-playful);
 }
@@ -175,9 +158,9 @@ body {
 }
 
 .financial-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
-  border-color: #DC2626;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.08);
+  border-color: rgba(220, 38, 38, 0.3);
 }
 
 .balance-card {
@@ -191,8 +174,8 @@ body {
 }
 
 .group-card:hover {
-  background: #F9FAFB;
-  border-color: #DC2626;
+  background: #FAFAFA;
+  border-color: rgba(220, 38, 38, 0.2);
 }
 
 .pinterest-button {

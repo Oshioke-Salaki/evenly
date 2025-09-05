@@ -3,10 +3,13 @@
 import { useState, useEffect } from "react";
 import { PrimaryButton } from "./Shared";
 import { useRouter } from "next/navigation";
+import { useProfile } from "@/stores/profileStore";
+import Link from "next/link";
 
 export function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const router = useRouter();
+  const { user } = useProfile();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -56,23 +59,34 @@ export function Header() {
             </button>
           </nav>
 
-          <div className="flex items-center space-x-4">
-            <a
-              href="/login"
-              className="text-gray-700 hover:text-primary transition-colors duration-200 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md px-3 py-2 font-sans"
-            >
-              Login
-            </a>
-            <PrimaryButton
-              onClick={() => {
-                router.push("/signup");
-              }}
-              size="sm"
-              aria-label="Connect your wallet to get started"
-            >
-              Get Started
-            </PrimaryButton>
-          </div>
+          {!user ? (
+            <div className="flex items-center space-x-4">
+              <a
+                href="/login"
+                className="text-gray-700 hover:text-primary transition-colors duration-200 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md px-3 py-2 font-sans"
+              >
+                Login
+              </a>
+              <PrimaryButton
+                onClick={() => {
+                  router.push("/signup");
+                }}
+                size="sm"
+                aria-label="Connect your wallet to get started"
+              >
+                Get Started
+              </PrimaryButton>
+            </div>
+          ) : (
+            <div className="flex items-center space-x-4">
+              <Link
+                href="/dashboard"
+                className="text-gray-700 hover:text-primary transition-colors duration-200 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md px-3 py-2 font-sans"
+              >
+                Dashboard
+              </Link>
+            </div>
+          )}
         </div>
       </div>
     </header>

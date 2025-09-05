@@ -1,5 +1,7 @@
+import { readContractRaw } from "@/hooks/useBlockchain";
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { z } from "zod";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -48,4 +50,130 @@ export function normalizeAddress(addr: string): string {
 
 export function isWalletAddress(input: string): boolean {
   return input.startsWith("0x");
+}
+
+// Zod validation schemas
+export const signupSchema = z
+  .object({
+    email: z
+      .string()
+      .min(1, "Email is required")
+      .email("Please enter a valid email"),
+    password: z
+      .string()
+      .min(8, "Password must be at least 8 characters")
+      .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
+      .regex(/[a-z]/, "Password must contain at least one lowercase letter")
+      .regex(/[0-9]/, "Password must contain at least one number"),
+    confirmPassword: z.string().min(1, "Please confirm your password"),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+  });
+
+export type SignupFormData = z.infer<typeof signupSchema>;
+
+export function validateSignupForm(data: SignupFormData) {
+  try {
+    signupSchema.parse(data);
+    return { success: true, errors: {} };
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      const errors: { [key: string]: string } = {};
+      error.issues.forEach((issue) => {
+        if (issue.path.length > 0) {
+          errors[issue.path[0] as string] = issue.message;
+        }
+      });
+      return { success: false, errors };
+    }
+    return { success: false, errors: { general: "Validation failed" } };
+  }
+}
+
+// Login validation schema
+export const loginSchema = z.object({
+  email: z
+    .string()
+    .min(1, "Email is required")
+    .email("Please enter a valid email"),
+  password: z.string().min(1, "Password is required"),
+});
+
+export type LoginFormData = z.infer<typeof loginSchema>;
+
+export function validateLoginForm(data: LoginFormData) {
+  try {
+    loginSchema.parse(data);
+    return { success: true, errors: {} };
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      const errors: { [key: string]: string } = {};
+      error.issues.forEach((issue) => {
+        if (issue.path.length > 0) {
+          errors[issue.path[0] as string] = issue.message;
+        }
+      });
+      return { success: false, errors };
+    }
+    return { success: false, errors: { general: "Validation failed" } };
+  }
+}
+
+export function getTokenFromStorage(): string | null {
+  if (typeof window === "undefined") return null;
+  return localStorage.getItem("accessToken");
+}
+
+// Helper function to extract error message from various error formats
+export function getErrorMessage(
+  error: any,
+  fallback: string = "An unexpected error occurred. Please try again."
+): string {
+  return (
+    error?.response?.data?.error ||
+    error?.response?.data?.message ||
+    error?.error ||
+    error?.message ||
+    fallback
+  );
+}
+
+export const getAddressByUsername = async (
+  username: string
+): Promise<string> => {
+  const result: any = await readContractRaw("get_address_by_username", [
+    username,
+  ]);
+  return result.toString();
+};
+
+export const getUsernameByAddress = async (
+  address: string
+): Promise<string> => {
+  const result: any = await readContractRaw("get_username_by_address", [
+    address,
+  ]);
+  return result.toString();
+};
+
+export async function checkUsernameStatus(username: string): Promise<{
+  status: "available" | "taken" | "error";
+  message?: string;
+}> {
+  try {
+    const result = await getAddressByUsername(username);
+    const isTaken = Number(result) !== 0;
+    return {
+      status: isTaken ? "taken" : "available",
+      message: isTaken ? "Username is already taken" : "Username is available",
+    };
+  } catch (error) {
+    console.error("Error checking username availability:", error);
+    return {
+      status: "error",
+      message: "Error checking username availability. Please try again.",
+    };
+  }
 }

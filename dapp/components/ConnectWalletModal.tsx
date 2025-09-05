@@ -142,12 +142,12 @@ export default function SignupModal({ isOpen, onClose }: SignupModalProps) {
                     }
                     placeholder="Enter your email"
                     className={`w-full pl-10 pr-4 py-3 bg-white border rounded-xl text-black placeholder-black/40 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 ${
-                      errors.email ? "border-red-500" : "border-black/20"
+                      errors.email ? "border-blue-500" : "border-black/20"
                     }`}
                   />
                 </div>
                 {errors.email && (
-                  <p className="text-red-500 text-sm mt-1">{errors.email}</p>
+                  <p className="text-blue-500 text-sm mt-1">{errors.email}</p>
                 )}
               </div>
 
@@ -169,7 +169,7 @@ export default function SignupModal({ isOpen, onClose }: SignupModalProps) {
                     }
                     placeholder="Create a password"
                     className={`w-full pl-10 pr-12 py-3 bg-white border rounded-xl text-black placeholder-black/40 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 ${
-                      errors.password ? "border-red-500" : "border-black/20"
+                      errors.password ? "border-blue-500" : "border-black/20"
                     }`}
                   />
                   <button
@@ -185,7 +185,7 @@ export default function SignupModal({ isOpen, onClose }: SignupModalProps) {
                   </button>
                 </div>
                 {errors.password && (
-                  <p className="text-red-500 text-sm mt-1">{errors.password}</p>
+                  <p className="text-blue-500 text-sm mt-1">{errors.password}</p>
                 )}
               </div>
 
@@ -208,7 +208,7 @@ export default function SignupModal({ isOpen, onClose }: SignupModalProps) {
                     placeholder="Confirm your password"
                     className={`w-full pl-10 pr-12 py-3 bg-white border rounded-xl text-black placeholder-black/40 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 ${
                       errors.confirmPassword
-                        ? "border-red-500"
+                        ? "border-blue-500"
                         : "border-black/20"
                     }`}
                   />
@@ -225,7 +225,7 @@ export default function SignupModal({ isOpen, onClose }: SignupModalProps) {
                   </button>
                 </div>
                 {errors.confirmPassword && (
-                  <p className="text-red-500 text-sm mt-1">
+                  <p className="text-blue-500 text-sm mt-1">
                     {errors.confirmPassword}
                   </p>
                 )}
@@ -260,7 +260,7 @@ export default function SignupModal({ isOpen, onClose }: SignupModalProps) {
 
           {signupStep === "creating" && (
             <div className="text-center py-12">
-              <div className="w-16 h-16 bg-red-50 border border-red-200 rounded-full flex items-center justify-center mx-auto mb-4">
+              <div className="w-16 h-16 bg-blue-50 border border-blue-200 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Loader2 className="w-8 h-8 text-primary animate-spin" />
               </div>
               <h3 className="text-lg font-semibold text-black mb-2">
@@ -271,7 +271,7 @@ export default function SignupModal({ isOpen, onClose }: SignupModalProps) {
 
           {signupStep === "success" && (
             <div className="text-center py-12">
-              <div className="w-16 h-16 bg-red-50 border border-red-200 rounded-full flex items-center justify-center mx-auto mb-4">
+              <div className="w-16 h-16 bg-blue-50 border border-blue-200 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Check className="w-8 h-8 text-primary" />
               </div>
               <h3 className="text-lg font-semibold text-black mb-2">
@@ -283,7 +283,7 @@ export default function SignupModal({ isOpen, onClose }: SignupModalProps) {
 
         {signupStep === "form" && (
           <div className="pt-4 border-t border-black/20">
-            <div className="bg-red-50 border border-red-200 rounded-xl p-4">
+            <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
               <h4 className="font-semibold text-black text-sm mb-2">
                 Powered by Cavos
               </h4>

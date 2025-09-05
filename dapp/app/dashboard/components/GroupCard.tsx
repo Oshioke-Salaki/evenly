@@ -44,9 +44,9 @@ export default function GroupCard({ group }: GroupCardProps) {
     if (group.yourBalance < 0) {
       return {
         text: `You owe ${formatBalance(group.yourBalance)}`,
-        bgColor: "bg-red-50",
-        textColor: "text-red-500",
-        borderColor: "border-red-200",
+        bgColor: "bg-gray-50",
+        textColor: "text-gray-600",
+        borderColor: "border-gray-200",
         icon: AlertCircle,
       };
     }
@@ -78,11 +78,11 @@ export default function GroupCard({ group }: GroupCardProps) {
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center space-x-4">
-          <div className="w-12 h-12 bg-red-50 rounded-2xl flex items-center justify-center text-2xl border border-red-200">
+          <div className="w-12 h-12 bg-gray-50 rounded-2xl flex items-center justify-center text-2xl border border-gray-200">
             {String.fromCodePoint(parseInt(group.emoji, 16))}
           </div>
           <div>
-            <h3 className="font-semibold text-black text-lg group-hover:text-red-500 transition-colors duration-200 capitalize">
+            <h3 className="font-semibold text-black text-lg group-hover:text-gray-600 transition-colors duration-200 capitalize">
               {shortString.decodeShortString(group.name)}
             </h3>
             <div className="flex items-center space-x-2 text-black/60">
@@ -93,7 +93,7 @@ export default function GroupCard({ group }: GroupCardProps) {
           </div>
         </div>
 
-        <button className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 p-2 hover:bg-red-50 rounded-lg">
+        <button className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 p-2 hover:bg-gray-50 rounded-lg">
           <MoreHorizontal className="w-4 h-4 text-black/60" />
         </button>
       </div>
@@ -125,7 +125,7 @@ export default function GroupCard({ group }: GroupCardProps) {
           <div className="flex items-center space-x-2">
             <div
               className={`w-2 h-2 rounded-full ${
-                group.isSettled ? "bg-black" : "bg-red-500"
+                group.isSettled ? "bg-black" : "bg-gray-500"
               }`}
             ></div>
             <span className="text-black font-medium text-sm">
@@ -139,13 +139,13 @@ export default function GroupCard({ group }: GroupCardProps) {
       <div className="grid grid-cols-2 gap-2">
         <button
           onClick={handleViewDetails}
-          className="bg-white hover:bg-red-50 border border-black/20 text-black hover:text-red-500 py-2 px-3 rounded-lg font-medium transition-all duration-200 hover:scale-105 flex items-center justify-center space-x-1 group/btn text-sm"
+          className="bg-white hover:bg-gray-50 border border-black/20 text-black hover:text-black py-2 px-3 rounded-lg font-medium transition-all duration-200 hover:scale-105 flex items-center justify-center space-x-1 group/btn text-sm"
         >
           <span>View Details</span>
           <ArrowRight className="w-3 h-3 group-hover/btn:translate-x-1 transition-transform duration-200" />
         </button>
 
-        <button className="bg-red-500 hover:bg-red-600 text-white py-2 px-3 rounded-lg font-medium transition-all duration-200 hover:scale-105 flex items-center justify-center space-x-1 group/btn text-sm">
+        <button className="bg-black hover:bg-gray-800 text-white py-2 px-3 rounded-lg font-medium transition-all duration-200 hover:scale-105 flex items-center justify-center space-x-1 group/btn text-sm">
           <span>Settle Debt</span>
         </button>
       </div>
