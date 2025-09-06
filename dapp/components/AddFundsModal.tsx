@@ -1,13 +1,9 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { Copy, Check, ExternalLink, AlertCircle } from 'lucide-react';
-import QRCode from 'qrcode';
-import {
-  Modal,
-  ModalContent,
-
-} from '@/components/ui/modal';
+import { useState, useEffect } from "react";
+import { Copy, Check, AlertCircle } from "lucide-react";
+import QRCode from "qrcode";
+import { Modal, ModalContent } from "@/components/ui/modal";
 
 interface AddFundsModalProps {
   isOpen: boolean;
@@ -16,9 +12,14 @@ interface AddFundsModalProps {
   username: string;
 }
 
-export default function AddFundsModal({ isOpen, onClose, walletAddress, username }: AddFundsModalProps) {
+export default function AddFundsModal({
+  isOpen,
+  onClose,
+  walletAddress,
+  username,
+}: AddFundsModalProps) {
   const [copySuccess, setCopySuccess] = useState(false);
-  const [qrCodeDataUrl, setQrCodeDataUrl] = useState<string>('');
+  const [qrCodeDataUrl, setQrCodeDataUrl] = useState<string>("");
 
   // Generate QR code when modal opens
   useEffect(() => {
@@ -27,9 +28,9 @@ export default function AddFundsModal({ isOpen, onClose, walletAddress, username
         width: 280,
         margin: 2,
         color: {
-          dark: '#000000',
-          light: '#FFFFFF'
-        }
+          dark: "#000000",
+          light: "#FFFFFF",
+        },
       }).then(setQrCodeDataUrl);
     }
   }, [isOpen, walletAddress]);
@@ -44,7 +45,7 @@ export default function AddFundsModal({ isOpen, onClose, walletAddress, username
       setCopySuccess(true);
       setTimeout(() => setCopySuccess(false), 2000);
     } catch (err) {
-      console.error('Failed to copy address: ', err);
+      console.error("Failed to copy address: ", err);
     }
   };
 
@@ -56,9 +57,9 @@ export default function AddFundsModal({ isOpen, onClose, walletAddress, username
           <div className="text-center">
             {qrCodeDataUrl && (
               <div className="inline-block bg-white rounded-xl">
-                <img 
-                  src={qrCodeDataUrl} 
-                  alt="Wallet QR Code" 
+                <img
+                  src={qrCodeDataUrl}
+                  alt="Wallet QR Code"
                   className="w-64 h-64"
                 />
               </div>
@@ -87,9 +88,7 @@ export default function AddFundsModal({ isOpen, onClose, walletAddress, username
               <span>Copy address</span>
             </button>
             {copySuccess && (
-              <p className="text-green-600 text-sm mt-2">
-                Address copied!
-              </p>
+              <p className="text-green-600 text-sm mt-2">Address copied!</p>
             )}
           </div>
 
@@ -102,7 +101,8 @@ export default function AddFundsModal({ isOpen, onClose, walletAddress, username
                   Important
                 </h4>
                 <p className="text-gray-700 text-sm">
-                  Send <strong>only USDC</strong> on <strong>Starknet</strong> to this address.
+                  Send <strong>only USDC</strong> on <strong>Starknet</strong>{" "}
+                  to this address.
                 </p>
               </div>
             </div>

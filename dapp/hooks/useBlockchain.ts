@@ -4,6 +4,7 @@ import { useReadContract } from "@starknet-react/core";
 import { Abi, Contract, RpcProvider } from "starknet";
 
 export function useContractRead(
+  address: `0x${string}`,
   abi: Abi,
   functionName: string,
   args: any[] = []
@@ -12,9 +13,9 @@ export function useContractRead(
     useReadContract({
       abi,
       functionName: functionName,
-      address: BROKE_TOGETHER_CA,
+      address: address,
       args: args,
-      refetchInterval: 600000,
+      refetchInterval: 90000,
     });
 
   return {

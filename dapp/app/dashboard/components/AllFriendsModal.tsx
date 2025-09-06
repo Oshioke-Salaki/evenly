@@ -30,7 +30,8 @@ function AllFriendsModal({
         <ModalHeader>
           <ModalTitle>All Friends in Group</ModalTitle>
           <ModalDescription>
-            Complete list of friends in {groupName}
+            Complete list of friends in{" "}
+            <span className="capitalize font-medium">{groupName}</span>
           </ModalDescription>
         </ModalHeader>
 

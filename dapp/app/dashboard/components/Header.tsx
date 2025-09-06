@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import AddFundsModal from "@/components/AddFundsModal";
 import SendMoneyModal from "@/components/SendMoneyModal";
-import { formatBalance } from "@/lib/utils";
+import { BROKE_TOGETHER_CA, formatBalance, MOCK_USDC_CA } from "@/lib/utils";
 import { BROKE_TOGETHER_ABI } from "@/abi/broketogether_abi";
 import { shortString } from "starknet";
 import { useContractRead } from "@/hooks/useBlockchain";
@@ -21,7 +21,6 @@ import { getBalanceOf } from "cavos-service-sdk";
 import Link from "next/link";
 
 export default function Header() {
-
   const { user, balance, logout, setBalance } = useProfile();
 
   const {
@@ -29,9 +28,12 @@ export default function Header() {
     refetch: refetchUsername,
     isLoading: isLoadingUsername,
     isFetching: isFetchingUsername,
-  } = useContractRead(BROKE_TOGETHER_ABI, "get_username_by_address", [
-    user?.wallet_address,
-  ]);
+  } = useContractRead(
+    BROKE_TOGETHER_CA,
+    BROKE_TOGETHER_ABI,
+    "get_username_by_address",
+    [user?.wallet_address]
+  );
 
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [copySuccess, setCopySuccess] = useState<string | null>(null);
@@ -46,12 +48,11 @@ export default function Header() {
       // TODO: Change to USDC
       const bal = await getBalanceOf(
         user.wallet_address,
-        "0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d",
-        "18",
+        MOCK_USDC_CA,
+        "6",
         process.env.NEXT_PUBLIC_CAVOS_ORG_SECRET!
       );
       setBalance(bal);
-      console.log("STRK Balance:", bal);
     } catch (error) {
       console.error("Balance check failed:", error);
     }

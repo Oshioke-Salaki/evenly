@@ -10,8 +10,14 @@ import {
 } from "@/components/ui/modal";
 import { FileText, Loader2, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useProfile } from "@/stores/profileStore";
+import useCavos from "@/hooks/useCavos";
+import { BROKE_TOGETHER_CA } from "@/lib/utils";
+import { byteArray, cairo } from "starknet";
+import toast from "react-hot-toast";
 
 interface AddBillModalProps {
+  groupId: number;
   isAddBillModalOpen: boolean;
   setIsAddBillModalOpen: (val: boolean) => void;
   friends: { username: string; address: string }[];
@@ -20,12 +26,15 @@ interface AddBillModalProps {
 }
 
 function AddBillModal({
+  groupId,
   isAddBillModalOpen,
   setIsAddBillModalOpen,
   friends,
   isLoading,
   setIsLoading,
 }: AddBillModalProps) {
+  const { cavosAuth } = useCavos();
+  const { address, accessToken } = useProfile();
   const [newBillData, setNewBillData] = useState({
     name: "",
     amount: "",
@@ -39,16 +48,44 @@ function AddBillModal({
   } | null>(null);
 
   const handleAddBill = async () => {
-    if (!newBillData.name.trim() || !newBillData.amount.trim()) return;
+    if (!address || !accessToken) return;
+    if (
+      !newBillData.name.trim() ||
+      !newBillData.amount.trim() ||
+      !newBillData.paidBy.trim()
+    )
+      return;
 
     setIsLoading(true);
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-
-    console.log("Adding bill:", newBillData);
-    setNewBillData({ name: "", amount: "", paidBy: "you" });
-    setIsAddBillModalOpen(false);
-    setIsLoading(false);
+    try {
+      const result = await cavosAuth.executeCalls(
+        address,
+        [
+          {
+            contractAddress: BROKE_TOGETHER_CA,
+            entrypoint: "add_expense",
+            calldata: [
+              cairo.uint256(groupId),
+              cairo.uint256(newBillData.amount),
+              byteArray.byteArrayFromString(newBillData.name),
+            ],
+          },
+        ],
+        accessToken
+      );
+      if (result && result.txHash) {
+        console.log(result);
+        toast.success("Bill added successfully!");
+        setIsAddBillModalOpen(false);
+      }
+      if (result.error) {
+        toast.error(result.error);
+      }
+    } catch (error) {
+      console.error("Error adding bill:", error);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleReceiptUpload = async (file: File) => {

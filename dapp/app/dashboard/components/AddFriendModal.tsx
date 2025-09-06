@@ -10,14 +10,10 @@ import {
 } from "@/components/ui/modal";
 import useCavos from "@/hooks/useCavos";
 import { useValidateFriendInput } from "@/hooks/useValidateUserInput";
-import {
-  BROKE_TOGETHER_CA,
-  isWalletAddress,
-} from "@/lib/utils";
+import { BROKE_TOGETHER_CA, isWalletAddress } from "@/lib/utils";
 import { useProfile } from "@/stores/profileStore";
-import { formatAmount } from "cavos-service-sdk";
 import { useState } from "react";
-import { byteArray, shortString } from "starknet";
+import { cairo } from "starknet";
 
 interface AddFriendModalProps {
   groupId: string;
@@ -33,10 +29,8 @@ function AddFriendModal({
   isLoading,
   setIsLoading,
 }: AddFriendModalProps) {
-
-  
   const { cavosAuth } = useCavos();
- const {  address, accessToken } = useProfile();
+  const { address, accessToken } = useProfile();
   const [newFriendInput, setNewFriendInput] = useState("");
   const isValid = useValidateFriendInput(newFriendInput);
   const handleAddFriend = async () => {
@@ -46,36 +40,23 @@ function AddFriendModal({
     setIsLoading(true);
     try {
       let call;
-      let { uint256: formatted_group } = await formatAmount(Number(groupId));
 
       if (isWalletAddress(newFriendInput)) {
-        console.log("adding by address");
         // Add by wallet address
         call = {
           contractAddress: BROKE_TOGETHER_CA,
           entrypoint: "add_member",
-          calldata: [groupId, newFriendInput],
+          calldata: [cairo.uint256(groupId), newFriendInput.toLowerCase()],
         };
       } else {
-        console.log("adding by username");
-        console.log(shortString.encodeShortString(newFriendInput));
         // Add by username (felt252)
         call = {
           contractAddress: BROKE_TOGETHER_CA,
           entrypoint: "add_member_by_username",
-          calldata: [formatted_group, newFriendInput],
+          calldata: [cairo.uint256(groupId), newFriendInput.toLowerCase()],
         };
       }
-
-      console.log(call, address, accessToken, "call");
-
-      const result = await cavosAuth.executeCalls(
-        address,
-        [call],
-        accessToken
-      );
-
-      console.log("Add Friend Result:", result);
+      const result = await cavosAuth.executeCalls(address, [call], accessToken);
       setNewFriendInput("");
       setIsAddFriendModalOpen(false);
     } catch (error) {
