@@ -17,7 +17,7 @@ function FriendCard({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch (err) {
-      console.error('Failed to copy address: ', err);
+      console.error("Failed to copy address: ", err);
     }
   };
 
@@ -35,7 +35,9 @@ function FriendCard({
 
         {/* User Info */}
         <div className="flex-1">
-          <h3 className="font-semibold text-black">{friend.username}</h3>
+          <h3 className="font-semibold text-black capitalize">
+            {friend.username}
+          </h3>
           <div className="flex items-center space-x-2">
             <p className="text-sm text-gray-500 font-mono">
               {formatAddress(friend.address)}

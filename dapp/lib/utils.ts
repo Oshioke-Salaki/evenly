@@ -8,11 +8,14 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export const formatBalance = (amount: number) => {
-  return `${amount.toFixed(2)} STRK`;
+  return amount.toFixed(2);
 };
 
 export const BROKE_TOGETHER_CA =
   "0x066457d0181aef4ad03c5d00a502aecc591da9d00afdb45c545f44469346bf92";
+
+export const MOCK_USDC_CA =
+  "0x05ce50f20396d8aa6c1c8638bbfee5a5cae5fcec5b4192a774e45ca814fb508c";
 
 // For converting Hex to contract address
 export function bigIntToHex(value: bigint): `0x${string}` {
@@ -22,6 +25,39 @@ export function bigIntToHex(value: bigint): `0x${string}` {
 export function toEpochTime(date: string | Date): number {
   const d = typeof date === "string" ? new Date(date) : date;
   return Math.floor(d.getTime() / 1000);
+}
+
+export function formatEpochTimeLong(epoch: bigint | number): string {
+  const date = new Date(Number(epoch) * 1000);
+  const now = new Date();
+
+  // Helper: format time as hh:mmam/pm
+  const formatTime = (d: Date) => {
+    let hours = d.getHours();
+    const minutes = d.getMinutes().toString().padStart(2, "0");
+    const ampm = hours >= 12 ? "pm" : "am";
+    hours = hours % 12 || 12;
+    return `${hours}:${minutes}${ampm}`;
+  };
+
+  // Check if today
+  const isToday = date.toDateString() === now.toDateString();
+
+  // Check if yesterday
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  const isYesterday = date.toDateString() === yesterday.toDateString();
+
+  if (isToday) {
+    return `Today - ${formatTime(date)}`;
+  } else if (isYesterday) {
+    return `Yesterday - ${formatTime(date)}`;
+  } else {
+    return `${date.toLocaleString("en-US", {
+      month: "short",
+      day: "2-digit",
+    })} - ${formatTime(date)}`;
+  }
 }
 
 export function formatStarknetAddress(
@@ -176,4 +212,56 @@ export async function checkUsernameStatus(username: string): Promise<{
       message: "Error checking username availability. Please try again.",
     };
   }
+}
+export function formatI128ToUSD(raw: bigint): string {
+  const TWO_128 = 1n << 128n;
+  const HALF_128 = 1n << 127n;
+
+  // Decode signed i128
+  let signed: bigint;
+  if (raw >= HALF_128) {
+    signed = raw - TWO_128;
+  } else {
+    signed = raw;
+  }
+
+  // USDC-style decimals (4 decimal places)
+  const DECIMALS = 4n;
+  const divisor = 10n ** DECIMALS;
+
+  const isNegative = signed < 0n;
+  const absVal = isNegative ? -signed : signed;
+
+  const integerPart = absVal / divisor;
+  const fractionalPart = absVal % divisor;
+
+  const fractionStr = fractionalPart
+    .toString()
+    .padStart(Number(DECIMALS), "0")
+    .replace(/0+$/, ""); // drop trailing zeros
+
+  let formatted = integerPart.toString();
+  if (fractionStr.length > 0) {
+    formatted += "." + fractionStr;
+  }
+
+  return `${isNegative ? "-" : "+"}$${formatted}`;
+}
+
+export function calculateGroupSettledPercentage(
+  totalSpent: number,
+  numMembers: number,
+  userDebt: number // negative if owed, positive if owes
+): number {
+  if (totalSpent <= 0 || numMembers <= 0) return 100;
+
+  const fairShare = totalSpent / numMembers;
+
+  // absolute debt compared to what they should have paid
+  const progress = 1 - Math.abs(userDebt) / fairShare;
+
+  const settled = progress * 100;
+
+  // Clamp 0–100
+  return Math.max(0, Math.min(100, Math.round(settled)));
 }

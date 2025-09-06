@@ -25,7 +25,7 @@ interface ProfileState {
   setAddress: (address: string) => void;
   setUser: (user: User) => void;
   logout: () => void;
-  setBalance: (balance: Balance) => void;
+  setBalance: (balance: Balance | null) => void;
   clearBalance: () => void;
 }
 
@@ -71,7 +71,7 @@ export const useProfile = create<ProfileState>()(
         });
       },
 
-      setBalance: (balance: Balance) => {
+      setBalance: (balance: Balance | null) => {
         set({ balance });
       },
 
