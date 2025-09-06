@@ -527,24 +527,36 @@ fn test_multiple_payers_per_expense_settlement() {
     dispatcher.add_member(group_id, MEMBER_1());
     dispatcher.add_member(group_id, MEMBER_2());
 
-    // CREATOR pays $30 (others owe $10 each)
+    // CREATOR pays $30 (others owe $20 total to Creator)
     let expense1_id = dispatcher.add_expense(group_id, 3000, "Creator expense");
     stop_cheat_caller_address(contract_address);
 
-    // MEMBER_1 pays $60 (others owe $20 each)
+    // MEMBER_1 pays $60 (others owe $40 total to Member1)
     start_cheat_caller_address(contract_address, MEMBER_1());
     let expense2_id = dispatcher.add_expense(group_id, 6000, "Member1 expense");
     stop_cheat_caller_address(contract_address);
 
-    // Check individual debts
-    // MEMBER_2 owes: $10 for expense1 + $20 for expense2 = $30 total
+    // Check balances after both expenses
+    // Creator: +$20 (from expense1) - $20 (to expense2) = $0
+    // Member1: -$10 (from expense1) + $40 (from expense2) = +$30
+    // Member2: -$10 (from expense1) - $20 (from expense2) = -$30
+    let creator_balance = dispatcher.get_user_balance(CREATOR(), group_id);
+    let member1_balance = dispatcher.get_user_balance(MEMBER_1(), group_id);
+    let member2_balance = dispatcher.get_user_balance(MEMBER_2(), group_id);
+
+    // Verify the CORRECT math
+    assert!(creator_balance.is_zero(), "Creator should have zero balance");
+    assert_balance_eq(member1_balance, 30_000_000, false, 'Member1 should be owed $30');
+    assert_balance_eq(member2_balance, 30_000_000, true, 'Member2 should owe $30');
+
+    // Check individual debts for MEMBER_2
     let member2_debt1 = dispatcher.get_user_debt_for_expense(MEMBER_2(), expense1_id);
     let member2_debt2 = dispatcher.get_user_debt_for_expense(MEMBER_2(), expense2_id);
 
     assert!(member2_debt1 == 10_000_000, "Member2 should owe $10 for expense1");
     assert!(member2_debt2 == 20_000_000, "Member2 should owe $20 for expense2");
 
-    // MEMBER_2 settles only the larger expense first
+    // MEMBER_2 settles only expense2 (pays $20 to MEMBER_1)
     start_cheat_caller_address(erc20_dispatcher.contract_address, MEMBER_2());
     erc20_dispatcher.approve(contract_address, member2_debt2);
     stop_cheat_caller_address(erc20_dispatcher.contract_address);
@@ -555,25 +567,25 @@ fn test_multiple_payers_per_expense_settlement() {
 
     // Verify selective settlement
     assert(settled_amount == member2_debt2, 'Should settle exact amount');
-    assert(
+    assert!(
         !dispatcher.is_expense_settled_by_user(expense1_id, MEMBER_2()),
-        'Expense1 should not be settled',
+        "Expense1 should not be settled",
     );
-    assert(
+    assert!(
         dispatcher.is_expense_settled_by_user(expense2_id, MEMBER_2()),
-        'Expense2 should be settled',
+        "Expense2 should be settled",
     );
 
-    // Check remaining balance
-    let member2_balance = dispatcher.get_user_balance(MEMBER_2(), group_id);
-    assert_balance_eq(member2_balance, 10_000_000, true, 'Should still owe $10');
+    // Check balances after settlement:
+    // Member2: was -$30, paid $20, now -$10
+    // Member1: was +$30, received $20, now +$10
+    let member2_new_balance = dispatcher.get_user_balance(MEMBER_2(), group_id);
+    let member1_new_balance = dispatcher.get_user_balance(MEMBER_1(), group_id);
+    let creator_new_balance = dispatcher.get_user_balance(CREATOR(), group_id);
 
-    // Verify token went to correct payer (MEMBER_1 for expense2)
-    let member1_balance = dispatcher.get_user_balance(MEMBER_1(), group_id);
-    // MEMBER_1 should now be owed less money since MEMBER_2 paid back $20
-    let expected_member1_balance = i129Impl::new(30_000_000, true)
-        - i129Impl::new(20_000_000, true); // Was owed $30, got $20 back
-    assert!(member1_balance == expected_member1_balance, "Member1 balance should be updated");
+    assert_balance_eq(member2_new_balance, 10_000_000, true, 'Member2 should owe $10');
+    assert_balance_eq(member1_new_balance, 10_000_000, false, 'Member1 should be owed $10');
+    assert!(creator_new_balance.is_zero(), "Creator balance should remain zero");
 }
 
 #[test]

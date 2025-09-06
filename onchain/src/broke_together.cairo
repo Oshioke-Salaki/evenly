@@ -294,8 +294,13 @@ pub mod BrokeTogether {
             // Distribute payment proportionally to all creditors
             self._distribute_settlement_to_creditors(group.clone(), caller, debt_amount);
 
-            // Set settler balance to zero
-            self.user_balances.entry((caller, group_id)).write(i129Zero::zero());
+            // Set settler balance to zero AND update global totals
+            let old_settler_balance = user_balance; // Store old balance
+            let new_settler_balance = i129Zero::zero();
+            self.user_balances.entry((caller, group_id)).write(new_settler_balance);
+
+            // Update global totals for settler's balance change
+            self._update_global_totals(caller, old_settler_balance, new_settler_balance);
 
             // Update group totals
             self._update_group_totals_after_expense_change(group_id);
@@ -744,11 +749,11 @@ pub mod BrokeTogether {
 
             // Distribute to each creditor proportionally
             for member in members {
-                let balance = self.user_balances.entry((*member, group_id)).read();
+                let old_balance = self.user_balances.entry((*member, group_id)).read();
 
-                if balance.is_positive() {
+                if old_balance.is_positive() {
                     current_creditor += 1;
-                    let amount_owed: u256 = balance.try_into().unwrap();
+                    let amount_owed: u256 = old_balance.try_into().unwrap();
 
                     let creditor_share = if current_creditor == creditor_count {
                         // Give remainder to last creditor to avoid rounding issues
@@ -763,8 +768,11 @@ pub mod BrokeTogether {
 
                         // Update creditor's balance (reduce amount owed to them)
                         let creditor_share_i129: i129 = creditor_share.try_into().unwrap();
-                        let new_balance = balance - creditor_share_i129;
+                        let new_balance = old_balance - creditor_share_i129;
                         self.user_balances.entry((*member, group_id)).write(new_balance);
+
+                        // Update global totals for creditor balance change
+                        self._update_global_totals(*member, old_balance, new_balance);
 
                         total_distributed += creditor_share;
                     }
