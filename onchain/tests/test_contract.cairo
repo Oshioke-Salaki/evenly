@@ -1,9 +1,14 @@
 use broke_together::interface::{IBrokeTogetherDispatcher, IBrokeTogetherDispatcherTrait};
 use broke_together::types::GroupStatus;
+use broke_together::utils::i129::{i129, i129Trait};
+use core::num::traits::Zero;
 use openzeppelin_token::erc20::interface::{IERC20Dispatcher, IERC20DispatcherTrait};
 use snforge_std::{start_cheat_caller_address, stop_cheat_caller_address};
 use starknet::ContractAddress;
-use super::test_utils::{CREATOR, EMOJI, MEMBER_1, MEMBER_2, NON_CREATOR, __setup__, usd_to_cents};
+use super::test_utils::{
+    CREATOR, EMOJI, MEMBER_1, MEMBER_2, NON_CREATOR, __setup__, assert_balance_eq, get_debt_amount,
+    usd_to_cents,
+};
 
 #[test]
 #[should_panic(expected: ('Group name cannot be empty',))]
@@ -308,11 +313,12 @@ fn test_balance_calculation_simple() {
     let member1_balance = dispatcher.get_user_balance(MEMBER_1(), group_id);
 
     // Expected: CREATOR = +$10, MEMBER_1 = -$10 (in USDC wei)
-    let expected_creator = 10_000_000_i128; // +$10 in USDC wei
-    let expected_member1 = -10_000_000_i128; // -$10 in USDC wei
+    assert_balance_eq(creator_balance, 10_000_000, false, 'Creator balance wrong');
+    assert_balance_eq(member1_balance, 10_000_000, true, 'Member1 balance wrong');
 
-    assert(creator_balance == expected_creator, 'Creator balance wrong');
-    assert(member1_balance == expected_member1, 'Member1 balance wrong');
+    // Verify they are indeed positive/negative
+    assert(creator_balance.is_positive(), 'Creator should be owed money');
+    assert(member1_balance.is_negative(), 'Member1 should owe money');
 }
 
 
@@ -375,16 +381,15 @@ fn test_settle_balance_success() {
     let creator_balance = dispatcher.get_user_balance(CREATOR(), group_id);
     let member1_balance = dispatcher.get_user_balance(MEMBER_1(), group_id);
 
-    assert(creator_balance > 0, 'Creator should be owed money');
-    assert(member1_balance < 0, 'Member1 should owe money');
+    assert(creator_balance.is_positive(), 'Creator should be owed money');
+    assert(member1_balance.is_negative(), 'Member1 should owe money');
 
     // MEMBER_1 settles their balance
-    start_cheat_caller_address(contract_address, MEMBER_1());
+    let debt_amount = get_debt_amount(member1_balance);
 
-    // First approve contract to spend MEMBER_1's USDC
-    let debt_amount: felt252 = (-member1_balance).try_into().unwrap();
+    // Approve and settle
     start_cheat_caller_address(erc20_dispatcher.contract_address, MEMBER_1());
-    erc20_dispatcher.approve(contract_address, debt_amount.into());
+    erc20_dispatcher.approve(contract_address, debt_amount);
     stop_cheat_caller_address(erc20_dispatcher.contract_address);
 
     start_cheat_caller_address(contract_address, MEMBER_1());
@@ -393,10 +398,10 @@ fn test_settle_balance_success() {
 
     // Verify MEMBER_1's balance is now zero
     let new_member1_balance = dispatcher.get_user_balance(MEMBER_1(), group_id);
-    assert(new_member1_balance == 0, 'Member1 balance should be zero');
+    assert(new_member1_balance.is_zero(), 'Member1 balance should be zero');
 
     // Verify settled amount matches debt
-    assert!(settled_amount == debt_amount.into(), "Settled amount should match debt");
+    assert!(settled_amount == debt_amount, "Settled amount should match debt");
 }
 
 #[test]
@@ -442,21 +447,16 @@ fn test_is_group_settled_true() {
 
     // Complete settlement process
     let member1_balance = dispatcher.get_user_balance(MEMBER_1(), group_id);
-    let debt_amount: felt252 = (-member1_balance).try_into().unwrap();
+    let debt_amount = get_debt_amount(member1_balance);
 
     // MEMBER_1 settles
     start_cheat_caller_address(erc20_dispatcher.contract_address, MEMBER_1());
-    erc20_dispatcher.approve(contract_address, debt_amount.into());
+    erc20_dispatcher.approve(contract_address, debt_amount);
     stop_cheat_caller_address(erc20_dispatcher.contract_address);
 
     start_cheat_caller_address(contract_address, MEMBER_1());
     dispatcher.settle_balance(group_id);
     stop_cheat_caller_address(contract_address);
-
-    // // CREATOR withdraws //TODO
-    // start_cheat_caller_address(contract_address, CREATOR());
-    // dispatcher.withdraw_balance(group_id);
-    // stop_cheat_caller_address(contract_address);
 
     // Now group should be settled
     assert(dispatcher.is_group_settled(group_id), 'Group should be settled');
