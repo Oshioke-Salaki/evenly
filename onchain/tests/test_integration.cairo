@@ -79,9 +79,20 @@ fn test_lagos_beach_trip_complex_settlement() {
     dispatcher.add_member(group_id, MEMBER_2()); // Chika
     dispatcher.add_member(group_id, NON_CREATOR()); // Sarah
 
+    // Check initial global debt state (should be zero)
+    assert!(dispatcher.get_user_total_debt(CREATOR()) == 0, "Initial debt should be zero");
+    assert!(dispatcher.get_user_total_credit(CREATOR()) == 0, "Initial credit should be zero");
+
     // Tolu pays $40 for Airbnb
     dispatcher.add_expense(group_id, 4000, "Airbnb for 2 nights");
     stop_cheat_caller_address(contract_address);
+
+    // Check global debt after first expense
+    let tolu_global_credit_after_airbnb = dispatcher.get_user_total_credit(CREATOR());
+    assert!(tolu_global_credit_after_airbnb == 30_000_000, "Tolu should have $30 global credit");
+
+    let ife_global_debt_after_airbnb = dispatcher.get_user_total_debt(MEMBER_1());
+    assert!(ife_global_debt_after_airbnb == 10_000_000, "Ife should have $10 global debt");
 
     // Sarah pays $20 for Uber
     start_cheat_caller_address(contract_address, NON_CREATOR());
@@ -100,6 +111,31 @@ fn test_lagos_beach_trip_complex_settlement() {
     assert_balance_eq(chika_balance, 15_000_000, true, 'Chika balance incorrect'); // -$15
     assert_balance_eq(sarah_balance, 5_000_000, false, 'Sarah balance incorrect'); // +$5
 
+    // Verify global debt tracking after both expenses
+    let tolu_global_credit = dispatcher.get_user_total_credit(CREATOR());
+    let tolu_global_debt = dispatcher.get_user_total_debt(CREATOR());
+    assert!(tolu_global_credit == 25_000_000, "Tolu global credit should be $25");
+    assert!(tolu_global_debt == 0, "Tolu global debt should be $0");
+
+    let ife_global_credit = dispatcher.get_user_total_credit(MEMBER_1());
+    let ife_global_debt = dispatcher.get_user_total_debt(MEMBER_1());
+    assert!(ife_global_credit == 0, "Ife global credit should be $0");
+    assert!(ife_global_debt == 15_000_000, "Ife global debt should be $15");
+
+    let sarah_global_credit = dispatcher.get_user_total_credit(NON_CREATOR());
+    let sarah_global_debt = dispatcher.get_user_total_debt(NON_CREATOR());
+    assert!(sarah_global_credit == 5_000_000, "Sarah global credit should be $5");
+    assert!(sarah_global_debt == 0, "Sarah global debt should be $0");
+
+    // Check net global balances
+    let tolu_net = dispatcher.get_user_net_balance_global(CREATOR());
+    let ife_net = dispatcher.get_user_net_balance_global(MEMBER_1());
+    let sarah_net = dispatcher.get_user_net_balance_global(NON_CREATOR());
+
+    assert_balance_eq(tolu_net, 25_000_000, false, 'Tolu net balance wrong');
+    assert_balance_eq(ife_net, 15_000_000, true, 'Ife net balance wrong');
+    assert_balance_eq(sarah_net, 5_000_000, false, 'Sarah net balance wrong');
+
     // Group should not be settled yet
     assert!(!dispatcher.is_group_settled(group_id), "Group should not be settled initially");
 
@@ -117,6 +153,20 @@ fn test_lagos_beach_trip_complex_settlement() {
     // Check balances after Ife's settlement
     let ife_after_settlement = dispatcher.get_user_balance(MEMBER_1(), group_id);
     assert!(ife_after_settlement.is_zero(), "Ife should have zero balance after settlement");
+
+    // Verify global debt updated after settlement
+    let ife_global_debt_after_settlement = dispatcher.get_user_total_debt(MEMBER_1());
+    let ife_global_credit_after_settlement = dispatcher.get_user_total_credit(MEMBER_1());
+    assert!(
+        ife_global_debt_after_settlement == 0, "Ife global debt should be zero after settlement",
+    );
+    assert!(
+        ife_global_credit_after_settlement == 0,
+        "Ife global credit should be zero after settlement",
+    );
+
+    let ife_net_after_settlement = dispatcher.get_user_net_balance_global(MEMBER_1());
+    assert!(ife_net_after_settlement.is_zero(), "Ife net balance should be zero after settlement");
 
     // Chika settles her $15 debt
     let chika_debt = get_debt_amount(chika_balance);
@@ -139,6 +189,35 @@ fn test_lagos_beach_trip_complex_settlement() {
     assert(final_ife.is_zero(), 'Ife should have zero balance');
     assert(final_chika.is_zero(), 'Chika should have zero balance');
     assert(final_sarah.is_zero(), 'Sarah should have zero balance');
+
+    // Verify all global debts are zero after full settlement
+    assert!(
+        dispatcher.get_user_total_debt(CREATOR()) == 0, "Tolu final global debt should be zero",
+    );
+    assert!(
+        dispatcher.get_user_total_credit(CREATOR()) == 0, "Tolu final global credit should be zero",
+    );
+    assert!(
+        dispatcher.get_user_total_debt(MEMBER_1()) == 0, "Ife final global debt should be zero",
+    );
+    assert!(
+        dispatcher.get_user_total_credit(MEMBER_1()) == 0, "Ife final global credit should be zero",
+    );
+    assert!(
+        dispatcher.get_user_total_debt(MEMBER_2()) == 0, "Chika final global debt should be zero",
+    );
+    assert!(
+        dispatcher.get_user_total_credit(MEMBER_2()) == 0,
+        "Chika final global credit should be zero",
+    );
+    assert!(
+        dispatcher.get_user_total_debt(NON_CREATOR()) == 0,
+        "Sarah final global debt should be zero",
+    );
+    assert!(
+        dispatcher.get_user_total_credit(NON_CREATOR()) == 0,
+        "Sarah final global credit should be zero",
+    );
 
     // Group should be fully settled
     assert(dispatcher.is_group_settled(group_id), 'Group should be fully settled');
