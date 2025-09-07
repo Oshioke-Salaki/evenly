@@ -1,19 +1,26 @@
 "use client";
 
-import { useAuth } from "@/contexts/AuthContext";
-import { useRouter } from "next/navigation";
 import React, { useEffect } from "react";
+import { useProfile } from "@/stores/profileStore";
+import { useRouter } from "next/navigation";
 
-function layout({ children }: { children: React.ReactNode }) {
-  const { user } = useAuth();
+function Layout({ children }: { children: React.ReactNode }) {
+  const { address, username, isLoading } = useProfile(); 
   const router = useRouter();
+
   useEffect(() => {
-    if (!user) {
-      router.push("/");
+    if (!isLoading) {
+      if (!address || !username) {
+        router.push("/login");
+      }
     }
-  }, [user]);
+  }, [address, username, isLoading, router]);
+
+  if (isLoading) {
+    return null;
+  }
 
   return <div>{children}</div>;
 }
 
-export default layout;
+export default Layout;

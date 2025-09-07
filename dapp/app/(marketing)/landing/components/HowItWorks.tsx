@@ -72,11 +72,11 @@ export function HowItWorks() {
                     <div
                       className={`bg-white border-2 ${step.color} rounded-3xl p-8 pinterest-card mb-6`}
                     >
-                      <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                        <IconComponent className="w-8 h-8 text-primary" />
+                      <div className="w-16 h-16 bg-secondary/10 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:bg-secondary/20 transition-colors duration-300">
+                        <IconComponent className="w-8 h-8 text-secondary group-hover:text-secondary-dark transition-colors duration-300" />
                       </div>
 
-                      <div className="inline-flex items-center justify-center w-8 h-8 bg-primary text-white rounded-full text-sm font-bold mb-4">
+                      <div className="inline-flex items-center justify-center w-8 h-8 bg-secondary text-white rounded-full text-sm font-bold mb-4 group-hover:bg-secondary-dark transition-colors duration-300">
                         {step.number}
                       </div>
 
@@ -113,14 +113,14 @@ export function HowItWorks() {
                 >
                   <div className="flex items-start space-x-4">
                     <div className="flex-shrink-0">
-                      <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center">
-                        <IconComponent className="w-6 h-6 text-primary" />
+                      <div className="w-12 h-12 bg-secondary/10 rounded-xl flex items-center justify-center group-hover:bg-secondary/20 transition-colors duration-300">
+                        <IconComponent className="w-6 h-6 text-secondary group-hover:text-secondary-dark transition-colors duration-300" />
                       </div>
                     </div>
 
                     <div className="flex-1">
                       <div className="flex items-center space-x-3 mb-2">
-                        <div className="w-6 h-6 bg-primary text-white rounded-full flex items-center justify-center text-xs font-bold">
+                        <div className="w-6 h-6 bg-secondary text-white rounded-full flex items-center justify-center text-xs font-bold group-hover:bg-secondary-dark transition-colors duration-300">
                           {step.number}
                         </div>
                         <h3 className="text-lg font-bold text-black">

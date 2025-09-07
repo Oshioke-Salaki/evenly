@@ -1,3 +1,6 @@
+import { Copy, Check } from "lucide-react";
+import { useState } from "react";
+
 function FriendCard({
   friend,
 }: {
@@ -6,19 +9,57 @@ function FriendCard({
     address: string;
   };
 }) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyAddress = async () => {
+    try {
+      await navigator.clipboard.writeText(friend.address);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.error("Failed to copy address: ", err);
+    }
+  };
+
+  const formatAddress = (address: string) => {
+    return `${address.slice(0, 6)}...${address.slice(-4)}`;
+  };
+
   return (
-    <div className="financial-card p-4">
+    <div className="bg-white rounded-xl p-4 border border-gray-200 hover:border-gray-300 hover:shadow-md transition-all duration-200">
       <div className="flex items-center space-x-3">
-        <div className="p-2 bg-gray-50 border border-gray-200 rounded-full flex items-center justify-center">
-          {/* {friend.avatar} */}
-          <img src="/user-avatar.svg" className="h-9 w-9" alt="" />
+        {/* Avatar */}
+        <div className="w-12 h-12 bg-black rounded-lg flex items-center justify-center text-white text-lg font-bold">
+          {friend.username.charAt(0).toUpperCase()}
         </div>
+
+        {/* User Info */}
         <div className="flex-1">
-          <h3 className="font-semibold text-black">{friend.username}</h3>
-          <p className="text-xs text-black/60 font-mono">
-            {friend.address.slice(0, 6)}...
-            {friend.address.slice(-4)}
-          </p>
+          <h3 className="font-semibold text-black capitalize">
+            {friend.username}
+          </h3>
+          <div className="flex items-center space-x-2">
+            <p className="text-sm text-gray-500 font-mono">
+              {formatAddress(friend.address)}
+            </p>
+            <button
+              onClick={handleCopyAddress}
+              className="p-1 hover:bg-gray-100 rounded transition-colors duration-200"
+              title="Copy address"
+            >
+              {copied ? (
+                <Check className="w-3 h-3 text-green-600" />
+              ) : (
+                <Copy className="w-3 h-3 text-gray-400" />
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Balance */}
+        <div className="text-right">
+          <p className="text-sm font-semibold text-black">$0.00</p>
+          <p className="text-xs text-gray-500">Balance</p>
         </div>
       </div>
     </div>

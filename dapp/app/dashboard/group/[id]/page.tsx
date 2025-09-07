@@ -1,21 +1,22 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Users, Plus, UserPlus, Receipt } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import ClearBillsModal from "../../components/ClearBillsModal";
 import AddBillModal from "../../components/AddBillModal";
 import AllFriendsModal from "../../components/AllFriendsModal";
 import AddFriendModal from "../../components/AddFriendModal";
-import BillCard from "../../components/BillCard";
-import FriendCard from "../../components/FriendCard";
-import GroupSummary from "../../components/GroupSummary";
 import GroupHeader from "../../components/GroupHeader";
+import GroupDetailsSkeleton from "../../components/GroupDetailsSkeleton";
 import { readContractRaw, useContractRead } from "@/hooks/useBlockchain";
 import { BROKE_TOGETHER_ABI } from "@/abi/broketogether_abi";
 import { useParams, useSearchParams } from "next/navigation";
-import { formatStarknetAddress } from "@/lib/utils";
-import { shortString } from "starknet";
+import { BROKE_TOGETHER_CA, formatStarknetAddress } from "@/lib/utils";
+import { cairo, shortString } from "starknet";
+import { useProfile } from "@/stores/profileStore";
+import GroupOverview from "./components/GroupOverview";
+import GroupStats from "./components/GroupStats";
+import GroupMembers from "./components/GroupMembers";
+import Bills from "./components/Bills";
 
 // Mock data for the group
 const mockGroup = {
@@ -85,6 +86,7 @@ const mockGroup = {
 
 export default function GroupDetailsPage() {
   const { id: group_id } = useParams();
+  const { address } = useProfile();
   // Modals
   const [isAddFriendModalOpen, setIsAddFriendModalOpen] = useState(false);
   const [isClearBillsModalOpen, setIsClearBillsModalOpen] = useState(false);
@@ -98,12 +100,30 @@ export default function GroupDetailsPage() {
   >([]);
   // Contract reads
   const { data: group_members_addresses } = useContractRead(
+    BROKE_TOGETHER_CA,
     BROKE_TOGETHER_ABI,
     "get_group_members",
     group_id ? [group_id] : undefined
   );
+  const { data: user_debt_balance } = useContractRead(
+    BROKE_TOGETHER_CA,
+    BROKE_TOGETHER_ABI,
+    "get_user_balance",
+    group_id && address ? [address, cairo.uint256(Number(group_id))] : undefined
+  );
+  const { data: group_bills } = useContractRead(
+    BROKE_TOGETHER_CA,
+    BROKE_TOGETHER_ABI,
+    "get_group_expenses",
+    group_id ? [cairo.uint256(Number(group_id))] : undefined
+  );
 
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    // console.log(group_bills, "group bills");
+    console.log(user_debt_balance, "user debt");
+  }, [user_debt_balance]);
 
   useEffect(() => {
     async function fetchGroupInfo() {
@@ -158,73 +178,41 @@ export default function GroupDetailsPage() {
     fetchMembers();
   }, [group_members_addresses]);
 
-  if (!groupData) return;
+  if (!groupData || isLoading) {
+    return <GroupDetailsSkeleton />;
+  }
+
+  const settledPercentage = 0;
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-gradient-to-br from-white via-gray-50 to-gray-100">
       <GroupHeader group={groupData} />
 
       <main className="container mx-auto px-4 py-8 max-w-7xl">
-        <GroupSummary group={groupData} />
-        {/* Friends Section */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-bold text-black">Friends</h2>
-            <div className="flex items-center space-x-3">
-              <Button
-                variant="outline"
-                onClick={() => setIsViewFriendsModalOpen(true)}
-                className="flex items-center space-x-2"
-              >
-                <Users className="w-4 h-4" />
-                <span>View All ({groupMembersData.length})</span>
-              </Button>
-              <Button
-                onClick={() => setIsAddFriendModalOpen(true)}
-                className="flex items-center space-x-2"
-              >
-                <UserPlus className="w-4 h-4" />
-                <span>Add Friend</span>
-              </Button>
-            </div>
-          </div>
+        <GroupOverview
+          totalExpenses={groupData.total_expenses.toLocaleString()}
+        />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {/* {groupMembersData.slice(0, 3).map((friend, i) => ( */}
-            {groupMembersData.slice(0, 3).map((friend, i) => (
-              <FriendCard friend={friend} key={i} />
-            ))}
-          </div>
-        </div>
+        <GroupStats
+          totalExpenses={groupData.total_expenses.toLocaleString()}
+          userDebtBalance={user_debt_balance}
+          totalMembers={groupMembersData.length}
+          totalBills={group_bills?.length}
+          settledPercentage={settledPercentage}
+        />
 
-        {/* Bills Section */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-bold text-black">Bills</h2>
-            <div className="flex items-center space-x-3">
-              <Button
-                onClick={() => setIsAddBillModalOpen(true)}
-                className="flex items-center space-x-2"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Add Bill</span>
-              </Button>
-              <Button
-                onClick={() => setIsClearBillsModalOpen(true)}
-                variant="destructive"
-                className="flex items-center space-x-2"
-              >
-                <Receipt className="w-4 h-4" />
-                <span>Clear All Bills</span>
-              </Button>
-            </div>
-          </div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <Bills
+            setIsClearBillsModalOpen={setIsClearBillsModalOpen}
+            setIsAddBillModalOpen={setIsAddBillModalOpen}
+            groupBills={group_bills}
+          />
 
-          <div className="space-y-4">
-            {mockGroup.bills.map((bill, i) => (
-              <BillCard bill={bill} key={i} />
-            ))}
-          </div>
+          <GroupMembers
+            groupMembersData={groupMembersData}
+            setIsAddFriendModalOpen={setIsAddFriendModalOpen}
+            setIsViewFriendsModalOpen={setIsViewFriendsModalOpen}
+          />
         </div>
       </main>
 
@@ -242,11 +230,12 @@ export default function GroupDetailsPage() {
         isViewFriendsModalOpen={isViewFriendsModalOpen}
         setIsViewFriendsModalOpen={setIsViewFriendsModalOpen}
         friends={groupMembersData}
-        groupName={groupData.name}
+        groupName={shortString.decodeShortString(groupData.name)}
       />
 
       {/* Add Bill Modal */}
       <AddBillModal
+        groupId={Number(group_id)}
         isAddBillModalOpen={isAddBillModalOpen}
         setIsAddBillModalOpen={setIsAddBillModalOpen}
         friends={groupMembersData}

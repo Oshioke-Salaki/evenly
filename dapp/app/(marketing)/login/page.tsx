@@ -3,55 +3,106 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Section } from "../landing/components/Section";
-import useCavos from "@/hooks/useCavos";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/contexts/AuthContext";
+import { useProfile } from "@/stores/profileStore";
+import {
+  validateLoginForm,
+  type LoginFormData,
+  getErrorMessage,
+  getUsernameByAddress,
+} from "@/lib/utils";
+import toast from "react-hot-toast";
+import { Eye, EyeOff, Lock, Mail } from "lucide-react";
+import { hasUsernameSetup } from "@/lib/username-utils";
+import { cairo, shortString } from "starknet";
 
 export default function LoginPage() {
-  const { cavosAuth } = useCavos();
   const router = useRouter();
-  const { setUser } = useAuth();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+
+  const { setUser, setAddress, setAccessToken, setUsername } = useProfile();
+
+  const [formData, setFormData] = useState<LoginFormData>({
+    email: "",
+    password: "",
+  });
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [errors, setErrors] = useState<{ [key: string]: string }>({});
+
+  const validateForm = () => {
+    const validation = validateLoginForm(formData);
+    setErrors(validation.errors);
+    return validation.success;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrors({});
+    if (!validateForm()) return;
+
     setIsLoading(true);
-    setError("");
 
-    // TODO: Implement actual authentication logic
     try {
-      const result = await cavosAuth.signIn(
-        "oshioke@example.com",
-        "Sassword1234",
-        process.env.NEXT_PUBLIC_CAVOS_ORG_SECRET!
-      );
 
-      setUser({
-        user_id: result.data.user_id,
-        email: result.data.email,
-        wallet_address: result.data.wallet.address,
+      // inititate login
+      const response = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
       });
 
-      console.log(result);
+      const result = await response.json();
 
-      // Store new tokens
-      localStorage.setItem("accessToken", result.data.authData.accessToken);
-      localStorage.setItem("refreshToken", result.data.authData.refreshToken);
+      if (response.ok && result.success) {
+        setUser({
+          user_id: result.user.user_id,
+          email: result.user.email,
+          wallet_address: result.user.wallet_address,
+        });
 
-      if (result.success) {
-        router.push("/dashboard");
+        setAddress(result.user.wallet_address);
+        setAccessToken(result.user.access_token);
+
+        // check if username exists
+
+        const foundUsername = await getUsernameByAddress(
+          result.user.wallet_address
+        );
+
+        if (Number(foundUsername) !== 0) {
+          setUsername(shortString.decodeShortString(foundUsername));
+          router.push("/dashboard");
+          toast.success("Login successful! Redirecting to dashboard...");
+        } else {
+          toast.success("Login successful! Setting up your profile...");
+
+          router.push("/username-setup");
+        }
+
+      } else {
+        const errorMessage =
+          result.error || result.message || "Login failed. Please try again.";
+        setErrors({ general: errorMessage });
+        toast.error(errorMessage);
       }
-
-      return result;
     } catch (err) {
-      setError("Invalid email or password. Please try again.");
+      const errorMessage = getErrorMessage(
+        err,
+        "Invalid email or password. Please try again."
+      );
+      setErrors({ general: errorMessage });
+      toast.error(errorMessage);
     } finally {
       setIsLoading(false);
     }
   };
+
+
+
+
+
+
+
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-accent/10 relative overflow-hidden">
@@ -102,10 +153,12 @@ export default function LoginPage() {
               </p>
             </div>
 
-            {/* Error Message */}
-            {error && (
-              <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
-                <p className="text-red-600 text-sm font-medium">{error}</p>
+            {/* Error Messages */}
+            {errors.general && (
+              <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                <p className="text-blue-600 text-sm font-medium">
+                  {errors.general}
+                </p>
               </div>
             )}
 
@@ -118,15 +171,26 @@ export default function LoginPage() {
                 >
                   Email Address
                 </label>
-                <input
-                  id="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                  className="w-full px-4 py-3 text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 font-sans"
-                  placeholder="Enter your email"
-                />
+                <div className="relative">
+                  <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <input
+                    id="email"
+                    type="email"
+                    value={formData.email}
+                    onChange={(e) =>
+                      setFormData({ ...formData, email: e.target.value })
+                    }
+                    className={`w-full pl-10 pr-4 py-3 text-base border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 font-sans ${
+                      errors.email
+                        ? "border-blue-300 bg-blue-50"
+                        : "border-gray-300"
+                    }`}
+                    placeholder="Enter your email"
+                  />
+                </div>
+                {errors.email && (
+                  <p className="mt-1 text-sm text-blue-600">{errors.email}</p>
+                )}
               </div>
 
               <div>
@@ -136,34 +200,40 @@ export default function LoginPage() {
                 >
                   Password
                 </label>
-                <input
-                  id="password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  className="w-full px-4 py-3 text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 font-sans"
-                  placeholder="Enter your password"
-                />
-              </div>
-
-              {/* <div className="flex items-center justify-between">
-                <label className="flex items-center">
+                <div className="relative">
+                  <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
                   <input
-                    type="checkbox"
-                    className="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary"
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    value={formData.password}
+                    onChange={(e) =>
+                      setFormData({ ...formData, password: e.target.value })
+                    }
+                    className={`w-full pl-10 pr-12 py-3 text-base border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 font-sans ${
+                      errors.password
+                        ? "border-blue-300 bg-blue-50"
+                        : "border-gray-300"
+                    }`}
+                    placeholder="Enter your password"
                   />
-                  <span className="ml-2 text-sm text-gray-600 font-sans">
-                    Remember me
-                  </span>
-                </label>
-                <Link
-                  href="/forgot-password"
-                  className="text-sm text-primary hover:text-accent transition-colors duration-200 font-sans"
-                >
-                  Forgot password?
-                </Link>
-              </div> */}
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="w-4 h-4" />
+                    ) : (
+                      <Eye className="w-4 h-4" />
+                    )}
+                  </button>
+                </div>
+                {errors.password && (
+                  <p className="mt-1 text-sm text-blue-600">
+                    {errors.password}
+                  </p>
+                )}
+              </div>
 
               <button
                 type="submit"

@@ -1,36 +1,68 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Wallet, LogOut, ChevronDown, Plus, Copy } from "lucide-react";
-import { useAuth } from "@/contexts/AuthContext";
+import {
+  Wallet,
+  LogOut,
+  ChevronDown,
+  Plus,
+  Copy,
+  Send,
+  User,
+} from "lucide-react";
 import AddFundsModal from "@/components/AddFundsModal";
-import { formatBalance } from "@/lib/utils";
+import SendMoneyModal from "@/components/SendMoneyModal";
+import { BROKE_TOGETHER_CA, formatBalance, MOCK_USDC_CA } from "@/lib/utils";
 import { BROKE_TOGETHER_ABI } from "@/abi/broketogether_abi";
 import { shortString } from "starknet";
 import { useContractRead } from "@/hooks/useBlockchain";
+import { useProfile } from "@/stores/profileStore";
+import { getBalanceOf } from "cavos-service-sdk";
+import Link from "next/link";
 
 export default function Header() {
-  const { user, logout, balance, getBalance } = useAuth();
+  const { user, balance, logout, setBalance } = useProfile();
+
   const {
     data: username,
     refetch: refetchUsername,
     isLoading: isLoadingUsername,
     isFetching: isFetchingUsername,
-  } = useContractRead(BROKE_TOGETHER_ABI, "get_username_by_address", [
-    user?.wallet_address,
-  ]);
+  } = useContractRead(
+    BROKE_TOGETHER_CA,
+    BROKE_TOGETHER_ABI,
+    "get_username_by_address",
+    [user?.wallet_address]
+  );
 
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [copySuccess, setCopySuccess] = useState<string | null>(null);
   const [isAddFundsModalOpen, setIsAddFundsModalOpen] = useState(false);
+  const [isSendMoneyModalOpen, setIsSendMoneyModalOpen] = useState(false);
+
+  // Get balance function
+  const getBalance = async () => {
+    if (!user?.wallet_address) return;
+
+    try {
+      // TODO: Change to USDC
+      const bal = await getBalanceOf(
+        user.wallet_address,
+        MOCK_USDC_CA,
+        "6",
+        process.env.NEXT_PUBLIC_CAVOS_ORG_SECRET!
+      );
+      setBalance(bal);
+    } catch (error) {
+      console.error("Balance check failed:", error);
+    }
+  };
 
   useEffect(() => {
     if (!balance) {
       getBalance();
     }
-  }, [balance, getBalance]);
-
-  console.log(balance);
+  }, [balance, user?.wallet_address]);
 
   if (!user) {
     return (
@@ -38,17 +70,17 @@ export default function Header() {
         <div className="container mx-auto px-4 py-4 max-w-7xl">
           <div className="flex items-center justify-between">
             {/* Logo */}
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-red-500 rounded-2xl flex items-center justify-center shadow-lg">
+            <Link href="/" className="flex items-center space-x-3">
+              <div className="w-10 h-10 bg-black rounded-2xl flex items-center justify-center shadow-lg">
                 <span className="text-white font-bold text-lg">B</span>
               </div>
               <h1 className="text-xl font-bold text-black">BrokeTogether</h1>
-            </div>
+            </Link>
 
             {/* Connect Button */}
             <button
               // onClick={openConnectModal}
-              className="bg-red-500 hover:bg-red-600 text-white px-6 py-3 rounded-2xl font-medium transition-all duration-200 hover:scale-105"
+              className="bg-black hover:bg-gray-800 text-white px-6 py-3 rounded-2xl font-medium transition-all duration-200 hover:scale-105"
             >
               Connect Wallet
             </button>
@@ -77,15 +109,29 @@ export default function Header() {
     setIsProfileOpen(false);
   };
 
-  const handleViewBalance = () => {
-    // TODO: Implement view balance functionality
-    console.log("View balance clicked");
+  const handleSendMoney = () => {
+    setIsSendMoneyModalOpen(true);
     setIsProfileOpen(false);
   };
 
-  const handleDisconnect = () => {
-    logout();
-    setIsProfileOpen(false);
+  const handleDisconnect = async () => {
+    try {
+      // Call logout API to clear cookies
+      await fetch("/api/logout", {
+        method: "POST",
+      });
+
+      logout();
+      setIsProfileOpen(false);
+
+      window.location.href = "/login";
+    } catch (error) {
+      console.error("Logout error:", error);
+      // Still logout locally even if API call fails
+      logout();
+      setIsProfileOpen(false);
+      window.location.href = "/login";
+    }
   };
 
   return (
@@ -93,20 +139,22 @@ export default function Header() {
       <div className="container mx-auto px-4 py-4 max-w-7xl">
         <div className="flex items-center justify-between">
           {/* Logo */}
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-red-500 rounded-2xl flex items-center justify-center shadow-lg">
-              <span className="text-white font-bold text-lg">B</span>
+          <Link href="/" className="flex items-center space-x-3">
+            <div className="flex items-center space-x-4">
+              <div className="w-10 h-10 bg-secondary/10 rounded-full flex items-center justify-center border border-secondary/20">
+                <User className="w-5 h-5 text-secondary" />
+              </div>
+              <h1 className="text-xl font-bold text-black">BrokeTogether</h1>
             </div>
-            <h1 className="text-xl font-bold text-black">BrokeTogether</h1>
-          </div>
+          </Link>
 
           {/* Wallet/Profile Section */}
           <div className="relative">
             <button
               onClick={() => setIsProfileOpen(!isProfileOpen)}
-              className="flex items-center space-x-2 bg-white border border-black/20 rounded-lg px-4 py-2 hover:bg-red-50 transition-all duration-200 group"
+              className="flex items-center space-x-2 bg-white border border-black/20 rounded-lg px-4 py-2 hover:bg-gray-50 transition-all duration-200 group"
             >
-              <div className="w-7 h-7 bg-red-500 rounded-full flex items-center justify-center">
+              <div className="w-7 h-7 bg-black rounded-full flex items-center justify-center">
                 <Wallet className="w-3 h-3 text-white" />
               </div>
               <div className="text-left">
@@ -128,12 +176,16 @@ export default function Header() {
                 <div className="px-4 py-3 border-b border-black/20">
                   <div className="flex items-center justify-between mb-1">
                     <p className="text-lg font-medium text-black capitalize">
-                      {shortString.decodeShortString(username) || "Loading..."}
+                      {username
+                        ? shortString.decodeShortString(username)
+                        : "Loading..."}
                     </p>
                     <button
                       onClick={() =>
                         handleCopy(
-                          shortString.decodeShortString(username),
+                          username
+                            ? shortString.decodeShortString(username)
+                            : "",
                           "username"
                         )
                       }
@@ -175,7 +227,7 @@ export default function Header() {
                       </span>
                     </div>
                     <span className="text-sm font-semibold text-black">
-                      {formatBalance(balance!.balance || 0)}
+                      {formatBalance(balance?.balance || 0)}
                     </span>
                   </div>
                 </div>
@@ -184,20 +236,30 @@ export default function Header() {
                 <div className="py-2">
                   <button
                     onClick={handleAddMoney}
-                    className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-red-50 transition-colors duration-200 group"
+                    className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-gray-50 transition-colors duration-200 group"
                   >
-                    <Plus className="w-4 h-4 text-black/60 group-hover:text-red-500" />
-                    <span className="text-sm text-black/60 group-hover:text-red-500">
+                    <Plus className="w-4 h-4 text-black/60 group-hover:text-black" />
+                    <span className="text-sm text-black/60 group-hover:text-black">
                       Add funds
                     </span>
                   </button>
 
                   <button
-                    onClick={handleDisconnect}
-                    className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-red-50 transition-colors duration-200 group"
+                    onClick={handleSendMoney}
+                    className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-gray-50 transition-colors duration-200 group"
                   >
-                    <LogOut className="w-4 h-4 text-black/60 group-hover:text-red-500" />
-                    <span className="text-sm text-black/60 group-hover:text-red-500">
+                    <Send className="w-4 h-4 text-black/60 group-hover:text-black" />
+                    <span className="text-sm text-black/60 group-hover:text-black">
+                      Send money
+                    </span>
+                  </button>
+
+                  <button
+                    onClick={handleDisconnect}
+                    className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-gray-50 transition-colors duration-200 group"
+                  >
+                    <LogOut className="w-4 h-4 text-black/60 group-hover:text-black" />
+                    <span className="text-sm text-black/60 group-hover:text-black">
                       Logout
                     </span>
                   </button>
@@ -208,7 +270,6 @@ export default function Header() {
         </div>
       </div>
 
-      {/* Backdrop for mobile */}
       {isProfileOpen && (
         <div
           className="fixed inset-0 z-30 md:hidden"
@@ -216,12 +277,24 @@ export default function Header() {
         />
       )}
 
-      {/* Add Funds Modal */}
       {user && (
         <AddFundsModal
           isOpen={isAddFundsModalOpen}
           onClose={() => setIsAddFundsModalOpen(false)}
           walletAddress={user.wallet_address}
+          username={"@zintarh.stark"}
+        />
+      )}
+
+      {/* Send Money Modal */}
+      {user && (
+        <SendMoneyModal
+          isOpen={isSendMoneyModalOpen}
+          onClose={() => setIsSendMoneyModalOpen(false)}
+          userAddress={user.wallet_address}
+          username={
+            username ? shortString.decodeShortString(username) : "Loading..."
+          }
         />
       )}
     </header>

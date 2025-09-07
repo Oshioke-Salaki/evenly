@@ -29,8 +29,8 @@ export default function StatsCard({
       <div className="mb-4">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center space-x-2">
-            <div className="w-6 h-6 bg-red-50 border border-red-200 rounded-lg flex items-center justify-center">
-              <DollarSign className="w-3 h-3 text-red-500" />
+            <div className="w-6 h-6 bg-secondary/10 border border-secondary/20 rounded-lg flex items-center justify-center">
+              <DollarSign className="w-3 h-3 text-secondary" />
             </div>
             <span className="text-sm font-medium text-black">Total Debt</span>
           </div>
@@ -58,8 +58,8 @@ export default function StatsCard({
       <div className="mb-4">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center space-x-2">
-            <div className="w-6 h-6 bg-red-50 border border-red-200 rounded-lg flex items-center justify-center">
-              <Users className="w-3 h-3 text-red-500" />
+            <div className="w-6 h-6 bg-secondary/10 border border-secondary/20 rounded-lg flex items-center justify-center">
+              <Users className="w-3 h-3 text-secondary" />
             </div>
             <span className="text-sm font-medium text-black">Total Groups</span>
           </div>
