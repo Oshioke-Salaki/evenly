@@ -36,10 +36,6 @@ export default function UsernameSetupPage() {
     return () => clearTimeout(timer);
   }, [username]);
 
-
-
-
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     console.log(status, address, accessToken, "status, address, accessToken");
@@ -58,7 +54,7 @@ export default function UsernameSetupPage() {
       const call = {
         contractAddress: BROKE_TOGETHER_CA,
         entrypoint: "register_username",
-        calldata: [username],
+        calldata: [username.toLowerCase()],
       };
 
       const result: TxResult = await cavosAuth.executeCalls(
@@ -83,11 +79,6 @@ export default function UsernameSetupPage() {
     }
   };
 
-
-
-
-
-  
   const getIcon = () => {
     switch (status) {
       case "checking":

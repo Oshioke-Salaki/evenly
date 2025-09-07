@@ -1,3 +1,4 @@
+import { formatI129Balance } from "@/lib/utils";
 import { Copy, Check } from "lucide-react";
 import { useState } from "react";
 
@@ -7,6 +8,7 @@ function FriendCard({
   friend: {
     username: string;
     address: string;
+    balance: { mag: bigint; sign: boolean };
   };
 }) {
   const [copied, setCopied] = useState(false);
@@ -58,7 +60,20 @@ function FriendCard({
 
         {/* Balance */}
         <div className="text-right">
-          <p className="text-sm font-semibold text-black">$0.00</p>
+          <p
+            className={`text-sm font-semibold ${
+              !friend.balance?.sign ? "text-red-600" : "text-black"
+            }`}
+          >
+            {!friend.balance?.mag ? (
+              <span className="text-green-400">All clear</span>
+            ) : friend.balance?.sign ? (
+              "Is Owed "
+            ) : (
+              "Owes "
+            )}
+            {friend.balance?.mag ? formatI129Balance(friend.balance) : ""}
+          </p>
           <p className="text-xs text-gray-500">Balance</p>
         </div>
       </div>

@@ -6,10 +6,12 @@ function GroupMembers({
   groupMembersData,
   setIsAddFriendModalOpen,
   setIsViewFriendsModalOpen,
+  balances,
 }: {
   groupMembersData: any;
   setIsAddFriendModalOpen: (val: boolean) => void;
   setIsViewFriendsModalOpen: (val: boolean) => void;
+  balances: Record<string, { mag: bigint; sign: boolean }>;
 }) {
   return (
     <div>
@@ -29,7 +31,13 @@ function GroupMembers({
 
         <div className="space-y-3">
           {groupMembersData.slice(0, 3).map((friend: any, i: number) => (
-            <FriendCard key={i} friend={friend} />
+            <FriendCard
+              key={i}
+              friend={{
+                ...friend,
+                balance: balances[friend.address],
+              }}
+            />
           ))}
         </div>
 

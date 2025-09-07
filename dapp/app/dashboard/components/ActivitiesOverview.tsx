@@ -1,7 +1,12 @@
-'use client';
+"use client";
 
-import AnalyticsGraph from './AnalyticsGraph';
-import StatsCard from './StatsCard';
+import { useContractRead } from "@/hooks/useBlockchain";
+import AnalyticsGraph from "./AnalyticsGraph";
+import StatsCard from "./StatsCard";
+import { BROKE_TOGETHER_CA } from "@/lib/utils";
+import { BROKE_TOGETHER_ABI } from "@/abi/broketogether_abi";
+import { useProfile } from "@/stores/profileStore";
+import { useEffect } from "react";
 
 interface ActivitiesOverviewProps {
   analyticsData: {
@@ -9,22 +14,30 @@ interface ActivitiesOverviewProps {
     spent: number;
   }[];
   totalSpent: number;
-  spendingChange: number;
-  totalDebt: number;
   totalGroups: number;
-  debtChange: number;
-  groupsChange: number;
 }
 
 export default function ActivitiesOverview({
   analyticsData,
   totalSpent,
-  spendingChange,
-  totalDebt,
   totalGroups,
-  debtChange,
-  groupsChange
 }: ActivitiesOverviewProps) {
+  const { address } = useProfile();
+  const {
+    data: totalDebt,
+    refetch: refetchTotalDebt,
+    isLoading: isLoadingTotalDebt,
+    isFetching: isFetchingTotalDebt,
+  } = useContractRead(
+    BROKE_TOGETHER_CA,
+    BROKE_TOGETHER_ABI,
+    "get_user_total_debt",
+    [address]
+  );
+
+  useEffect(() => {
+    console.log(totalDebt);
+  }, [totalDebt]);
   return (
     <div className="mb-8">
       <div className="flex items-center justify-between mb-6">
@@ -38,21 +51,12 @@ export default function ActivitiesOverview({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Analytics Graph */}
         <div className="order-2 lg:order-1">
-          <AnalyticsGraph
-            data={analyticsData}
-            totalSpent={totalSpent}
-            changePercent={spendingChange}
-          />
+          <AnalyticsGraph data={analyticsData} totalSpent={totalSpent} />
         </div>
 
         {/* Stats Card */}
         <div className="order-1 lg:order-2">
-          <StatsCard
-            totalDebt={totalDebt}
-            totalGroups={totalGroups}
-            debtChange={debtChange}
-            groupsChange={groupsChange}
-          />
+          <StatsCard totalDebt={Number(totalDebt)} totalGroups={totalGroups} />
         </div>
       </div>
     </div>

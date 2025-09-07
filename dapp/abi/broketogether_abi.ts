@@ -39,6 +39,62 @@ export const BROKE_TOGETHER_ABI: Abi = [
     ],
   },
   {
+    type: "struct",
+    name: "broke_together::types::Group",
+    members: [
+      {
+        name: "group_id",
+        type: "core::integer::u256",
+      },
+      {
+        name: "name",
+        type: "core::felt252",
+      },
+      {
+        name: "emoji",
+        type: "core::byte_array::ByteArray",
+      },
+      {
+        name: "creator",
+        type: "core::starknet::contract_address::ContractAddress",
+      },
+      {
+        name: "status",
+        type: "core::felt252",
+      },
+      {
+        name: "created_at",
+        type: "core::integer::u64",
+      },
+      {
+        name: "total_expenses",
+        type: "core::integer::u256",
+      },
+      {
+        name: "total_owed",
+        type: "core::integer::u256",
+      },
+      {
+        name: "creditor_count",
+        type: "core::integer::u32",
+      },
+      {
+        name: "total_members",
+        type: "core::integer::u32",
+      },
+    ],
+  },
+  {
+    type: "struct",
+    name: "core::array::Span::<core::starknet::contract_address::ContractAddress>",
+    members: [
+      {
+        name: "snapshot",
+        type: "@core::array::Array::<core::starknet::contract_address::ContractAddress>",
+      },
+    ],
+  },
+  {
     type: "enum",
     name: "core::bool",
     variants: [
@@ -54,11 +110,15 @@ export const BROKE_TOGETHER_ABI: Abi = [
   },
   {
     type: "struct",
-    name: "core::array::Span::<core::starknet::contract_address::ContractAddress>",
+    name: "broke_together::utils::i129::i129",
     members: [
       {
-        name: "snapshot",
-        type: "@core::array::Array::<core::starknet::contract_address::ContractAddress>",
+        name: "mag",
+        type: "core::integer::u128",
+      },
+      {
+        name: "sign",
+        type: "core::bool",
       },
     ],
   },
@@ -104,43 +164,45 @@ export const BROKE_TOGETHER_ABI: Abi = [
   },
   {
     type: "struct",
-    name: "broke_together::types::Group",
+    name: "broke_together::types::ExpenseDebt",
     members: [
+      {
+        name: "debt_id",
+        type: "core::integer::u256",
+      },
       {
         name: "group_id",
         type: "core::integer::u256",
       },
       {
-        name: "name",
-        type: "core::felt252",
+        name: "expense_id",
+        type: "core::integer::u256",
       },
       {
-        name: "emoji",
-        type: "core::byte_array::ByteArray",
-      },
-      {
-        name: "creator",
+        name: "debtor",
         type: "core::starknet::contract_address::ContractAddress",
       },
       {
-        name: "status",
-        type: "core::felt252",
+        name: "amount",
+        type: "core::integer::u256",
       },
       {
-        name: "created_at",
+        name: "is_settled",
+        type: "core::bool",
+      },
+      {
+        name: "settled_at",
         type: "core::integer::u64",
       },
+    ],
+  },
+  {
+    type: "struct",
+    name: "core::array::Span::<broke_together::types::ExpenseDebt>",
+    members: [
       {
-        name: "total_expenses",
-        type: "core::integer::u256",
-      },
-      {
-        name: "total_owed",
-        type: "core::integer::u256",
-      },
-      {
-        name: "creditor_count",
-        type: "core::integer::u32",
+        name: "snapshot",
+        type: "@core::array::Array::<broke_together::types::ExpenseDebt>",
       },
     ],
   },
@@ -196,31 +258,19 @@ export const BROKE_TOGETHER_ABI: Abi = [
       },
       {
         type: "function",
-        name: "add_expense",
+        name: "close_group",
         inputs: [
           {
             name: "group_id",
             type: "core::integer::u256",
           },
-          {
-            name: "amount",
-            type: "core::integer::u256",
-          },
-          {
-            name: "description",
-            type: "core::byte_array::ByteArray",
-          },
         ],
-        outputs: [
-          {
-            type: "core::integer::u256",
-          },
-        ],
+        outputs: [],
         state_mutability: "external",
       },
       {
         type: "function",
-        name: "settle_balance",
+        name: "get_group",
         inputs: [
           {
             name: "group_id",
@@ -229,14 +279,14 @@ export const BROKE_TOGETHER_ABI: Abi = [
         ],
         outputs: [
           {
-            type: "core::integer::u256",
+            type: "broke_together::types::Group",
           },
         ],
-        state_mutability: "external",
+        state_mutability: "view",
       },
       {
         type: "function",
-        name: "is_group_settled",
+        name: "get_group_member_count",
         inputs: [
           {
             name: "group_id",
@@ -245,7 +295,23 @@ export const BROKE_TOGETHER_ABI: Abi = [
         ],
         outputs: [
           {
-            type: "core::bool",
+            type: "core::integer::u32",
+          },
+        ],
+        state_mutability: "view",
+      },
+      {
+        type: "function",
+        name: "get_group_members",
+        inputs: [
+          {
+            name: "group_id",
+            type: "core::integer::u256",
+          },
+        ],
+        outputs: [
+          {
+            type: "core::array::Span::<core::starknet::contract_address::ContractAddress>",
           },
         ],
         state_mutability: "view",
@@ -272,7 +338,7 @@ export const BROKE_TOGETHER_ABI: Abi = [
       },
       {
         type: "function",
-        name: "get_group_members",
+        name: "is_group_settled",
         inputs: [
           {
             name: "group_id",
@@ -281,7 +347,111 @@ export const BROKE_TOGETHER_ABI: Abi = [
         ],
         outputs: [
           {
-            type: "core::array::Span::<core::starknet::contract_address::ContractAddress>",
+            type: "core::bool",
+          },
+        ],
+        state_mutability: "view",
+      },
+      {
+        type: "function",
+        name: "get_user_total_debt",
+        inputs: [
+          {
+            name: "user",
+            type: "core::starknet::contract_address::ContractAddress",
+          },
+        ],
+        outputs: [
+          {
+            type: "core::integer::u256",
+          },
+        ],
+        state_mutability: "view",
+      },
+      {
+        type: "function",
+        name: "get_user_total_credit",
+        inputs: [
+          {
+            name: "user",
+            type: "core::starknet::contract_address::ContractAddress",
+          },
+        ],
+        outputs: [
+          {
+            type: "core::integer::u256",
+          },
+        ],
+        state_mutability: "view",
+      },
+      {
+        type: "function",
+        name: "get_user_net_balance_global",
+        inputs: [
+          {
+            name: "user",
+            type: "core::starknet::contract_address::ContractAddress",
+          },
+        ],
+        outputs: [
+          {
+            type: "broke_together::utils::i129::i129",
+          },
+        ],
+        state_mutability: "view",
+      },
+      {
+        type: "function",
+        name: "add_expense",
+        inputs: [
+          {
+            name: "group_id",
+            type: "core::integer::u256",
+          },
+          {
+            name: "amount",
+            type: "core::integer::u256",
+          },
+          {
+            name: "description",
+            type: "core::byte_array::ByteArray",
+          },
+        ],
+        outputs: [
+          {
+            type: "core::integer::u256",
+          },
+        ],
+        state_mutability: "external",
+      },
+      {
+        type: "function",
+        name: "get_expense",
+        inputs: [
+          {
+            name: "expense_id",
+            type: "core::integer::u256",
+          },
+        ],
+        outputs: [
+          {
+            type: "broke_together::types::Expense",
+          },
+        ],
+        state_mutability: "view",
+      },
+      {
+        type: "function",
+        name: "get_group_expenses",
+        inputs: [
+          {
+            name: "group_id",
+            type: "core::integer::u256",
+          },
+        ],
+        outputs: [
+          {
+            type: "core::array::Span::<broke_together::types::Expense>",
           },
         ],
         state_mutability: "view",
@@ -317,39 +487,7 @@ export const BROKE_TOGETHER_ABI: Abi = [
         ],
         outputs: [
           {
-            type: "core::integer::i128",
-          },
-        ],
-        state_mutability: "view",
-      },
-      {
-        type: "function",
-        name: "get_group_expenses",
-        inputs: [
-          {
-            name: "group_id",
-            type: "core::integer::u256",
-          },
-        ],
-        outputs: [
-          {
-            type: "core::array::Span::<broke_together::types::Expense>",
-          },
-        ],
-        state_mutability: "view",
-      },
-      {
-        type: "function",
-        name: "get_expense",
-        inputs: [
-          {
-            name: "expense_id",
-            type: "core::integer::u256",
-          },
-        ],
-        outputs: [
-          {
-            type: "broke_together::types::Expense",
+            type: "broke_together::utils::i129::i129",
           },
         ],
         state_mutability: "view",
@@ -365,26 +503,14 @@ export const BROKE_TOGETHER_ABI: Abi = [
         ],
         outputs: [
           {
-            type: "core::integer::i128",
+            type: "broke_together::utils::i129::i129",
           },
         ],
         state_mutability: "view",
       },
       {
         type: "function",
-        name: "close_group",
-        inputs: [
-          {
-            name: "group_id",
-            type: "core::integer::u256",
-          },
-        ],
-        outputs: [],
-        state_mutability: "external",
-      },
-      {
-        type: "function",
-        name: "get_group",
+        name: "settle_balance",
         inputs: [
           {
             name: "group_id",
@@ -393,7 +519,115 @@ export const BROKE_TOGETHER_ABI: Abi = [
         ],
         outputs: [
           {
-            type: "broke_together::types::Group",
+            type: "core::integer::u256",
+          },
+        ],
+        state_mutability: "external",
+      },
+      {
+        type: "function",
+        name: "settle_expense",
+        inputs: [
+          {
+            name: "expense_id",
+            type: "core::integer::u256",
+          },
+        ],
+        outputs: [
+          {
+            type: "core::integer::u256",
+          },
+        ],
+        state_mutability: "external",
+      },
+      {
+        type: "function",
+        name: "get_user_expense_debts",
+        inputs: [
+          {
+            name: "user",
+            type: "core::starknet::contract_address::ContractAddress",
+          },
+          {
+            name: "group_id",
+            type: "core::integer::u256",
+          },
+        ],
+        outputs: [
+          {
+            type: "core::array::Span::<broke_together::types::ExpenseDebt>",
+          },
+        ],
+        state_mutability: "view",
+      },
+      {
+        type: "function",
+        name: "get_expense_debts",
+        inputs: [
+          {
+            name: "expense_id",
+            type: "core::integer::u256",
+          },
+        ],
+        outputs: [
+          {
+            type: "core::array::Span::<broke_together::types::ExpenseDebt>",
+          },
+        ],
+        state_mutability: "view",
+      },
+      {
+        type: "function",
+        name: "get_expense_debt",
+        inputs: [
+          {
+            name: "debt_id",
+            type: "core::integer::u256",
+          },
+        ],
+        outputs: [
+          {
+            type: "broke_together::types::ExpenseDebt",
+          },
+        ],
+        state_mutability: "view",
+      },
+      {
+        type: "function",
+        name: "is_expense_settled_by_user",
+        inputs: [
+          {
+            name: "expense_id",
+            type: "core::integer::u256",
+          },
+          {
+            name: "user",
+            type: "core::starknet::contract_address::ContractAddress",
+          },
+        ],
+        outputs: [
+          {
+            type: "core::bool",
+          },
+        ],
+        state_mutability: "view",
+      },
+      {
+        type: "function",
+        name: "get_user_debt_for_expense",
+        inputs: [
+          {
+            name: "user",
+            type: "core::starknet::contract_address::ContractAddress",
+          },
+          {
+            name: "expense_id",
+            type: "core::integer::u256",
+          },
+        ],
+        outputs: [
+          {
+            type: "core::integer::u256",
           },
         ],
         state_mutability: "view",
@@ -596,6 +830,75 @@ export const BROKE_TOGETHER_ABI: Abi = [
   },
   {
     type: "event",
+    name: "broke_together::broke_together::BrokeTogether::ExpenseDebtCreated",
+    kind: "struct",
+    members: [
+      {
+        name: "debt_id",
+        type: "core::integer::u256",
+        kind: "key",
+      },
+      {
+        name: "expense_id",
+        type: "core::integer::u256",
+        kind: "key",
+      },
+      {
+        name: "debtor",
+        type: "core::starknet::contract_address::ContractAddress",
+        kind: "key",
+      },
+      {
+        name: "group_id",
+        type: "core::integer::u256",
+        kind: "data",
+      },
+      {
+        name: "amount",
+        type: "core::integer::u256",
+        kind: "data",
+      },
+    ],
+  },
+  {
+    type: "event",
+    name: "broke_together::broke_together::BrokeTogether::ExpenseDebtSettled",
+    kind: "struct",
+    members: [
+      {
+        name: "debt_id",
+        type: "core::integer::u256",
+        kind: "key",
+      },
+      {
+        name: "expense_id",
+        type: "core::integer::u256",
+        kind: "key",
+      },
+      {
+        name: "debtor",
+        type: "core::starknet::contract_address::ContractAddress",
+        kind: "key",
+      },
+      {
+        name: "group_id",
+        type: "core::integer::u256",
+        kind: "data",
+      },
+      {
+        name: "amount",
+        type: "core::integer::u256",
+        kind: "data",
+      },
+      {
+        name: "settled_at",
+        type: "core::integer::u64",
+        kind: "data",
+      },
+    ],
+  },
+  {
+    type: "event",
     name: "broke_together::broke_together::BrokeTogether::Event",
     kind: "enum",
     variants: [
@@ -617,6 +920,16 @@ export const BROKE_TOGETHER_ABI: Abi = [
       {
         name: "BalanceWithdrawn",
         type: "broke_together::broke_together::BrokeTogether::BalanceWithdrawn",
+        kind: "nested",
+      },
+      {
+        name: "ExpenseDebtCreated",
+        type: "broke_together::broke_together::BrokeTogether::ExpenseDebtCreated",
+        kind: "nested",
+      },
+      {
+        name: "ExpenseDebtSettled",
+        type: "broke_together::broke_together::BrokeTogether::ExpenseDebtSettled",
         kind: "nested",
       },
     ],

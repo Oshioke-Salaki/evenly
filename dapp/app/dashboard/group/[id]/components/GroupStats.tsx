@@ -1,4 +1,7 @@
-import { calculateGroupSettledPercentage, formatI128ToUSD } from "@/lib/utils";
+import {
+  calculateGroupSettledPercentage,
+  formatI129Balance,
+} from "@/lib/utils";
 import { Activity, PieChart, Users, Wallet } from "lucide-react";
 
 function GroupStats({
@@ -6,13 +9,11 @@ function GroupStats({
   userDebtBalance,
   totalMembers,
   totalBills,
-  settledPercentage,
 }: {
   totalExpenses: string;
-  userDebtBalance: bigint;
+  userDebtBalance: { mag: bigint; sign: boolean };
   totalMembers: number;
   totalBills: number;
-  settledPercentage: number;
 }) {
   console.log(userDebtBalance, "coomm");
   return (
@@ -26,10 +27,19 @@ function GroupStats({
             <p className="text-sm text-gray-600">Your Balance</p>
             <p
               className={`text-lg font-bold ${
-                Number(userDebtBalance) > 0 ? "text-red-600" : "text-black"
+                !userDebtBalance?.sign && Number(userDebtBalance?.mag) !== 0
+                  ? "text-red-600"
+                  : "text-black"
               }`}
             >
-              {formatI128ToUSD(userDebtBalance)}
+              {Number(userDebtBalance?.mag) === 0
+                ? "All cleared($0)"
+                : !userDebtBalance?.sign
+                ? "You're owed "
+                : "You owe "}{" "}
+              {userDebtBalance && Number(userDebtBalance?.mag) !== 0
+                ? formatI129Balance(userDebtBalance)
+                : ""}
             </p>
           </div>
         </div>
@@ -71,7 +81,7 @@ function GroupStats({
               {calculateGroupSettledPercentage(
                 Number(totalExpenses),
                 totalMembers,
-                Number(userDebtBalance)
+                userDebtBalance
               )}
               %
             </p>

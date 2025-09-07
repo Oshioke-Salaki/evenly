@@ -13,6 +13,7 @@ interface AllFriendsModalProps {
   isViewFriendsModalOpen: boolean;
   setIsViewFriendsModalOpen: (val: boolean) => void;
   friends: { username: string; address: string }[];
+  balances: Record<string, { mag: bigint; sign: boolean }>;
   groupName: string;
 }
 function AllFriendsModal({
@@ -20,6 +21,7 @@ function AllFriendsModal({
   setIsViewFriendsModalOpen,
   friends,
   groupName,
+  balances,
 }: AllFriendsModalProps) {
   return (
     <Modal
@@ -38,7 +40,10 @@ function AllFriendsModal({
         <div className="py-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {friends.map((friend, i) => (
-              <FriendCard friend={friend} key={i} />
+              <FriendCard
+                friend={{ ...friend, balance: balances[friend.address] }}
+                key={i}
+              />
             ))}
           </div>
         </div>
