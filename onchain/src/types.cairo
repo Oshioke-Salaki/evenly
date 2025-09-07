@@ -10,7 +10,8 @@ pub struct Group {
     pub created_at: u64,
     pub total_expenses: u256, // Track total expenses
     pub total_owed: u256, // Track total amount owed (sum of positive balances)
-    pub creditor_count: u32 // Number of people owed money
+    pub creditor_count: u32, // Number of people owed money
+    pub total_members: u32,
 }
 
 #[derive(Drop, Serde, starknet::Store, PartialEq)]
@@ -57,4 +58,15 @@ pub struct User {
     pub address: ContractAddress,
     pub username: felt252, // "tolu_lagos"
     pub registered_at: u64,
+}
+
+#[derive(Drop, Serde, starknet::Store, Clone)]
+pub struct ExpenseDebt {
+    pub debt_id: u256, // Unique debt ID
+    pub group_id: u256,
+    pub expense_id: u256,
+    pub debtor: ContractAddress,
+    pub amount: u256, // Amount owed (in USDC wei)
+    pub is_settled: bool,
+    pub settled_at: u64 // Timestamp when settled (0 if not settled)
 }

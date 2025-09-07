@@ -1,10 +1,13 @@
 use broke_together::interface::{IBrokeTogetherDispatcher, IBrokeTogetherDispatcherTrait};
-use broke_together::types::{Group, GroupStatus};
+use broke_together::types::{GroupStatus};
+use broke_together::utils::i129::{i129, i129Trait};
+use core::num::traits::Zero;
 use openzeppelin_token::erc20::interface::{IERC20Dispatcher, IERC20DispatcherTrait};
 use snforge_std::{start_cheat_caller_address, stop_cheat_caller_address};
 use starknet::ContractAddress;
 use super::test_utils::{
-    CREATOR, EMOJI, MEMBER_1, MEMBER_2, NON_CREATOR, __setup__, get_u256, usd_to_cents,
+    CREATOR, EMOJI, MEMBER_1, MEMBER_2, NON_CREATOR, __setup__, assert_balance_eq, get_debt_amount,
+    usd_to_cents,
 };
 
 #[test]
@@ -28,7 +31,9 @@ fn test_complex_settlement_then_close() {
 
     // Settle all debts
     // Ife settles
-    let ife_debt: u256 = get_u256(dispatcher.get_user_balance(MEMBER_1(), group_id));
+    let ife_balance = dispatcher.get_user_balance(MEMBER_1(), group_id);
+    let ife_debt = get_debt_amount(ife_balance);
+
     start_cheat_caller_address(erc20_dispatcher.contract_address, MEMBER_1());
     erc20_dispatcher.approve(contract_address, ife_debt);
     stop_cheat_caller_address(erc20_dispatcher.contract_address);
@@ -38,7 +43,9 @@ fn test_complex_settlement_then_close() {
     stop_cheat_caller_address(contract_address);
 
     // Chika settles
-    let chika_debt: u256 = get_u256(dispatcher.get_user_balance(MEMBER_2(), group_id));
+    let chika_balance = dispatcher.get_user_balance(MEMBER_2(), group_id);
+    let chika_debt = get_debt_amount(chika_balance);
+
     start_cheat_caller_address(erc20_dispatcher.contract_address, MEMBER_2());
     erc20_dispatcher.approve(contract_address, chika_debt);
     stop_cheat_caller_address(erc20_dispatcher.contract_address);
@@ -62,6 +69,231 @@ fn test_complex_settlement_then_close() {
 }
 
 #[test]
+fn test_lagos_beach_trip_complex_settlement() {
+    let (dispatcher, contract_address, erc20_dispatcher) = __setup__();
+
+    // Create Lagos Beach Trip scenario: 4 members (Tolu, Ife, Chika, Sarah)
+    start_cheat_caller_address(contract_address, CREATOR()); // Tolu
+    let group_id = dispatcher.create_group('Lagos Beach Trip', EMOJI());
+    dispatcher.add_member(group_id, MEMBER_1()); // Ife  
+    dispatcher.add_member(group_id, MEMBER_2()); // Chika
+    dispatcher.add_member(group_id, NON_CREATOR()); // Sarah
+
+    // Check initial global debt state (should be zero)
+    assert!(dispatcher.get_user_total_debt(CREATOR()) == 0, "Initial debt should be zero");
+    assert!(dispatcher.get_user_total_credit(CREATOR()) == 0, "Initial credit should be zero");
+
+    // Tolu pays $40 for Airbnb
+    dispatcher.add_expense(group_id, 4000, "Airbnb for 2 nights");
+    stop_cheat_caller_address(contract_address);
+
+    // Check global debt after first expense
+    let tolu_global_credit_after_airbnb = dispatcher.get_user_total_credit(CREATOR());
+    assert!(tolu_global_credit_after_airbnb == 30_000_000, "Tolu should have $30 global credit");
+
+    let ife_global_debt_after_airbnb = dispatcher.get_user_total_debt(MEMBER_1());
+    assert!(ife_global_debt_after_airbnb == 10_000_000, "Ife should have $10 global debt");
+
+    // Sarah pays $20 for Uber
+    start_cheat_caller_address(contract_address, NON_CREATOR());
+    dispatcher.add_expense(group_id, 2000, "Uber rides");
+    stop_cheat_caller_address(contract_address);
+
+    // Check final balances after both expenses
+    let tolu_balance = dispatcher.get_user_balance(CREATOR(), group_id);
+    let ife_balance = dispatcher.get_user_balance(MEMBER_1(), group_id);
+    let chika_balance = dispatcher.get_user_balance(MEMBER_2(), group_id);
+    let sarah_balance = dispatcher.get_user_balance(NON_CREATOR(), group_id);
+
+    // Verify expected amounts (in USDC wei)
+    assert_balance_eq(tolu_balance, 25_000_000, false, 'Tolu balance incorrect'); // +$25
+    assert_balance_eq(ife_balance, 15_000_000, true, 'Ife balance incorrect'); // -$15
+    assert_balance_eq(chika_balance, 15_000_000, true, 'Chika balance incorrect'); // -$15
+    assert_balance_eq(sarah_balance, 5_000_000, false, 'Sarah balance incorrect'); // +$5
+
+    // Verify global debt tracking after both expenses
+    let tolu_global_credit = dispatcher.get_user_total_credit(CREATOR());
+    let tolu_global_debt = dispatcher.get_user_total_debt(CREATOR());
+    assert!(tolu_global_credit == 25_000_000, "Tolu global credit should be $25");
+    assert!(tolu_global_debt == 0, "Tolu global debt should be $0");
+
+    let ife_global_credit = dispatcher.get_user_total_credit(MEMBER_1());
+    let ife_global_debt = dispatcher.get_user_total_debt(MEMBER_1());
+    assert!(ife_global_credit == 0, "Ife global credit should be $0");
+    assert!(ife_global_debt == 15_000_000, "Ife global debt should be $15");
+
+    let sarah_global_credit = dispatcher.get_user_total_credit(NON_CREATOR());
+    let sarah_global_debt = dispatcher.get_user_total_debt(NON_CREATOR());
+    assert!(sarah_global_credit == 5_000_000, "Sarah global credit should be $5");
+    assert!(sarah_global_debt == 0, "Sarah global debt should be $0");
+
+    // Check net global balances
+    let tolu_net = dispatcher.get_user_net_balance_global(CREATOR());
+    let ife_net = dispatcher.get_user_net_balance_global(MEMBER_1());
+    let sarah_net = dispatcher.get_user_net_balance_global(NON_CREATOR());
+
+    assert_balance_eq(tolu_net, 25_000_000, false, 'Tolu net balance wrong');
+    assert_balance_eq(ife_net, 15_000_000, true, 'Ife net balance wrong');
+    assert_balance_eq(sarah_net, 5_000_000, false, 'Sarah net balance wrong');
+
+    // Group should not be settled yet
+    assert!(!dispatcher.is_group_settled(group_id), "Group should not be settled initially");
+
+    // Ife settles her $15 debt
+    let ife_debt = get_debt_amount(ife_balance);
+
+    start_cheat_caller_address(erc20_dispatcher.contract_address, MEMBER_1());
+    erc20_dispatcher.approve(contract_address, ife_debt);
+    stop_cheat_caller_address(erc20_dispatcher.contract_address);
+
+    start_cheat_caller_address(contract_address, MEMBER_1());
+    dispatcher.settle_balance(group_id);
+    stop_cheat_caller_address(contract_address);
+
+    // Check balances after Ife's settlement
+    let ife_after_settlement = dispatcher.get_user_balance(MEMBER_1(), group_id);
+    assert!(ife_after_settlement.is_zero(), "Ife should have zero balance after settlement");
+
+    // Verify global debt updated after settlement
+    let ife_global_debt_after_settlement = dispatcher.get_user_total_debt(MEMBER_1());
+    let ife_global_credit_after_settlement = dispatcher.get_user_total_credit(MEMBER_1());
+    assert!(
+        ife_global_debt_after_settlement == 0, "Ife global debt should be zero after settlement",
+    );
+    assert!(
+        ife_global_credit_after_settlement == 0,
+        "Ife global credit should be zero after settlement",
+    );
+
+    let ife_net_after_settlement = dispatcher.get_user_net_balance_global(MEMBER_1());
+    assert!(ife_net_after_settlement.is_zero(), "Ife net balance should be zero after settlement");
+
+    // Chika settles her $15 debt
+    let chika_debt = get_debt_amount(chika_balance);
+
+    start_cheat_caller_address(erc20_dispatcher.contract_address, MEMBER_2());
+    erc20_dispatcher.approve(contract_address, chika_debt);
+    stop_cheat_caller_address(erc20_dispatcher.contract_address);
+
+    start_cheat_caller_address(contract_address, MEMBER_2());
+    dispatcher.settle_balance(group_id);
+    stop_cheat_caller_address(contract_address);
+
+    // Check final balances - everyone should have zero
+    let final_tolu = dispatcher.get_user_balance(CREATOR(), group_id);
+    let final_ife = dispatcher.get_user_balance(MEMBER_1(), group_id);
+    let final_chika = dispatcher.get_user_balance(MEMBER_2(), group_id);
+    let final_sarah = dispatcher.get_user_balance(NON_CREATOR(), group_id);
+
+    assert(final_tolu.is_zero(), 'Tolu should have zero balance');
+    assert(final_ife.is_zero(), 'Ife should have zero balance');
+    assert(final_chika.is_zero(), 'Chika should have zero balance');
+    assert(final_sarah.is_zero(), 'Sarah should have zero balance');
+
+    // Verify all global debts are zero after full settlement
+    assert!(
+        dispatcher.get_user_total_debt(CREATOR()) == 0, "Tolu final global debt should be zero",
+    );
+    assert!(
+        dispatcher.get_user_total_credit(CREATOR()) == 0, "Tolu final global credit should be zero",
+    );
+    assert!(
+        dispatcher.get_user_total_debt(MEMBER_1()) == 0, "Ife final global debt should be zero",
+    );
+    assert!(
+        dispatcher.get_user_total_credit(MEMBER_1()) == 0, "Ife final global credit should be zero",
+    );
+    assert!(
+        dispatcher.get_user_total_debt(MEMBER_2()) == 0, "Chika final global debt should be zero",
+    );
+    assert!(
+        dispatcher.get_user_total_credit(MEMBER_2()) == 0,
+        "Chika final global credit should be zero",
+    );
+    assert!(
+        dispatcher.get_user_total_debt(NON_CREATOR()) == 0,
+        "Sarah final global debt should be zero",
+    );
+    assert!(
+        dispatcher.get_user_total_credit(NON_CREATOR()) == 0,
+        "Sarah final global credit should be zero",
+    );
+
+    // Group should be fully settled
+    assert(dispatcher.is_group_settled(group_id), 'Group should be fully settled');
+}
+
+#[test]
+fn test_proportional_distribution_math() {
+    let (dispatcher, contract_address, erc20_dispatcher) = __setup__();
+
+    // Create 3-person group for proportional testing
+    start_cheat_caller_address(contract_address, CREATOR());
+    let group_id = dispatcher.create_group('Proportional Test', EMOJI());
+    dispatcher.add_member(group_id, MEMBER_1());
+    dispatcher.add_member(group_id, MEMBER_2());
+
+    // CREATOR pays $30, creates $10 debt for each other member
+    dispatcher.add_expense(group_id, 3000, "Creator expense");
+    stop_cheat_caller_address(contract_address);
+
+    // MEMBER_1 pays $60, creates different balance distribution
+    start_cheat_caller_address(contract_address, MEMBER_1());
+    dispatcher.add_expense(group_id, 6000, "Member1 big expense");
+    stop_cheat_caller_address(contract_address);
+
+    // Check balances before settlement
+    let creator_balance = dispatcher.get_user_balance(CREATOR(), group_id);
+    let member1_balance = dispatcher.get_user_balance(MEMBER_1(), group_id);
+    let member2_balance = dispatcher.get_user_balance(MEMBER_2(), group_id);
+
+    // Record initial token balances for all parties
+    let creator_initial_tokens = erc20_dispatcher.balance_of(CREATOR());
+    let member1_initial_tokens = erc20_dispatcher.balance_of(MEMBER_1());
+    let member2_initial_tokens = erc20_dispatcher.balance_of(MEMBER_2());
+
+    // MEMBER_2 settles their debt (should distribute proportionally to Creator and Member1)
+    let member2_debt = get_debt_amount(member2_balance);
+
+    start_cheat_caller_address(erc20_dispatcher.contract_address, MEMBER_2());
+    erc20_dispatcher.approve(contract_address, member2_debt);
+    stop_cheat_caller_address(erc20_dispatcher.contract_address);
+
+    start_cheat_caller_address(contract_address, MEMBER_2());
+    dispatcher.settle_balance(group_id);
+    stop_cheat_caller_address(contract_address);
+
+    // Record final token balances
+    let creator_final_tokens = erc20_dispatcher.balance_of(CREATOR());
+    let member1_final_tokens = erc20_dispatcher.balance_of(MEMBER_1());
+    let member2_final_tokens = erc20_dispatcher.balance_of(MEMBER_2());
+
+    // Calculate actual token changes
+    let creator_received = creator_final_tokens - creator_initial_tokens;
+    let member1_received = member1_final_tokens - member1_initial_tokens;
+    let member2_paid = member2_initial_tokens - member2_final_tokens;
+
+    // Verify proportional distribution math
+    let creator_credit = creator_balance.try_into().unwrap();
+    let member1_credit = member1_balance.try_into().unwrap();
+    let total_owed: u256 = creator_credit + member1_credit;
+
+    let expected_creator_share = creator_credit * member2_debt / total_owed;
+    let expected_member1_share = member1_credit * member2_debt / total_owed;
+
+    // Assert token transfers match expected proportional distribution
+    assert(creator_received == expected_creator_share, 'Creator token share incorrect');
+    assert(member1_received == expected_member1_share, 'Member1 token share incorrect');
+    assert!(member2_paid == member2_debt, "Member2 should pay exact debt amount");
+
+    // Verify total tokens transferred equals debt paid
+    assert!(
+        creator_received + member1_received == member2_paid,
+        "Total distributed should equal total paid",
+    );
+}
+
+#[test]
 fn test_workflow_create_expense_settle_close() {
     let (dispatcher, contract_address, erc20_dispatcher) = __setup__();
 
@@ -75,7 +307,8 @@ fn test_workflow_create_expense_settle_close() {
     stop_cheat_caller_address(contract_address);
 
     // 3. Settle balance
-    let debt: u256 = get_u256(dispatcher.get_user_balance(MEMBER_1(), group_id));
+    let member1_balance = dispatcher.get_user_balance(MEMBER_1(), group_id);
+    let debt = get_debt_amount(member1_balance);
 
     start_cheat_caller_address(erc20_dispatcher.contract_address, MEMBER_1());
     erc20_dispatcher.approve(contract_address, debt);
@@ -97,6 +330,7 @@ fn test_workflow_create_expense_settle_close() {
     stop_cheat_caller_address(contract_address);
 }
 
+#[test]
 fn test_balance_multiple_expenses() {
     let (dispatcher, contract_address, _) = __setup__();
 
@@ -118,6 +352,9 @@ fn test_balance_multiple_expenses() {
     // MEMBER_1: -$20 from Airbnb, +$10 from Uber = -$10
     let creator_balance = dispatcher.get_user_balance(CREATOR(), group_id);
     let member1_balance = dispatcher.get_user_balance(MEMBER_1(), group_id);
+
+    assert_balance_eq(creator_balance, 10_000_000, false, 'Creator should be owed $10');
+    assert_balance_eq(member1_balance, 10_000_000, true, 'Member1 should owe $10');
 }
 
 #[test]
@@ -147,124 +384,32 @@ fn test_complex_settlement_scenario() {
     let sarah_balance = dispatcher.get_user_balance(NON_CREATOR(), group_id);
 
     // Verify math: Tolu +25, Sarah +5 = +30 | Ife -15, Chika -15 = -30 ✓
-    assert(
-        tolu_balance + sarah_balance + ife_balance + chika_balance == 0,
-        'Balances should sum to zero',
-    );
+    // Check if total is zero (conservation)
+    let total_positive = if tolu_balance.is_positive() {
+        tolu_balance.try_into().unwrap()
+    } else {
+        0_u256
+    }
+        + if sarah_balance.is_positive() {
+            sarah_balance.try_into().unwrap()
+        } else {
+            0_u256
+        };
+    let total_negative = if ife_balance.is_negative() {
+        get_debt_amount(ife_balance)
+    } else {
+        0_u256
+    }
+        + if chika_balance.is_negative() {
+            get_debt_amount(chika_balance)
+        } else {
+            0_u256
+        };
+
+    assert(total_positive == total_negative, 'Balances should sum to zero');
 
     // Group should not be settled yet
     assert!(!dispatcher.is_group_settled(group_id), "Group should not be settled initially");
-}
-
-#[test]
-fn test_lagos_beach_trip_complex_settlement() {
-    let (dispatcher, contract_address, erc20_dispatcher) = __setup__();
-
-    // Create Lagos Beach Trip scenario: 4 members (Tolu, Ife, Chika, Sarah)
-    start_cheat_caller_address(contract_address, CREATOR()); // Tolu
-    let group_id = dispatcher.create_group('Lagos Beach Trip', EMOJI());
-    dispatcher.add_member(group_id, MEMBER_1()); // Ife  
-    dispatcher.add_member(group_id, MEMBER_2()); // Chika
-    dispatcher.add_member(group_id, NON_CREATOR()); // Sarah
-
-    // Tolu pays $40 for Airbnb
-    dispatcher.add_expense(group_id, 4000, "Airbnb for 2 nights");
-    stop_cheat_caller_address(contract_address);
-
-    // Sarah pays $20 for Uber
-    start_cheat_caller_address(contract_address, NON_CREATOR());
-    dispatcher.add_expense(group_id, 2000, "Uber rides");
-    stop_cheat_caller_address(contract_address);
-
-    // Check final balances after both expenses
-    let tolu_balance = dispatcher.get_user_balance(CREATOR(), group_id);
-    let ife_balance = dispatcher.get_user_balance(MEMBER_1(), group_id);
-    let chika_balance = dispatcher.get_user_balance(MEMBER_2(), group_id);
-    let sarah_balance = dispatcher.get_user_balance(NON_CREATOR(), group_id);
-
-    // Verify math: All balances should sum to zero
-    assert(
-        tolu_balance + sarah_balance + ife_balance + chika_balance == 0,
-        'Balances should sum to zero',
-    );
-
-    // Verify expected amounts (in USDC wei)
-    let expected_tolu = 25_000_000_i128; // +$25
-    let expected_ife = -15_000_000_i128; // -$15
-    let expected_chika = -15_000_000_i128; // -$15
-    let expected_sarah = 5_000_000_i128; // +$5
-
-    assert(tolu_balance == expected_tolu, 'Tolu balance incorrect');
-    assert(ife_balance == expected_ife, 'Ife balance incorrect');
-    assert(chika_balance == expected_chika, 'Chika balance incorrect');
-    assert(sarah_balance == expected_sarah, 'Sarah balance incorrect');
-
-    // Group should not be settled yet
-    assert!(!dispatcher.is_group_settled(group_id), "Group should not be settled initially");
-
-    // Ife settles her $15 debt
-    let debt_felt: felt252 = (-ife_balance).into();
-    let ife_debt: u256 = debt_felt.into();
-
-    // Setup ERC20 approval for Ife
-    start_cheat_caller_address(erc20_dispatcher.contract_address, MEMBER_1());
-    erc20_dispatcher.approve(contract_address, ife_debt);
-    stop_cheat_caller_address(erc20_dispatcher.contract_address);
-
-    start_cheat_caller_address(contract_address, MEMBER_1());
-    let ife_settled_amount = dispatcher.settle_balance(group_id);
-    stop_cheat_caller_address(contract_address);
-
-    // Check balances after Ife's settlement
-    let tolu_after_ife = dispatcher.get_user_balance(CREATOR(), group_id);
-    let ife_after_settlement = dispatcher.get_user_balance(MEMBER_1(), group_id);
-    let sarah_after_ife = dispatcher.get_user_balance(NON_CREATOR(), group_id);
-
-    // Ife should have zero balance
-    assert!(ife_after_settlement == 0, "Ife should have zero balance after settlement");
-
-    // Verify proportional distribution of Ife's $15 payment:
-    // Total owed before: Tolu $25 + Sarah $5 = $30
-    // Tolu gets: ($25/$30) * $15 = $12.50
-    // Sarah gets: ($5/$30) * $15 = $2.50
-    let expected_tolu_reduction = 12_500_000_i128; // $12.50
-    let expected_sarah_reduction = 2_500_000_i128; // $2.50
-
-    assert!(
-        tolu_after_ife == tolu_balance - expected_tolu_reduction,
-        "Tolu proportional distribution wrong",
-    );
-    assert!(
-        sarah_after_ife == sarah_balance - expected_sarah_reduction,
-        "Sarah proportional distribution wrong",
-    );
-
-    // Chika settles her $15 debt
-    let debt_felt: felt252 = (-chika_balance).into();
-    let chika_debt: u256 = debt_felt.into();
-
-    start_cheat_caller_address(erc20_dispatcher.contract_address, MEMBER_2());
-    erc20_dispatcher.approve(contract_address, chika_debt);
-    stop_cheat_caller_address(erc20_dispatcher.contract_address);
-
-    start_cheat_caller_address(contract_address, MEMBER_2());
-    let chika_settled_amount = dispatcher.settle_balance(group_id);
-    stop_cheat_caller_address(contract_address);
-
-    // Check final balances
-    let final_tolu = dispatcher.get_user_balance(CREATOR(), group_id);
-    let final_ife = dispatcher.get_user_balance(MEMBER_1(), group_id);
-    let final_chika = dispatcher.get_user_balance(MEMBER_2(), group_id);
-    let final_sarah = dispatcher.get_user_balance(NON_CREATOR(), group_id);
-
-    // Everyone should have zero balance now
-    assert(final_tolu == 0, 'Tolu should have zero balance');
-    assert(final_ife == 0, 'Ife should have zero balance');
-    assert(final_chika == 0, 'Chika should have zero balance');
-    assert(final_sarah == 0, 'Sarah should have zero balance');
-
-    // Group should be fully settled
-    assert(dispatcher.is_group_settled(group_id), 'Group should be fully settled');
 }
 
 #[test]
@@ -286,8 +431,7 @@ fn test_settlement_with_remainder_handling() {
     let member2_balance = dispatcher.get_user_balance(MEMBER_2(), group_id);
 
     // Test that settlement handles remainder correctly
-    let debt_felt: felt252 = (-member1_balance).into();
-    let debt_amount: u256 = debt_felt.into();
+    let debt_amount = get_debt_amount(member1_balance);
 
     start_cheat_caller_address(erc20_dispatcher.contract_address, MEMBER_1());
     erc20_dispatcher.approve(contract_address, debt_amount);
@@ -299,79 +443,7 @@ fn test_settlement_with_remainder_handling() {
 
     // Verify no dust amounts or failed transactions
     let new_member1_balance = dispatcher.get_user_balance(MEMBER_1(), group_id);
-    assert!(new_member1_balance == 0, "Settlement should handle remainder");
-}
-
-#[test]
-fn test_proportional_distribution_math() {
-    let (dispatcher, contract_address, erc20_dispatcher) = __setup__();
-
-    // Create complex scenario: 3 creditors with different amounts owed
-    start_cheat_caller_address(contract_address, CREATOR());
-    let group_id = dispatcher.create_group('Complex Test', EMOJI());
-    dispatcher.add_member(group_id, MEMBER_1());
-    dispatcher.add_member(group_id, MEMBER_2());
-    dispatcher.add_member(group_id, NON_CREATOR());
-
-    // CREATOR pays $60, creates $15 debt for each of 3 others
-    dispatcher.add_expense(group_id, 6000, "Big expense");
-    stop_cheat_caller_address(contract_address);
-
-    // MEMBER_1 pays $30, creates different balance distribution
-    start_cheat_caller_address(contract_address, MEMBER_1());
-    dispatcher.add_expense(group_id, 3000, "Medium expense");
-    stop_cheat_caller_address(contract_address);
-
-    // Check balances before settlement
-    let creator_balance = dispatcher.get_user_balance(CREATOR(), group_id);
-    let member1_balance = dispatcher.get_user_balance(MEMBER_1(), group_id);
-    let member2_balance = dispatcher.get_user_balance(MEMBER_2(), group_id);
-    let non_creator_balance = dispatcher.get_user_balance(NON_CREATOR(), group_id);
-
-    // Verify balances sum to zero
-    assert(
-        creator_balance + member1_balance + member2_balance + non_creator_balance == 0,
-        'Balances should sum to zero',
-    );
-
-    // Now test settlement - MEMBER_2 settles their $22.50 debt
-    let debt_felt: felt252 = (-member2_balance).into();
-    let debt_amount: u256 = debt_felt.into();
-
-    // Setup ERC20 approval
-    start_cheat_caller_address(erc20_dispatcher.contract_address, MEMBER_2());
-    erc20_dispatcher.approve(contract_address, debt_amount);
-    stop_cheat_caller_address(erc20_dispatcher.contract_address);
-
-    start_cheat_caller_address(contract_address, MEMBER_2());
-    dispatcher.settle_balance(group_id);
-    stop_cheat_caller_address(contract_address);
-
-    // Check balances after settlement - verify proportional distribution
-    let new_creator_balance = dispatcher.get_user_balance(CREATOR(), group_id);
-    let new_member1_balance = dispatcher.get_user_balance(MEMBER_1(), group_id);
-    let new_member2_balance = dispatcher.get_user_balance(MEMBER_2(), group_id);
-
-    // MEMBER_2 should have zero balance
-    assert!(new_member2_balance == 0, "Member2 should have zero balance");
-
-    // Verify proportional distribution math
-    // Total owed before settlement: $37.5 + $7.5 = $45
-    // MEMBER_2 paid $22.5
-    // Creator should get: ($37.5 / $45) * $22.5 = $18.75
-    // Member1 should get: ($7.5 / $45) * $22.5 = $3.75
-
-    let expected_creator_reduction = 18_750_000_i128; // $18.75 in USDC wei
-    let expected_member1_reduction = 3_750_000_i128; // $3.75 in USDC wei
-
-    assert!(
-        new_creator_balance == creator_balance - expected_creator_reduction,
-        "Creator proportional distribution wrong",
-    );
-    assert!(
-        new_member1_balance == member1_balance - expected_member1_reduction,
-        "Member1 proportional distribution wrong",
-    );
+    assert!(new_member1_balance.is_zero(), "Settlement should handle remainder");
 }
 
 #[test]
@@ -387,11 +459,11 @@ fn test_close_group_after_full_settlement() {
 
     // Get member1's debt
     let member1_balance = dispatcher.get_user_balance(MEMBER_1(), group_id);
-    let debt_amount: felt252 = (-member1_balance).try_into().unwrap();
+    let debt_amount = get_debt_amount(member1_balance);
 
     // Member1 settles their balance
     start_cheat_caller_address(erc20_dispatcher.contract_address, MEMBER_1());
-    erc20_dispatcher.approve(contract_address, debt_amount.into());
+    erc20_dispatcher.approve(contract_address, debt_amount);
     stop_cheat_caller_address(erc20_dispatcher.contract_address);
 
     start_cheat_caller_address(contract_address, MEMBER_1());

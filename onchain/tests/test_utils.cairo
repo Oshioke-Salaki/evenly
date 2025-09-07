@@ -1,4 +1,6 @@
 use broke_together::interface::{IBrokeTogetherDispatcher, IBrokeTogetherDispatcherTrait};
+use broke_together::utils::i129::{i129, i129Impl, i129Trait};
+use core::num::traits::Zero;
 use openzeppelin_token::erc20::interface::{IERC20Dispatcher, IERC20DispatcherTrait};
 use snforge_std::{
     ContractClassTrait, DeclareResultTrait, declare, start_cheat_block_timestamp_global,
@@ -72,13 +74,26 @@ pub fn deploy_mock_USDC_token() -> (IERC20Dispatcher, ContractAddress) {
     (dispatcher, contract_address)
 }
 
-pub fn get_u256(value: i128) -> u256 {
-    if value > 0 {
-        let felt: felt252 = value.into();
-        return felt.into();
-    } else {
-        let felt: felt252 = (-value).into();
-        return felt.into();
-    }
+// UPDATED: Helper functions for i129 conversion
+pub fn get_debt_amount(balance: i129) -> u256 {
+    // Convert negative balance to positive debt amount
+    assert(balance.is_negative(), 'Balance should be negative');
+    (-balance).try_into().unwrap()
 }
 
+pub fn get_credit_amount(balance: i129) -> u256 {
+    // Convert positive balance to credit amount
+    assert(balance.is_positive(), 'Balance should be positive');
+    balance.try_into().unwrap()
+}
+
+// Helper to check if two i129 values are equal (for testing)
+pub fn assert_balance_eq(actual: i129, expected_amount: u256, is_negative: bool, message: felt252) {
+    if is_negative {
+        let expected = i129Impl::new(expected_amount.try_into().unwrap(), true);
+        assert(actual == expected, message);
+    } else {
+        let expected = i129Impl::new(expected_amount.try_into().unwrap(), false);
+        assert(actual == expected, message);
+    }
+}
