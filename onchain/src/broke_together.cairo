@@ -303,7 +303,7 @@ pub mod BrokeTogether {
             self._update_global_totals(caller, old_settler_balance, new_settler_balance);
 
             // Update group totals
-            self._update_group_totals_after_expense_change(group_id);
+            self._update_group_totals_after_expense_change(group_id, 0);
 
             self
                 .emit(
@@ -448,7 +448,7 @@ pub mod BrokeTogether {
             self._update_global_totals(expense.payer, old_payer_balance, new_payer_balance);
 
             // Update group totals
-            self._update_group_totals_after_expense_change(expense.group_id);
+            self._update_group_totals_after_expense_change(expense.group_id, 0);
 
             debt.amount
         }
@@ -594,7 +594,7 @@ pub mod BrokeTogether {
             }
 
             // Update group totals
-            self._update_group_totals_after_expense_change(group_id);
+            self._update_group_totals_after_expense_change(group_id, expense_amount);
         }
 
 
@@ -616,7 +616,9 @@ pub mod BrokeTogether {
             address
         }
 
-        fn _update_group_totals_after_expense_change(ref self: ContractState, group_id: u256) {
+        fn _update_group_totals_after_expense_change(
+            ref self: ContractState, group_id: u256, expense_amount: u256,
+        ) {
             let members = self._get_group_members(group_id);
             let mut new_total_owed: u256 = 0;
             let mut new_creditor_count: u32 = 0;
@@ -637,6 +639,7 @@ pub mod BrokeTogether {
             let mut group = self.groups.entry(group_id).read();
             group.total_owed = new_total_owed;
             group.creditor_count = new_creditor_count;
+            group.total_expenses += expense_amount;
             self.groups.entry(group_id).write(group);
         }
 

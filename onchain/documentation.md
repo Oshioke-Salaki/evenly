@@ -164,7 +164,7 @@ struct Group {
     creator: ContractAddress,
     status: felt252, // 'Open' or 'Closed'
     created_at: u64,
-    total_expenses: u256,
+    total_expenses: u256, (in cents)
     total_owed: u256,
     creditor_count: u32,
     total_members: u32
@@ -278,7 +278,7 @@ The following functions have been added to support granular expense settlement a
 
 ```rust
 Mock USDC Token: 0x05ce50f20396d8aa6c1c8638bbfee5a5cae5fcec5b4192a774e45ca814fb508c
-BrokeTogether Contract: 0x06c309226b050033d10d884a1a0855cf8c4876b10ec0cf8fa6e101967b9a034e
+BrokeTogether Contract: 0x07c683a7b05c96c7403db34afd96412b6b0dd46240bdccbaa9bfb858f3d9ea31
 ```
 
 ## Getting Test Tokens
