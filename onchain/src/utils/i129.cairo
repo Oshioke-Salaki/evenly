@@ -1,4 +1,5 @@
 use core::num::traits::Zero;
+use core::ops::{AddAssign, SubAssign};
 use core::traits::{Into, TryInto};
 use starknet::storage_access::StorePacking;
 
@@ -145,5 +146,23 @@ impl i129PartialOrd of PartialOrd<i129> {
 
     fn ge(lhs: i129, rhs: i129) -> bool {
         !Self::lt(lhs, rhs)
+    }
+}
+
+impl i129Mul of Mul<i129> {
+    fn mul(lhs: i129, rhs: i129) -> i129 {
+        i129Impl::new(lhs.mag * rhs.mag, lhs.sign ^ rhs.sign)
+    }
+}
+
+impl i129SubAssign of SubAssign<i129, i129> {
+    fn sub_assign(ref self: i129, rhs: i129) {
+        self = Sub::sub(self, rhs);
+    }
+}
+
+impl i129AddAssign of AddAssign<i129, i129> {
+    fn add_assign(ref self: i129, rhs: i129) {
+        self = Add::add(self, rhs);
     }
 }

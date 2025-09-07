@@ -141,18 +141,18 @@ fn test_i129_comparisons() {
 fn test_i129_storage_packing() {
     // Test that pack/unpack roundtrip works
     let original_pos = i129Impl::new(1500000, false);
-    let packed = core::starknet::storage_access::StorePacking::pack(original_pos);
-    let unpacked = core::starknet::storage_access::StorePacking::unpack(packed);
+    let packed = starknet::storage_access::StorePacking::pack(original_pos);
+    let unpacked = starknet::storage_access::StorePacking::unpack(packed);
     assert(original_pos == unpacked, 'Positive pack/unpack failed');
 
     let original_neg = i129Impl::new(1500000, true);
-    let packed = core::starknet::storage_access::StorePacking::pack(original_neg);
-    let unpacked = core::starknet::storage_access::StorePacking::unpack(packed);
+    let packed = starknet::storage_access::StorePacking::pack(original_neg);
+    let unpacked = starknet::storage_access::StorePacking::unpack(packed);
     assert(original_neg == unpacked, 'Negative pack/unpack failed');
 
     let original_zero = i129Zero::zero();
-    let packed = core::starknet::storage_access::StorePacking::pack(original_zero);
-    let unpacked = core::starknet::storage_access::StorePacking::unpack(packed);
+    let packed = starknet::storage_access::StorePacking::pack(original_zero);
+    let unpacked = starknet::storage_access::StorePacking::unpack(packed);
     assert(original_zero == unpacked, 'Zero pack/unpack failed');
 }
 

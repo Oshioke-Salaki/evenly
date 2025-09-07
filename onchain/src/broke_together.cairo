@@ -567,7 +567,7 @@ pub mod BrokeTogether {
                 / 100_u128;
             let total_amount: i129 = scaled_amount.into();
             let split_amount: i129 = (scaled_amount / member_count).into();
-            let remainder = scaled_amount % member_count;
+            let mut remainder = scaled_amount % member_count;
 
             // Update balances for each member AND track global changes
             for member in members {
@@ -578,7 +578,12 @@ pub mod BrokeTogether {
                     old_balance + total_amount - split_amount
                 } else {
                     // Other members owe their split
-                    old_balance - split_amount
+                    let mut delta = -split_amount;
+                    if remainder > 0 {
+                        delta -= 1_u128.into(); // give this extra 1 unit to this member
+                        remainder -= 1;
+                    }
+                    old_balance + delta
                 };
 
                 // Update local balance
@@ -586,18 +591,6 @@ pub mod BrokeTogether {
 
                 // Update global totals
                 self._update_global_totals(*member, old_balance, new_balance);
-            }
-
-            // Handle remainder for payer
-            if remainder > 0 {
-                let old_payer_balance = self.user_balances.entry((payer, group_id)).read();
-                let remainder_amount: i129 = remainder.into();
-                let new_payer_balance = old_payer_balance + remainder_amount;
-
-                self.user_balances.entry((payer, group_id)).write(new_payer_balance);
-
-                // Update global totals for remainder
-                self._update_global_totals(payer, old_payer_balance, new_payer_balance);
             }
 
             // Update group totals
@@ -616,84 +609,6 @@ pub mod BrokeTogether {
 
             expense_ids.span()
         }
-
-        // fn _distribute_to_all_creditors(
-        //     ref self: ContractState,
-        //     group: Group,
-        //     settler: ContractAddress,
-        //     settlement_amount: u256,
-        //     total_owed: u256,
-        // ) -> Span<ContractAddress> {
-        //     let group_id = group.group_id;
-        //     let members = self._get_group_members(group_id);
-        //     let mut total_distributed: u256 = 0;
-        //     let mut creditor_count = 0;
-
-        //     // count creditors
-        //     for member in members {
-        //         let balance = self.user_balances.entry((*member, group_id)).read();
-        //         if balance > 0 {
-        //             creditor_count += 1;
-        //         }
-        //     }
-
-        //     let mut current_creditor = 0;
-
-        //     // distribute
-        //     for member in members {
-        //         let balance = self.user_balances.entry((*member, group_id)).read();
-        //         if balance > 0 {
-        //             current_creditor += 1;
-        //             let amount_owed: felt252 = balance.into();
-
-        //             let creditor_share = if current_creditor == creditor_count {
-        //                 // Give remainder to last creditor
-        //                 settlement_amount - total_distributed
-        //             } else {
-        //                 (amount_owed.into() * settlement_amount) / total_owed
-        //             };
-
-        //             if creditor_share > 0 {
-        //                 // Transfer from settler to creditor
-        //                 self.token.read().transfer_from(settler, *member, creditor_share);
-
-        //                 // Update creditor's balance
-        //                 let creditor_share_felt: felt252 = creditor_share.try_into().unwrap();
-        //                 let new_balance = balance - creditor_share_felt.try_into().unwrap();
-        //                 self.user_balances.entry((*member, group_id)).write(new_balance);
-
-        //                 total_distributed += creditor_share;
-        //             }
-        //         }
-        //     }
-
-        //     members
-        // }
-
-        // fn _update_group_after_settlement(
-        //     ref self: ContractState,
-        //     group: Group,
-        //     settled_amount: u256,
-        //     members: Span<ContractAddress>,
-        // ) {
-        //     // Recalculate totals
-        //     let mut new_total_owed: u256 = 0;
-        //     let mut new_creditor_count: u32 = 0;
-        //     let mut group_copy = group.clone();
-
-        //     for member in members {
-        //         let balance = self.user_balances.entry((*member, group.group_id)).read();
-        //         if balance > 0 {
-        //             let bal_felt: felt252 = balance.into();
-        //             new_total_owed += bal_felt.into();
-        //             new_creditor_count += 1;
-        //         }
-        //     }
-
-        //     group_copy.total_owed = new_total_owed;
-        //     group_copy.creditor_count = new_creditor_count;
-        //     self.groups.entry(group.group_id).write(group_copy);
-        // }
 
         fn _get_address_by_username(self: @ContractState, username: felt252) -> ContractAddress {
             let address = self.username_to_address.entry(username).read();

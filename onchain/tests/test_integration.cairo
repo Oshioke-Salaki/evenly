@@ -1,5 +1,5 @@
 use broke_together::interface::{IBrokeTogetherDispatcher, IBrokeTogetherDispatcherTrait};
-use broke_together::types::{Group, GroupStatus};
+use broke_together::types::{GroupStatus};
 use broke_together::utils::i129::{i129, i129Trait};
 use core::num::traits::Zero;
 use openzeppelin_token::erc20::interface::{IERC20Dispatcher, IERC20DispatcherTrait};
