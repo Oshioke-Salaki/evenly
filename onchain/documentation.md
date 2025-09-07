@@ -164,7 +164,7 @@ struct Group {
     creator: ContractAddress,
     status: felt252, // 'Open' or 'Closed'
     created_at: u64,
-    total_expenses: u256,
+    total_expenses: u256, (in cents)
     total_owed: u256,
     creditor_count: u32,
     total_members: u32

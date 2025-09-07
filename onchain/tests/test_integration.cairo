@@ -1,5 +1,6 @@
+use broke_together::constant::USDC_SCALE;
 use broke_together::interface::{IBrokeTogetherDispatcher, IBrokeTogetherDispatcherTrait};
-use broke_together::types::{GroupStatus};
+use broke_together::types::GroupStatus;
 use broke_together::utils::i129::{i129, i129Trait};
 use core::num::traits::Zero;
 use openzeppelin_token::erc20::interface::{IERC20Dispatcher, IERC20DispatcherTrait};
@@ -21,13 +22,22 @@ fn test_complex_settlement_then_close() {
     dispatcher.add_member(group_id, MEMBER_2()); // Chika
     dispatcher.add_member(group_id, NON_CREATOR()); // Sarah
 
+    let group = dispatcher.get_group(group_id);
+    assert(group.total_expenses == 0, 'wrong total_expenses');
+
     // Add expenses
     dispatcher.add_expense(group_id, 4000, "Airbnb for 2 nights");
     stop_cheat_caller_address(contract_address);
 
+    let group = dispatcher.get_group(group_id);
+    assert(group.total_expenses == 4000, 'total_expenses should be 4000');
+
     start_cheat_caller_address(contract_address, NON_CREATOR());
     dispatcher.add_expense(group_id, 2000, "Uber rides");
     stop_cheat_caller_address(contract_address);
+
+    let group = dispatcher.get_group(group_id);
+    assert(group.total_expenses == 6000, 'total_expenses should be 6000');
 
     // Settle all debts
     // Ife settles
@@ -66,6 +76,9 @@ fn test_complex_settlement_then_close() {
     assert(final_group.total_owed == 0, 'Total owed should be zero');
     assert(final_group.creditor_count == 0, 'No creditors should remain');
     stop_cheat_caller_address(contract_address);
+
+    let group = dispatcher.get_group(group_id);
+    assert!(group.total_expenses == 6000, "final total_expenses should still be 6000");
 }
 
 #[test]
@@ -79,6 +92,9 @@ fn test_lagos_beach_trip_complex_settlement() {
     dispatcher.add_member(group_id, MEMBER_2()); // Chika
     dispatcher.add_member(group_id, NON_CREATOR()); // Sarah
 
+    let group = dispatcher.get_group(group_id);
+    assert(group.total_expenses == 0, 'wrong total_expenses');
+
     // Check initial global debt state (should be zero)
     assert!(dispatcher.get_user_total_debt(CREATOR()) == 0, "Initial debt should be zero");
     assert!(dispatcher.get_user_total_credit(CREATOR()) == 0, "Initial credit should be zero");
@@ -86,6 +102,9 @@ fn test_lagos_beach_trip_complex_settlement() {
     // Tolu pays $40 for Airbnb
     dispatcher.add_expense(group_id, 4000, "Airbnb for 2 nights");
     stop_cheat_caller_address(contract_address);
+
+    let group = dispatcher.get_group(group_id);
+    assert(group.total_expenses == 4000, 'total_expenses should be 4000');
 
     // Check global debt after first expense
     let tolu_global_credit_after_airbnb = dispatcher.get_user_total_credit(CREATOR());
@@ -98,6 +117,9 @@ fn test_lagos_beach_trip_complex_settlement() {
     start_cheat_caller_address(contract_address, NON_CREATOR());
     dispatcher.add_expense(group_id, 2000, "Uber rides");
     stop_cheat_caller_address(contract_address);
+
+    let group = dispatcher.get_group(group_id);
+    assert(group.total_expenses == 6000, 'total_expenses should be 6000');
 
     // Check final balances after both expenses
     let tolu_balance = dispatcher.get_user_balance(CREATOR(), group_id);
@@ -221,6 +243,9 @@ fn test_lagos_beach_trip_complex_settlement() {
 
     // Group should be fully settled
     assert(dispatcher.is_group_settled(group_id), 'Group should be fully settled');
+
+    let group = dispatcher.get_group(group_id);
+    assert(group.total_expenses == 6000, 'final expenses != 6000');
 }
 
 #[test]

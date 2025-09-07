@@ -8,7 +8,7 @@ pub struct Group {
     pub creator: ContractAddress,
     pub status: felt252, // GroupStatus
     pub created_at: u64,
-    pub total_expenses: u256, // Track total expenses
+    pub total_expenses: u256, // Track total expenses (in cents)
     pub total_owed: u256, // Track total amount owed (sum of positive balances)
     pub creditor_count: u32, // Number of people owed money
     pub total_members: u32,

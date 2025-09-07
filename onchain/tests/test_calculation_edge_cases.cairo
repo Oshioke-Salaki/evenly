@@ -1,9 +1,9 @@
 use broke_together::interface::{IBrokeTogetherDispatcher, IBrokeTogetherDispatcherTrait};
 use broke_together::utils::i129::{i129, i129Trait};
 use core::num::traits::Zero;
+use openzeppelin_token::erc20::interface::{IERC20Dispatcher, IERC20DispatcherTrait};
 use snforge_std::{start_cheat_caller_address, stop_cheat_caller_address};
 use starknet::ContractAddress;
-use openzeppelin_token::erc20::interface::{IERC20Dispatcher, IERC20DispatcherTrait};
 use super::test_utils::{
     CREATOR, EMOJI, MEMBER_1, MEMBER_2, NON_CREATOR, OWNER, __setup__, assert_balance_eq,
     get_debt_amount,
