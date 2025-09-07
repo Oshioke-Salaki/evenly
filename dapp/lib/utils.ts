@@ -12,7 +12,7 @@ export const formatBalance = (amount: number) => {
 };
 
 export const BROKE_TOGETHER_CA =
-  "0x06c309226b050033d10d884a1a0855cf8c4876b10ec0cf8fa6e101967b9a034e";
+  "0x07c683a7b05c96c7403db34afd96412b6b0dd46240bdccbaa9bfb858f3d9ea31";
 
 export const MOCK_USDC_CA =
   "0x05ce50f20396d8aa6c1c8638bbfee5a5cae5fcec5b4192a774e45ca814fb508c";
