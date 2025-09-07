@@ -7,37 +7,68 @@ import {
   ModalHeader,
   ModalTitle,
 } from "@/components/ui/modal";
+import useCavos from "@/hooks/useCavos";
+import {
+  BROKE_TOGETHER_CA,
+  formatI129Balance,
+  MOCK_USDC_CA,
+} from "@/lib/utils";
+import { useProfile } from "@/stores/profileStore";
+import { useState } from "react";
+import toast from "react-hot-toast";
+import { cairo } from "starknet";
 
 interface ClearBillsModalProps {
   isClearBillsModalOpen: boolean;
   setIsClearBillsModalOpen: (val: boolean) => void;
-  bills: any;
-  isLoading: boolean;
-  setIsLoading: (val: boolean) => void;
+  userDebtBalance: { mag: bigint; sign: boolean };
+  groupId: number;
 }
 
 function ClearBillsModal({
   isClearBillsModalOpen,
   setIsClearBillsModalOpen,
-  bills,
-  isLoading,
-  setIsLoading,
+  userDebtBalance,
+  groupId,
 }: ClearBillsModalProps) {
-  const calculateTotalDebt = () => {
-    return bills.reduce((total: any, bill: any) => {
-      const userDebt = bill.debts.find((debt: any) => debt.userId === "4");
-      return total + (userDebt ? userDebt.amount : 0);
-    }, 0);
-  };
+  const { cavosAuth } = useCavos();
+  const { address, accessToken } = useProfile();
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleClearAllBills = async () => {
+  const handleClearBills = async () => {
+    if (!address || !accessToken) return;
     setIsLoading(true);
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+    try {
+      let call = [
+        {
+          contractAddress: MOCK_USDC_CA,
+          entrypoint: "approve",
+          calldata: [
+            BROKE_TOGETHER_CA,
+            cairo.uint256(Number(formatI129Balance(userDebtBalance)) * 1000000),
+          ],
+        },
+        {
+          contractAddress: BROKE_TOGETHER_CA,
+          entrypoint: "settle_balance",
+          calldata: [cairo.uint256(groupId)],
+        },
+      ];
 
-    console.log("Clearing all outstanding bills");
-    setIsClearBillsModalOpen(false);
-    setIsLoading(false);
+      const result = await cavosAuth.executeCalls(address, call, accessToken);
+      if (result && result.txHash) {
+        console.log(result);
+        toast.success("Bills cleared successfully!");
+        setIsClearBillsModalOpen(false);
+      }
+      if (result.error) {
+        toast.error(result.error);
+      }
+    } catch (error) {
+      console.error("Error clearing bill:", error);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -56,8 +87,8 @@ function ClearBillsModal({
             <h4 className="font-semibold text-black mb-2">
               Total Outstanding Debt
             </h4>
-            <p className="text-2xl font-bold text-black">
-              ${calculateTotalDebt().toLocaleString()}
+            <p className="text-2xl font-bold text-red-500">
+              {!userDebtBalance ? "" : `$${formatI129Balance(userDebtBalance)}`}
             </p>
             <p className="text-sm text-black/60 mt-1">
               This amount will be settled across all bills in the group.
@@ -74,7 +105,7 @@ function ClearBillsModal({
           </Button>
           <Button
             variant="destructive"
-            onClick={handleClearAllBills}
+            onClick={() => handleClearBills()}
             disabled={isLoading}
           >
             {isLoading ? "Processing..." : "Clear All Bills"}

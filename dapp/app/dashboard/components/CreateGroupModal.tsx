@@ -15,6 +15,7 @@ import useCavos from "@/hooks/useCavos";
 import { BROKE_TOGETHER_CA } from "@/lib/utils";
 import { byteArray } from "starknet";
 import { useProfile } from "@/stores/profileStore";
+import toast from "react-hot-toast";
 
 interface CreateGroupModalProps {
   isOpen: boolean;
@@ -54,7 +55,7 @@ export default function CreateGroupModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    console.log(address, user, accessToken, "address, accessToken")
+    console.log(address, user, accessToken, "address, accessToken");
 
     if (!address || !accessToken) return;
     if (!formData.name.trim()) return;
@@ -83,6 +84,15 @@ export default function CreateGroupModal({
         ],
         accessToken
       );
+
+      if (result && result.txHash) {
+        console.log(result);
+        toast.success("Group created successfully!");
+        onClose();
+      }
+      if (result.error) {
+        toast.error(result.error);
+      }
       console.log("TX hash:", result.txHash);
     } catch (err) {
       console.log(err);

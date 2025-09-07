@@ -12,7 +12,7 @@ export const formatBalance = (amount: number) => {
 };
 
 export const BROKE_TOGETHER_CA =
-  "0x066457d0181aef4ad03c5d00a502aecc591da9d00afdb45c545f44469346bf92";
+  "0x06c309226b050033d10d884a1a0855cf8c4876b10ec0cf8fa6e101967b9a034e";
 
 export const MOCK_USDC_CA =
   "0x05ce50f20396d8aa6c1c8638bbfee5a5cae5fcec5b4192a774e45ca814fb508c";
@@ -213,55 +213,66 @@ export async function checkUsernameStatus(username: string): Promise<{
     };
   }
 }
-export function formatI128ToUSD(raw: bigint): string {
-  const TWO_128 = 1n << 128n;
-  const HALF_128 = 1n << 127n;
 
-  // Decode signed i128
-  let signed: bigint;
-  if (raw >= HALF_128) {
-    signed = raw - TWO_128;
-  } else {
-    signed = raw;
-  }
+export function parseI129(i129: { mag: bigint; sign: boolean }): bigint {
+  return i129.sign ? -i129.mag : i129.mag;
+}
 
-  // USDC-style decimals (4 decimal places)
-  const DECIMALS = 4n;
-  const divisor = 10n ** DECIMALS;
+export function formatI129Balance(
+  value: { mag: bigint; sign: boolean },
+  decimals = 4
+): string {
+  console.log(value);
+  const { mag, sign } = value;
 
-  const isNegative = signed < 0n;
-  const absVal = isNegative ? -signed : signed;
+  const divisor = 10n ** BigInt(decimals);
 
-  const integerPart = absVal / divisor;
-  const fractionalPart = absVal % divisor;
+  const integerPart = mag / divisor;
+  const fractionalPart = mag % divisor;
 
   const fractionStr = fractionalPart
     .toString()
-    .padStart(Number(DECIMALS), "0")
-    .replace(/0+$/, ""); // drop trailing zeros
+    .padStart(decimals, "0")
+    .replace(/0+$/, ""); // trim trailing zeros
 
   let formatted = integerPart.toString();
   if (fractionStr.length > 0) {
     formatted += "." + fractionStr;
   }
 
-  return `${isNegative ? "-" : "+"}$${formatted}`;
+  if (mag === 0n) {
+    return "0";
+  }
+
+  // if (sign) {
+  //   // negative
+  //   return `+$${formatted}`;
+  // } else {
+  //   // positive
+  //   return `-$${formatted}`;
+  // }
+
+  return formatted;
 }
 
 export function calculateGroupSettledPercentage(
-  totalSpent: number,
-  numMembers: number,
-  userDebt: number // negative if owed, positive if owes
+  totalExpenses: number,
+  totalMembers: number,
+  userDebtBalance: { mag: bigint; sign: boolean }
 ): number {
-  if (totalSpent <= 0 || numMembers <= 0) return 100;
+  if (totalMembers <= 0 || totalExpenses <= 0) return 0;
 
-  const fairShare = totalSpent / numMembers;
+  const sharePerMember = totalExpenses / totalMembers;
+  const signedDebt = Number(parseI129(userDebtBalance));
 
-  // absolute debt compared to what they should have paid
-  const progress = 1 - Math.abs(userDebt) / fairShare;
+  // If user is owed money (negative debt) → fully settled
+  if (signedDebt <= 0) {
+    return 100;
+  }
 
-  const settled = progress * 100;
+  // If user owes money
+  const owedFraction = signedDebt / sharePerMember;
+  const percentage = Math.max(0, (1 - owedFraction) * 100);
 
-  // Clamp 0–100
-  return Math.max(0, Math.min(100, Math.round(settled)));
+  return Math.min(100, percentage); // clamp between 0 and 100
 }

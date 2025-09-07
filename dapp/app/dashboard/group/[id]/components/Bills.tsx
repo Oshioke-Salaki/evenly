@@ -14,16 +14,18 @@ function Bills({
   setIsClearBillsModalOpen,
   setIsAddBillModalOpen,
   groupBills,
+  isOweing,
 }: {
   setIsClearBillsModalOpen: (val: boolean) => void;
   setIsAddBillModalOpen: (val: boolean) => void;
   groupBills: any;
+  isOweing: boolean;
 }) {
   return (
     <div className="lg:col-span-2">
       <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-bold text-black">Recent Bills</h2>
+          <h2 className="text-xl font-bold text-black">All Bills</h2>
           <div className="flex space-x-2">
             <Button
               variant="outline"
@@ -34,15 +36,17 @@ function Bills({
               <Plus className="w-4 h-4 mr-2" />
               Add Bill
             </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              className="border-gray-300 hover:bg-gray-50"
-              onClick={() => setIsClearBillsModalOpen(true)}
-            >
-              <Receipt className="w-4 h-4 mr-2" />
-              Clear All
-            </Button>
+            {isOweing && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="border-gray-300 hover:bg-gray-50"
+                onClick={() => setIsClearBillsModalOpen(true)}
+              >
+                <Receipt className="w-4 h-4 mr-2" />
+                Clear All
+              </Button>
+            )}
           </div>
         </div>
 
@@ -87,12 +91,6 @@ function Bills({
                   <p className="text-xl font-bold text-black">
                     ${Number(bill.amount)}
                   </p>
-                  <div className="flex items-center space-x-1">
-                    <Clock className="w-4 h-4 text-yellow-500" />
-                    <span className="text-sm text-yellow-600 font-medium">
-                      Pending
-                    </span>
-                  </div>
                 </div>
               </div>
 
