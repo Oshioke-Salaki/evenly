@@ -30,7 +30,7 @@ export default function MobileAppHome() {
   return (
     <>
       {/* Header - Full width, not constrained */}
-      <AppHeader onMenuClick={handleMenuClick} />
+      <AppHeader onMenuClick={handleMenuClick} title="Overview" />
 
       {/* Main Content - Constrained on desktop */}
       <div className="min-h-screen lg:max-w-5xl mx-auto bg-gray-50 pb-20 lg:pb-0">

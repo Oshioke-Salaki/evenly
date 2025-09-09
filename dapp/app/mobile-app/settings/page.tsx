@@ -5,7 +5,6 @@ import { User, LogOut, Copy, Check } from "lucide-react";
 import { useProfile } from "@/stores/profileStore";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { BottomNav } from "../components/navigation/BottomNav";
 
 export default function SettingsPage() {
   const { user, address, username, accessToken } = useProfile();
@@ -37,7 +36,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-20">
+    <div className="min-h-screen bg-gray-50 pb-20 lg:pb-0">
       <AppHeader title="Settings" />
       
       <main className="px-4 py-6 lg:max-w-lg lg:mx-auto">
@@ -102,8 +101,6 @@ export default function SettingsPage() {
           </div>
         </button>
       </main>
-
-      <BottomNav />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { Home, Users, CreditCard, Settings } from "lucide-react";
+import { Home, Users, Settings } from "lucide-react";
 
 interface BottomNavProps {
   variant?: "bottom" | "sidebar";
@@ -24,12 +24,7 @@ export function BottomNav({ variant = "bottom" }: BottomNavProps) {
       icon: Users,
       path: "/mobile-app/groups",
     },
-    {
-      id: "transactions",
-      label: "Transactions",
-      icon: CreditCard,
-      path: "/mobile-app/transactions",
-    },
+  
     {
       id: "settings",
       label: "Settings",

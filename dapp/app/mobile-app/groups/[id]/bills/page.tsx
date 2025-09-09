@@ -4,7 +4,10 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { readContractRaw, useContractRead } from "@/hooks/useBlockchain";
 import { BROKE_TOGETHER_ABI } from "@/abi/broketogether_abi";
-import { BROKE_TOGETHER_CA, formatI129Balance, formatStarknetAddress } from "@/lib/utils";
+import {
+  BROKE_TOGETHER_CA,
+  formatStarknetAddress,
+} from "@/lib/utils";
 import { cairo, shortString } from "starknet";
 import { AppHeader } from "@/app/mobile-app/components/navigation/AppHeader";
 import { CreditCard, Calendar, Receipt, User } from "lucide-react";
@@ -49,7 +52,8 @@ export default function GroupBillsPage() {
   // Fetch members
   useEffect(() => {
     async function fetchMembers() {
-      if (!group_members_addresses || group_members_addresses.length === 0) return;
+      if (!group_members_addresses || group_members_addresses.length === 0)
+        return;
 
       try {
         const memberResults = await Promise.all(
@@ -82,8 +86,6 @@ export default function GroupBillsPage() {
         const billsWithDebtsData = await Promise.all(
           group_bills.map(async (bill: any) => {
             try {
-
-
               const debtsResult = await readContractRaw("get_expense_debts", [
                 cairo.uint256(Number(bill.expense_id)),
               ]);
@@ -132,32 +134,29 @@ export default function GroupBillsPage() {
   };
 
   const formatAddress = (address: any) => {
-    if (!address || typeof address !== 'string') return "";
+    if (!address || typeof address !== "string") return "";
     return `${address.slice(0, 6)}...${address.slice(-4)}`;
   };
 
   const formatDate = (timestamp: bigint) => {
-    return new Date(Number(timestamp) * 1000).toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric'
+    return new Date(Number(timestamp) * 1000).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
     });
   };
 
   const getPayerUsername = (payerAddress: any) => {
     if (!payerAddress) return "Unknown";
-    const member = groupMembersData.find(m => m.address === payerAddress);
+    const member = groupMembersData.find((m) => m.address === payerAddress);
     return member ? member.username : formatAddress(payerAddress);
   };
 
-
-
-
   return (
-    <div className="min-h-screen lg:max-w-5xl mx-auto bg-gray-50 pb-20 lg:pb-0">
+    <div className="min-h-screen l mx-auto bg-gray-50 pb-20 lg:pb-0">
       <AppHeader title="Bills" onBack={handleBack} showBack={true} />
-      
-      <main className="px-4 py-6">
+
+      <main className="px-4 py-6 lg:max-w-5xl mx-auto">
         {isLoading ? (
           <div className="space-y-4">
             {[...Array(5)].map((_, i) => (
@@ -210,28 +209,31 @@ export default function GroupBillsPage() {
 
                 {/* Debts Section */}
                 {bill.debts && bill.debts.length > 0 && (
-
                   <div className="mt-3 pt-3 border-t border-gray-100">
                     <div className="space-y-2">
-                      {bill.debts.slice(0, 3).map((debt: any, debtIndex: number) => (
-                        <div
-                          key={debtIndex}
-                          className="flex items-center justify-between py-2 px-3 bg-gray-50 rounded-lg"
-                        >
-                          <div className="flex items-center space-x-2">
-                            <User className="w-4 h-4 text-gray-500" />
-                            <span className="text-sm text-gray-700">
-                              {debt.username || "Unknown"}
-                            </span>
-                            <span className="text-xs text-gray-400">owes</span>
+                      {bill.debts
+                        .slice(0, 3)
+                        .map((debt: any, debtIndex: number) => (
+                          <div
+                            key={debtIndex}
+                            className="flex items-center justify-between py-2 px-3 bg-gray-50 rounded-lg"
+                          >
+                            <div className="flex items-center space-x-2">
+                              <User className="w-4 h-4 text-gray-500" />
+                              <span className="text-sm text-gray-700">
+                                {debt.username || "Unknown"}
+                              </span>
+                              <span className="text-xs text-gray-400">
+                                owes
+                              </span>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              <span className="text-sm font-medium text-gray-900">
+                                {/* ${formatI129Balance(debt.amount)} */}
+                              </span>
+                            </div>
                           </div>
-                          <div className="flex items-center space-x-2">
-                            <span className="text-sm font-medium text-gray-900">
-                              {/* ${formatI129Balance(debt.amount)} */}
-                            </span>
-                          </div>
-                        </div>
-                      ))}
+                        ))}
                       {bill.debts.length > 3 && (
                         <div className="text-center py-2">
                           <span className="text-xs text-gray-500">
@@ -250,8 +252,12 @@ export default function GroupBillsPage() {
             <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
               <Receipt className="w-8 h-8 text-gray-400" />
             </div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">No bills yet</h3>
-            <p className="text-gray-500">Bills will appear here when they are added to the group</p>
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">
+              No bills yet
+            </h3>
+            <p className="text-gray-500">
+              Bills will appear here when they are added to the group
+            </p>
           </div>
         )}
       </main>

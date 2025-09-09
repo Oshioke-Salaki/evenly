@@ -1,7 +1,6 @@
 "use client";
 
 import { AppHeader } from "../components/navigation/AppHeader";
-import { BottomNav } from "../components/navigation/BottomNav";
 import { GroupsList } from "../components/sections/GroupsList";
 
 export default function MobileAppGroups() {
@@ -12,20 +11,17 @@ export default function MobileAppGroups() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-20">
+    <div className="min-h-screen bg-gray-50 pb-20 lg:pb-0">
       {/* Header */}
       <AppHeader
-        title="PayPals"
+        title="My Groups"
         onMenuClick={handleMenuClick}
       />
 
       {/* Main Content */}
-      <main className="pt-4">
+      <main className="pt-4 lg:max-w-5xl mx-auto">
         <GroupsList />
       </main>
-
-      {/* Bottom Navigation */}
-      <BottomNav />
     </div>
   );
 }
