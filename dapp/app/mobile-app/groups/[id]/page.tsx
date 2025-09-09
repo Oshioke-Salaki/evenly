@@ -460,7 +460,7 @@ export default function MobileGroupDetailsPage() {
           <div className="flex justify-end mx-4 mb-6">
             <button
               onClick={() => setIsClearBillsModalOpen(true)}
-              className="w-full lg:w-fit bg-transparent text-black py-3 px-4 border-[0.08px] rounded-2xl text-sm font-semibold flex items-center space-x-3 hover:bg-[#A3DE01] hover:border-[#A3DE01] transition-colors"
+              className="w-fit bg-transparent text-black py-3 px-4 border-[0.08px] rounded-2xl text-sm font-semibold flex items-center space-x-3 hover:bg-[#A3DE01] hover:border-[#A3DE01] transition-colors"
             >
               <CheckCircle className="w-6 h-6" />
               <span>Settle All Bills</span>
