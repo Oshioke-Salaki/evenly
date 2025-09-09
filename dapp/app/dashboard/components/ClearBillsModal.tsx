@@ -17,6 +17,7 @@ import { useProfile } from "@/stores/profileStore";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { cairo } from "starknet";
+import { useTransactionHistory } from "@/hooks/useTransactionHistory";
 
 interface ClearBillsModalProps {
   isClearBillsModalOpen: boolean;
@@ -33,6 +34,7 @@ function ClearBillsModal({
 }: ClearBillsModalProps) {
   const { cavosAuth } = useCavos();
   const { address, accessToken } = useProfile();
+  const { addTransactionHistory } = useTransactionHistory(groupId.toString());
   const [isLoading, setIsLoading] = useState(false);
 
   const handleClearBills = async () => {
@@ -58,6 +60,18 @@ function ClearBillsModal({
       const result = await cavosAuth.executeCalls(address, call, accessToken);
       if (result && result.txHash) {
         console.log(result);
+        
+        // Log transaction to history
+        const settlementAmount = Number(formatI129Balance(userDebtBalance));
+        await addTransactionHistory({
+          amount: settlementAmount,
+          name: "Settlement - All Outstanding Bills",
+          paidBy: address,
+          type: "SETTLE_BILL",
+          groupId: groupId.toString(),
+          userAddress: address,
+        });
+        
         toast.success("Bills cleared successfully!");
         setIsClearBillsModalOpen(false);
       }

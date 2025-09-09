@@ -9,18 +9,24 @@ import {
   Plus,
   Receipt,
 } from "lucide-react";
+import BillDetailsModal from "@/app/dashboard/components/BillDetailsModal";
+import { useState } from "react";
 
 function Bills({
   setIsClearBillsModalOpen,
   setIsAddBillModalOpen,
   groupBills,
   isOweing,
+  groupMembersData,
 }: {
   setIsClearBillsModalOpen: (val: boolean) => void;
   setIsAddBillModalOpen: (val: boolean) => void;
   groupBills: any;
   isOweing: boolean;
+  groupMembersData: { username: string; address: string }[];
 }) {
+  const [isBillDetailsModalOpen, setIsBillDetailsModalOpen] = useState(false);
+  const [selectedBill, setSelectedBill] = useState<any>(null);
   return (
     <div className="lg:col-span-2">
       <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm">
@@ -129,6 +135,10 @@ function Bills({
                     variant="ghost"
                     size="sm"
                     className="text-blue-600 hover:text-blue-700"
+                    onClick={() => {
+                      setSelectedBill(bill);
+                      setIsBillDetailsModalOpen(true);
+                    }}
                   >
                     View Details
                     <ArrowRight className="w-3 h-3 ml-1" />
@@ -146,6 +156,14 @@ function Bills({
           ))}
         </div>
       </div>
+
+      {/* Bill Details Modal */}
+      <BillDetailsModal
+        isBillDetailsModalOpen={isBillDetailsModalOpen}
+        setIsBillDetailsModalOpen={setIsBillDetailsModalOpen}
+        bill={selectedBill}
+        groupMembersData={groupMembersData}
+      />
     </div>
   );
 }

@@ -46,7 +46,7 @@ export function useUserGroups(walletAddress?: string) {
   return {
     groupsData,
     refetchUserGroups: refetch,
-    isLoadingUserGroups: isLoading || isLoadingGroups,
+    isLoadingUserGroups: isLoadingGroups,
     isFetchingUserGroups: isFetching,
     isError,
     readError,

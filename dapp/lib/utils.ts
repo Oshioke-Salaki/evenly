@@ -214,14 +214,16 @@ export async function checkUsernameStatus(username: string): Promise<{
   }
 }
 
-export function parseI129(i129: { mag: bigint; sign: boolean }): bigint {
+export function parseI129(i129: { mag: bigint; sign: boolean } | undefined | null): bigint {
+  if (!i129) return 0n;
   return i129.sign ? -i129.mag : i129.mag;
 }
 
 export function formatI129Balance(
-  value: { mag: bigint; sign: boolean },
+  value: { mag: bigint; sign: boolean } | undefined | null,
   decimals = 4
 ): string {
+  if (!value) return "0";
   console.log(value);
   const { mag, sign } = value;
 
@@ -258,7 +260,7 @@ export function formatI129Balance(
 export function calculateGroupSettledPercentage(
   totalExpenses: number,
   totalMembers: number,
-  userDebtBalance: { mag: bigint; sign: boolean }
+  userDebtBalance: { mag: bigint; sign: boolean } | undefined | null
 ): number {
   if (totalMembers <= 0 || totalExpenses <= 0) return 0;
 

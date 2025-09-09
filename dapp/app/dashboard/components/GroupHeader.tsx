@@ -6,7 +6,6 @@ import { shortString } from "starknet";
 function GroupHeader({ group }: { group: any }) {
   if (!group) return;
   const router = useRouter();
-  console.log(group);
   return (
     <div className="bg-white border-b border-black/20 sticky top-0 z-40">
       <div className="container mx-auto px-4 py-4 max-w-7xl">
