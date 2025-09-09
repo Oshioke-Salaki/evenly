@@ -4,10 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { readContractRaw, useContractRead } from "@/hooks/useBlockchain";
 import { BROKE_TOGETHER_ABI } from "@/abi/broketogether_abi";
-import {
-  BROKE_TOGETHER_CA,
-  formatStarknetAddress,
-} from "@/lib/utils";
+import { BROKE_TOGETHER_CA, formatStarknetAddress } from "@/lib/utils";
 import { cairo, shortString } from "starknet";
 import { AppHeader } from "@/app/mobile-app/components/navigation/AppHeader";
 import { CreditCard, Calendar, Receipt, User } from "lucide-react";
@@ -48,6 +45,10 @@ export default function GroupBillsPage() {
     "get_group_expenses",
     group_id ? [cairo.uint256(Number(group_id))] : undefined
   );
+
+  useEffect(() => {
+    console.log(billsWithDebts, "bills with debts");
+  }, [billsWithDebts]);
 
   // Fetch members
   useEffect(() => {
@@ -149,7 +150,7 @@ export default function GroupBillsPage() {
   const getPayerUsername = (payerAddress: any) => {
     if (!payerAddress) return "Unknown";
     const member = groupMembersData.find((m) => m.address === payerAddress);
-    return member ? member.username : formatAddress(payerAddress);
+    return member ? member.username : formatStarknetAddress(payerAddress);
   };
 
   return (
@@ -178,74 +179,81 @@ export default function GroupBillsPage() {
           </div>
         ) : billsWithDebts.length > 0 ? (
           <div className="space-y-4">
-            {billsWithDebts.map((bill, index) => (
-              <div
-                key={bill.expense_id?.low || index}
-                className="bg-white rounded-2xl p-4 border border-gray-100"
-              >
-                <div className="flex items-start justify-between mb-3">
-                  <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 bg-gray-100 rounded-xl flex items-center justify-center">
-                      <CreditCard className="w-5 h-5 text-gray-700" />
-                    </div>
-                    <div>
-                      <h3 className="text-base font-semibold text-gray-900">
-                        {bill.description}
-                      </h3>
-                      <div className="flex items-center space-x-2 text-sm text-gray-500 mt-1">
-                        <Calendar className="w-3 h-3" />
-                        <span>{formatDate(bill.timestamp)}</span>
-                        <span>•</span>
-                        <span>Paid by {getPayerUsername(bill.payer)}</span>
+            {billsWithDebts.map((bill, index) => {
+              return (
+                <div
+                  key={bill.expense_id?.low || index}
+                  className="bg-white rounded-2xl p-4 border border-gray-100"
+                >
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-10 h-10 bg-gray-100 rounded-xl flex items-center justify-center">
+                        <CreditCard className="w-5 h-5 text-gray-700" />
                       </div>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-lg font-bold text-gray-900">
-                      ${Number(bill.amount).toFixed(2)}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Debts Section */}
-                {bill.debts && bill.debts.length > 0 && (
-                  <div className="mt-3 pt-3 border-t border-gray-100">
-                    <div className="space-y-2">
-                      {bill.debts
-                        .slice(0, 3)
-                        .map((debt: any, debtIndex: number) => (
-                          <div
-                            key={debtIndex}
-                            className="flex items-center justify-between py-2 px-3 bg-gray-50 rounded-lg"
-                          >
-                            <div className="flex items-center space-x-2">
-                              <User className="w-4 h-4 text-gray-500" />
-                              <span className="text-sm text-gray-700">
-                                {debt.username || "Unknown"}
-                              </span>
-                              <span className="text-xs text-gray-400">
-                                owes
-                              </span>
-                            </div>
-                            <div className="flex items-center space-x-2">
-                              <span className="text-sm font-medium text-gray-900">
-                                {/* ${formatI129Balance(debt.amount)} */}
-                              </span>
-                            </div>
-                          </div>
-                        ))}
-                      {bill.debts.length > 3 && (
-                        <div className="text-center py-2">
-                          <span className="text-xs text-gray-500">
-                            +{bill.debts.length - 3} more debts
+                      <div>
+                        <h3 className="text-base font-semibold text-gray-900">
+                          {bill.description}
+                        </h3>
+                        <div className="flex items-center space-x-2 text-sm text-gray-500 mt-1">
+                          <Calendar className="w-3 h-3" />
+                          <span>{formatDate(bill.timestamp)}</span>
+                          <span>•</span>
+                          <span>
+                            Paid by{" "}
+                            {/* {shortString.decodeShortString(username as string)} */}
+                            {formatStarknetAddress(bill.payer)}
                           </span>
                         </div>
-                      )}
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-lg font-bold text-gray-900">
+                        ${Number(bill.amount).toFixed(2)}
+                      </p>
                     </div>
                   </div>
-                )}
-              </div>
-            ))}
+
+                  {/* Debts Section */}
+                  {bill.debts && bill.debts.length > 0 && (
+                    <div className="mt-3 pt-3 border-t border-gray-100">
+                      <div className="space-y-2">
+                        {bill.debts
+                          .slice(0, 3)
+                          .map((debt: any, debtIndex: number) => (
+                            <div
+                              key={debtIndex}
+                              className="flex items-center justify-between py-2 px-3 bg-gray-50 rounded-lg"
+                            >
+                              <div className="flex items-center space-x-2">
+                                <User className="w-4 h-4 text-gray-500" />
+                                <span className="text-sm text-gray-700">
+                                  {formatStarknetAddress(debt.username) ||
+                                    "Unknown"}
+                                </span>
+                                <span className="text-xs text-gray-400">
+                                  owes
+                                </span>
+                              </div>
+                              <div className="flex items-center space-x-2">
+                                <span className="text-sm font-medium text-gray-900">
+                                  {/* ${formatI129Balance(debt.amount)} */}
+                                </span>
+                              </div>
+                            </div>
+                          ))}
+                        {bill.debts.length > 3 && (
+                          <div className="text-center py-2">
+                            <span className="text-xs text-gray-500">
+                              +{bill.debts.length - 3} more debts
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         ) : (
           <div className="text-center py-12">

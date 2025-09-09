@@ -314,7 +314,6 @@ export default function MobileGroupDetailsPage() {
               <ArrowLeft className="w-5 h-5 text-gray-600" />
             </button>
 
-
             <div className="flex items-center space-x-3">
               <div className="w-10 h-10 bg-gray-100 rounded-xl flex items-center justify-center text-2xl">
                 {groupData.emoji
@@ -392,7 +391,8 @@ export default function MobileGroupDetailsPage() {
                     ? "All cleared"
                     : !userDebtBalance?.sign
                     ? "You're owed"
-                    : "You owe"}{" "}
+                    : "You owe"}
+                  {" $"}
                   {userDebtBalance && Number(userDebtBalance?.mag) !== 0
                     ? formatI129Balance(userDebtBalance)
                     : ""}
@@ -530,15 +530,17 @@ export default function MobileGroupDetailsPage() {
             <h3 className="text-lg font-semibold text-gray-900">
               Recent Activity
             </h3>
-            {!isLoadingTransactions && transactions && transactions.length > 0 && (
-              <button
-                onClick={handleViewTransactions}
-                className="flex items-center space-x-2 text-gray-600 hover:text-gray-800 transition-colors"
-              >
-                <span className="text-sm font-medium">View All</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            )}
+            {!isLoadingTransactions &&
+              transactions &&
+              transactions.length > 0 && (
+                <button
+                  onClick={handleViewTransactions}
+                  className="flex items-center space-x-2 text-gray-600 hover:text-gray-800 transition-colors"
+                >
+                  <span className="text-sm font-medium">View All</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              )}
           </div>
 
           <div className="space-y-3">

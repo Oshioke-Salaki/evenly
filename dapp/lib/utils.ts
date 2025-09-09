@@ -214,7 +214,9 @@ export async function checkUsernameStatus(username: string): Promise<{
   }
 }
 
-export function parseI129(i129: { mag: bigint; sign: boolean } | undefined | null): bigint {
+export function parseI129(
+  i129: { mag: bigint; sign: boolean } | undefined | null
+): bigint {
   if (!i129) return 0n;
   return i129.sign ? -i129.mag : i129.mag;
 }

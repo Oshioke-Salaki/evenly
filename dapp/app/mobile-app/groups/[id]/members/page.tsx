@@ -22,7 +22,9 @@ export default function GroupMembersPage() {
   const router = useRouter();
   const { address } = useProfile();
   const [groupMembersData, setGroupMembersData] = useState<GroupMember[]>([]);
-  const [balances, setBalances] = useState<Record<string, { mag: bigint; sign: boolean }>>({});
+  const [balances, setBalances] = useState<
+    Record<string, { mag: bigint; sign: boolean }>
+  >({});
   const [isLoading, setIsLoading] = useState(true);
   const [isAddFriendModalOpen, setIsAddFriendModalOpen] = useState(false);
   const [isAddingMember, setIsAddingMember] = useState(false);
@@ -38,7 +40,8 @@ export default function GroupMembersPage() {
 
   // Fetch members and their balances
   const fetchMembers = async () => {
-    if (!group_members_addresses || group_members_addresses.length === 0) return;
+    if (!group_members_addresses || group_members_addresses.length === 0)
+      return;
 
     setIsLoading(true);
 
@@ -113,19 +116,23 @@ export default function GroupMembersPage() {
     fetchMembers();
   };
 
-  const formatBalance = (balance: { mag: bigint; sign: boolean } | undefined) => {
+  const formatBalance = (
+    balance: { mag: bigint; sign: boolean } | undefined
+  ) => {
     if (!balance) return "$0.00";
     const amount = Number(balance.mag) / 1e6; // Assuming 6 decimal places
     const sign = balance.sign ? 1 : -1;
     return `$${(amount * sign).toFixed(2)}`;
   };
 
-  const getBalanceColor = (balance: { mag: bigint; sign: boolean } | undefined) => {
+  const getBalanceColor = (
+    balance: { mag: bigint; sign: boolean } | undefined
+  ) => {
     if (!balance) return "text-gray-500";
     const amount = Number(balance.mag) / 1e6;
     const sign = balance.sign ? 1 : -1;
     const value = amount * sign;
-    
+
     if (value > 0) return "text-green-600";
     if (value < 0) return "text-red-600";
     return "text-gray-500";
@@ -139,77 +146,87 @@ export default function GroupMembersPage() {
   return (
     <div className="min-h-screen bg-gray-50 pb-20 lg:pb-0">
       <AppHeader title="Members" onBack={handleBack} showBack={true} />
-      
-      <main className="px-4 py-6">
-        {/* Add Member Button */}
-        <div className="flex justify-end mb-6">
-          <button
-            onClick={() => setIsAddFriendModalOpen(true)}
-            className="w-fit bg-black text-white py-3 px-4 rounded-2xl font-semibold flex items-center justify-center space-x-2 hover:bg-gray-800 transition-colors"
-          >
-            <UserPlus className="w-5 h-5" />
-            <span>Add Member</span>
-          </button>
-        </div>
 
-        {isLoading ? (
-          <div className="space-y-4">
-            {[...Array(5)].map((_, i) => (
-              <div key={i} className="animate-pulse">
-                <div className="bg-white rounded-2xl p-4 border border-gray-100">
-                  <div className="flex items-center space-x-4">
-                    <div className="w-12 h-12 bg-gray-200 rounded-full"></div>
-                    <div className="flex-1">
-                      <div className="h-5 bg-gray-200 rounded w-1/3 mb-2"></div>
-                      <div className="h-4 bg-gray-200 rounded w-1/2"></div>
+      <div className="min-h-screen lg:max-w-5xl mx-auto bg-gray-50 pb-20 lg:py-10">
+        <main className="space-y-0">
+          {/* Add Member Button */}
+          <div className="flex justify-end mb-6">
+            <button
+              onClick={() => setIsAddFriendModalOpen(true)}
+              className="w-fit bg-black text-white py-3 px-4 rounded-2xl font-semibold flex items-center justify-center space-x-2 hover:bg-gray-800 transition-colors"
+            >
+              <UserPlus className="w-5 h-5" />
+              <span>Add Member</span>
+            </button>
+          </div>
+
+          {isLoading ? (
+            <div className="space-y-4">
+              {[...Array(5)].map((_, i) => (
+                <div key={i} className="animate-pulse">
+                  <div className="bg-white rounded-2xl p-4 border border-gray-100">
+                    <div className="flex items-center space-x-4">
+                      <div className="w-12 h-12 bg-gray-200 rounded-full"></div>
+                      <div className="flex-1">
+                        <div className="h-5 bg-gray-200 rounded w-1/3 mb-2"></div>
+                        <div className="h-4 bg-gray-200 rounded w-1/2"></div>
+                      </div>
+                      <div className="h-5 bg-gray-200 rounded w-20"></div>
                     </div>
-                    <div className="h-5 bg-gray-200 rounded w-20"></div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        ) : groupMembersData.length > 0 ? (
-          <div className="space-y-3">
-            {groupMembersData.map((member, index) => (
-              <div
-                key={member.address}
-                className="bg-white rounded-2xl p-4 border border-gray-100"
-              >
-                <div className="flex items-center space-x-4">
-                  <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center">
-                    <User className="w-6 h-6 text-gray-600" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <h3 className="text-base font-semibold text-gray-900 truncate">
-                      {member.username}
-                    </h3>
-                    <p className="text-sm text-gray-500 truncate">
-                      {formatAddress(member.address)}
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className={`text-base font-semibold ${getBalanceColor(balances[member.address])}`}>
-                      {formatBalance(balances[member.address])}
-                    </p>
-                    <p className="text-xs text-gray-500">
-                      {balances[member.address]?.sign ? "Owed" : "Owes"}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="text-center py-12">
-            <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Users className="w-8 h-8 text-gray-400" />
+              ))}
             </div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">No members found</h3>
-            <p className="text-gray-500">This group doesn't have any members yet</p>
-          </div>
-        )}
-      </main>
+          ) : groupMembersData.length > 0 ? (
+            <div className="space-y-3">
+              {groupMembersData.map((member, index) => (
+                <div
+                  key={member.address}
+                  className="bg-white rounded-2xl p-4 border border-gray-100"
+                >
+                  <div className="flex items-center space-x-4">
+                    <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center">
+                      <User className="w-6 h-6 text-gray-600" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="text-base font-semibold text-gray-900 truncate capitalize">
+                        {member.username}
+                      </h3>
+                      <p className="text-sm text-gray-500 truncate">
+                        {formatAddress(member.address)}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p
+                        className={`text-base font-semibold ${getBalanceColor(
+                          balances[member.address]
+                        )}`}
+                      >
+                        {formatBalance(balances[member.address])}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {balances[member.address]?.sign ? "Owed" : "Owes"}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-12">
+              <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Users className="w-8 h-8 text-gray-400" />
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                No members found
+              </h3>
+              <p className="text-gray-500">
+                This group doesn't have any members yet
+              </p>
+            </div>
+          )}
+        </main>
+      </div>
 
       {/* Add Member Modal */}
       <AddFriendModal
