@@ -114,6 +114,7 @@ export default function Header() {
     setIsProfileOpen(false);
   };
 
+
   const handleDisconnect = async () => {
     try {
       // Call logout API to clear cookies
@@ -254,6 +255,7 @@ export default function Header() {
                     </span>
                   </button>
 
+
                   <button
                     onClick={handleDisconnect}
                     className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-gray-50 transition-colors duration-200 group"
@@ -297,6 +299,7 @@ export default function Header() {
           }
         />
       )}
+
     </header>
   );
 }

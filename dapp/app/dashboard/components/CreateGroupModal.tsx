@@ -55,7 +55,6 @@ export default function CreateGroupModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    console.log(address, user, accessToken, "address, accessToken");
 
     if (!address || !accessToken) return;
     if (!formData.name.trim()) return;
@@ -63,10 +62,7 @@ export default function CreateGroupModal({
     setIsSubmitting(true);
 
     try {
-      // const members = formData.members
-      //   .split(",")
-      //   .map((email) => email.trim())
-      //   .filter((email) => email.length > 0);
+      
 
       const result = await cavosAuth.executeCalls(
         address,

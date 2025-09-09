@@ -15,6 +15,7 @@ import useCavos from "@/hooks/useCavos";
 import { BROKE_TOGETHER_CA } from "@/lib/utils";
 import { byteArray, cairo } from "starknet";
 import toast from "react-hot-toast";
+import { useTransactionHistory } from "@/hooks/useTransactionHistory";
 
 interface AddBillModalProps {
   groupId: number;
@@ -35,6 +36,7 @@ function AddBillModal({
 }: AddBillModalProps) {
   const { cavosAuth } = useCavos();
   const { address, accessToken } = useProfile();
+  const { addTransactionHistory } = useTransactionHistory();
   const [newBillData, setNewBillData] = useState({
     name: "",
     amount: "",
@@ -74,7 +76,18 @@ function AddBillModal({
         accessToken
       );
       if (result && result.txHash) {
-        console.log(result);
+        console.log(result, newBillData, "hello world");
+        
+        // Log transaction to history
+        await addTransactionHistory({
+          amount: parseFloat(newBillData.amount),
+          name: newBillData.name,
+          paidBy:  newBillData.paidBy,
+          type: "ADD_BILL",
+          groupId: groupId.toString(),
+          userAddress: address,
+        });
+        
         toast.success("Bill added successfully!");
         setIsAddBillModalOpen(false);
       }

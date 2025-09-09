@@ -9,7 +9,7 @@ import GroupHeader from "../../components/GroupHeader";
 import GroupDetailsSkeleton from "../../components/GroupDetailsSkeleton";
 import { readContractRaw, useContractRead } from "@/hooks/useBlockchain";
 import { BROKE_TOGETHER_ABI } from "@/abi/broketogether_abi";
-import { useParams, useSearchParams } from "next/navigation";
+import { useParams } from "next/navigation";
 import { BROKE_TOGETHER_CA, formatStarknetAddress } from "@/lib/utils";
 import { cairo, shortString } from "starknet";
 import { useProfile } from "@/stores/profileStore";
@@ -17,6 +17,7 @@ import GroupOverview from "./components/GroupOverview";
 import GroupStats from "./components/GroupStats";
 import GroupMembers from "./components/GroupMembers";
 import Bills from "./components/Bills";
+import GroupTransactions from "@/components/GroupTransactions";
 
 export default function GroupDetailsPage() {
   const { id: group_id } = useParams();
@@ -32,6 +33,7 @@ export default function GroupDetailsPage() {
   const [groupMembersData, setGroupMembersData] = useState<
     { username: string; address: string }[]
   >([]);
+  const [billsWithDebts, setBillsWithDebts] = useState<any[]>([]);
 
   // Contract reads
   const { data: group_members_addresses } = useContractRead(
@@ -115,43 +117,111 @@ export default function GroupDetailsPage() {
     fetchMembers();
   }, [group_members_addresses, group_id]);
 
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   useEffect(() => {
     if (!balances || !address) return;
     console.log(balances[address], "user debt");
   }, [balances, address]);
 
-  useEffect(() => {
-    async function fetchGroupInfo() {
-      console.log("fetching group info");
+  const fetchGroupInfo = async (showLoading = false) => {
+    if (showLoading) {
+      setIsRefreshing(true);
+    } else if (isInitialLoad || !groupData) {
       setIsLoading(true);
-
-      try {
-        console.log(group_id);
-        const groupResult: any = await readContractRaw("get_group", [
-          cairo.uint256(Number(group_id)),
-        ]);
-
-        console.log(groupResult, "group result");
-        setGroupData(groupResult);
-      } catch (err) {
-        console.log(err);
-      } finally {
-        setIsLoading(false);
-      }
     }
 
+    try {
+      console.log(group_id);
+      const groupResult: any = await readContractRaw("get_group", [
+        cairo.uint256(Number(group_id)),
+      ]);
+
+      console.log(groupResult, "group result");
+      setGroupData(groupResult);
+    } catch (err) {
+      console.log(err);
+    } finally {
+      setIsLoading(false);
+      setIsRefreshing(false);
+      setIsInitialLoad(false);
+    }
+  };
+
+  // Fetch debts for all bills
+  const fetchBillsWithDebts = async () => {
+    if (!group_bills || !groupMembersData.length) return;
+
+    try {
+      const billsWithDebtsData = await Promise.all(
+        group_bills.map(async (bill: any) => {
+          try {
+            const debtsResult = await readContractRaw("get_expense_debts", [
+              cairo.uint256(Number(bill.expense_id)),
+            ]);
+            
+            // Map debt data to include usernames
+            const debtsWithUsernames = Array.isArray(debtsResult) 
+              ? debtsResult.map((debt: any) => ({
+                  ...debt,
+                  username: groupMembersData.find(m => m.address === debt.debtor)?.username || debt.debtor,
+                }))
+              : [];
+
+            return {
+              ...bill,
+              debts: debtsWithUsernames,
+            };
+          } catch (error) {
+            console.error(`Error fetching debts for bill ${bill.expense_id}:`, error);
+            return {
+              ...bill,
+              debts: [],
+            };
+          }
+        })
+      );
+
+      setBillsWithDebts(billsWithDebtsData);
+    } catch (error) {
+      console.error("Error fetching bills with debts:", error);
+    }
+  };
+
+  useEffect(() => {
     fetchGroupInfo();
   }, [group_id]);
 
-  if (!groupData || isLoading) {
+  useEffect(() => {
+    fetchBillsWithDebts();
+  }, [group_bills, groupMembersData]);
+
+
+  
+
+  if (!groupData && isLoading) {
     return <GroupDetailsSkeleton />;
   }
 
+  if (!groupData) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-white via-gray-50 to-gray-100 flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">Group not found</h2>
+          <p className="text-gray-600">The group you're looking for doesn't exist or you don't have access to it.</p>
+        </div>
+      </div>
+    );
+  }
+
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-white via-gray-50 to-gray-100">
-      <GroupHeader group={groupData} />
+      <GroupHeader 
+        group={groupData} 
+      />
 
       <main className="container mx-auto px-4 py-8 max-w-7xl">
         <GroupOverview totalExpenses={groupData.total_expenses} />
@@ -168,7 +238,8 @@ export default function GroupDetailsPage() {
             setIsClearBillsModalOpen={setIsClearBillsModalOpen}
             setIsAddBillModalOpen={setIsAddBillModalOpen}
             isOweing={!balances[address]?.sign ? false : true}
-            groupBills={group_bills}
+            groupBills={billsWithDebts.length > 0 ? billsWithDebts : group_bills}
+            groupMembersData={groupMembersData}
           />
 
           <GroupMembers
@@ -178,9 +249,12 @@ export default function GroupDetailsPage() {
             setIsViewFriendsModalOpen={setIsViewFriendsModalOpen}
           />
         </div>
+
+        <div className="mt-8">
+          <GroupTransactions groupId={group_id as string} />
+        </div>
       </main>
 
-      {/* Add Friend Modal */}
       <AddFriendModal
         groupId={group_id as string}
         isLoading={isLoading}
@@ -189,7 +263,6 @@ export default function GroupDetailsPage() {
         setIsAddFriendModalOpen={setIsAddFriendModalOpen}
       />
 
-      {/* View All Friends Modal */}
       <AllFriendsModal
         isViewFriendsModalOpen={isViewFriendsModalOpen}
         setIsViewFriendsModalOpen={setIsViewFriendsModalOpen}
@@ -198,7 +271,6 @@ export default function GroupDetailsPage() {
         groupName={shortString.decodeShortString(groupData.name)}
       />
 
-      {/* Add Bill Modal */}
       <AddBillModal
         groupId={Number(group_id)}
         isAddBillModalOpen={isAddBillModalOpen}
