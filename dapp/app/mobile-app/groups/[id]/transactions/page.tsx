@@ -11,7 +11,6 @@ export default function GroupTransactionsPage() {
   const [transactions, setTransactions] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Fetch transactions for the group
   const fetchGroupTransactions = async () => {
     if (!group_id) return;
     
@@ -38,7 +37,7 @@ export default function GroupTransactionsPage() {
   };
 
   // Group transactions by date
-  const groupedTransactions = transactions.reduce((groups: any, transaction) => {
+  const groupedTransactions = transactions.reduce((groups: Record<string, any[]>, transaction) => {
     const date = new Date(transaction.date);
     const dateKey = date.toLocaleDateString('en-US', { 
       year: 'numeric', 
@@ -64,25 +63,38 @@ export default function GroupTransactionsPage() {
       
       <main className="px-4 py-6">
         {isLoading ? (
-          <div className="space-y-4">
-            {[...Array(5)].map((_, i) => (
-              <div key={i} className="animate-pulse">
-                <div className="flex items-center space-x-4 py-3">
-                  <div className="w-10 h-10 bg-gray-200 rounded-full"></div>
-                  <div className="flex-1">
-                    <div className="h-5 bg-gray-200 rounded w-3/4 mb-2"></div>
-                    <div className="h-4 bg-gray-200 rounded w-1/2"></div>
-                  </div>
-                  <div className="h-5 bg-gray-200 rounded w-20"></div>
+          <div className="space-y-6 lg:max-w-5xl mx-auto">
+            {[...Array(3)].map((_, groupIndex) => (
+              <div key={groupIndex} className="space-y-4">
+                {/* Date header skeleton */}
+                <div className="flex items-center space-x-3 mb-4">
+                  <div className="h-px bg-gray-300 flex-1"></div>
+                  <div className="h-6 bg-gray-200 rounded-full w-24 animate-pulse"></div>
+                  <div className="h-px bg-gray-300 flex-1"></div>
+                </div>
+
+                {/* Transaction items skeleton */}
+                <div className="space-y-3">
+                  {[...Array(2 + Math.floor(Math.random() * 3))].map((_, itemIndex) => (
+                    <div key={itemIndex} className="animate-pulse">
+                      <div className="flex items-center space-x-4 py-3">
+                        <div className="w-10 h-10 bg-gray-200 rounded-full"></div>
+                        <div className="flex-1">
+                          <div className="h-5 bg-gray-200 rounded w-3/4 mb-2"></div>
+                          <div className="h-4 bg-gray-200 rounded w-1/2"></div>
+                        </div>
+                        <div className="h-5 bg-gray-200 rounded w-20"></div>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             ))}
           </div>
         ) : transactions.length > 0 ? (
-          <div className="space-y-6">
+          <div className="space-y-6 lg:max-w-5xl mx-auto">
             {sortedGroups.map(([date, dayTransactions]) => (
               <div key={date} className="space-y-4">
-                {/* Date Header */}
                 <div className="flex items-center space-x-3 mb-4">
                   <div className="h-px bg-gray-300 flex-1"></div>
                   <h4 className="text-sm font-medium text-gray-600 px-3 py-1 bg-gray-100 rounded-full">

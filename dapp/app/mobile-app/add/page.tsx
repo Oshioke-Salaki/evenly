@@ -2,7 +2,6 @@
 
 import { AppHeader } from "../components/navigation/AppHeader";
 import { Plus, Users, CreditCard, Receipt } from "lucide-react";
-import { BottomNav } from "../components/navigation/BottomNav";
 
 export default function MobileAppAdd() {
   const handleNotificationClick = () => {
@@ -45,7 +44,7 @@ export default function MobileAppAdd() {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-20">
+    <div className="min-h-screen bg-gray-50 pb-20 lg:pb-0">
       {/* Header */}
       <AppHeader
         title="Add New"
@@ -74,9 +73,6 @@ export default function MobileAppAdd() {
           ))}
         </div>
       </main>
-
-      {/* Bottom Navigation */}
-      <BottomNav />
     </div>
   );
 }

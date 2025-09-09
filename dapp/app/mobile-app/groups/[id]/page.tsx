@@ -26,7 +26,6 @@ import {
 } from "@/lib/utils";
 import { cairo, shortString } from "starknet";
 import { useProfile } from "@/stores/profileStore";
-import { BottomNav } from "../../components/navigation/BottomNav";
 import ClearBillsModal from "@/app/dashboard/components/ClearBillsModal";
 
 export default function MobileGroupDetailsPage() {
@@ -274,7 +273,6 @@ export default function MobileGroupDetailsPage() {
             ))}
           </div>
         </main>
-        <BottomNav />
       </div>
     );
   }
@@ -532,13 +530,15 @@ export default function MobileGroupDetailsPage() {
             <h3 className="text-lg font-semibold text-gray-900">
               Recent Activity
             </h3>
-            <button
-              onClick={handleViewTransactions}
-              className="flex items-center space-x-2 text-gray-600 hover:text-gray-800 transition-colors"
-            >
-              <span className="text-sm font-medium">View All</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
+            {!isLoadingTransactions && transactions && transactions.length > 0 && (
+              <button
+                onClick={handleViewTransactions}
+                className="flex items-center space-x-2 text-gray-600 hover:text-gray-800 transition-colors"
+              >
+                <span className="text-sm font-medium">View All</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            )}
           </div>
 
           <div className="space-y-3">

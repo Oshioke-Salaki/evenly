@@ -178,20 +178,20 @@ function AddBillPageContent() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
+    <div className="min-h-screen bg-gray-50 ">
+
+
       <AppHeader
         title="Add Bill"
         onBack={handleBack}
         showBack={true}
       />
 
-      {/* Main Content */}
-      <main className="px-4 py-6 lg:max-w-2xl lg:mx-auto">
-        <form onSubmit={handleSubmit} className="space-y-6">
+      <main className="px-4 py-6 lg:max-w-2xl lg:mx-auto lg:bg-white lg:rounded-3xl lg:p-10 lg:shadow-sm lg:mt-6">
+        <form onSubmit={handleSubmit} className="space-y-6 bg-white rounded-xl p-4">
           {/* Tabs */}
-          <div className="flex space-x-1 bg-gray-100 p-1 rounded-lg mb-6">
-            <button
+          {/* <div className="flex space-x-1 bg-gray-100 p-1 rounded-lg mb-6">
+            {/* <button
               type="button"
               onClick={() => setBillTab("manual")}
               className={`flex-1 flex items-center justify-center space-x-2 py-2 px-4 rounded-md text-sm font-medium transition-all duration-200 ${
@@ -202,8 +202,8 @@ function AddBillPageContent() {
             >
               <FileText className="w-4 h-4" />
               <span>Manual Entry</span>
-            </button>
-            <button
+            </button> */}
+            {/* <button
               type="button"
               onClick={() => setBillTab("receipt")}
               className={`flex-1 flex items-center justify-center space-x-2 py-2 px-4 rounded-md text-sm font-medium transition-all duration-200 ${
@@ -214,10 +214,10 @@ function AddBillPageContent() {
             >
               <Upload className="w-4 h-4" />
               <span>Upload Receipt</span>
-            </button>
-          </div>
+            </button> */}
+          {/* </div>  */}
 
-          {billTab === "manual" ? (
+          {/* {billTab === "manual" ? ( */}
             <>
               <div>
                 <label className="block text-sm font-medium text-black mb-2">
@@ -251,8 +251,8 @@ function AddBillPageContent() {
                 />
               </div>
             </>
-          ) : (
-            <div>
+          {/* ) : ( */}
+            {/* <div>
               <label className="block text-sm font-medium text-black mb-2">
                 Upload Receipt
               </label>
@@ -350,7 +350,7 @@ function AddBillPageContent() {
                 </div>
               )}
             </div>
-          )}
+          )} */}
 
           {/* Paid By */}
           <div>

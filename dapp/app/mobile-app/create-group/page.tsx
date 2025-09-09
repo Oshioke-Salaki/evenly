@@ -85,10 +85,10 @@ function CreateGroupPageContent() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 px-4">
       <AppHeader title="Create Group" onBack={handleBack} showBack={true} />
 
-      <main className="px-4 py-6 lg:max-w-4xl lg:mx-auto lg:bg-white lg:rounded-3xl lg:p-10 lg:shadow-sm lg:mt-6">
+      <main className="px-10 py-6 lg:max-w-4xl lg:mx-auto bg-white rounded-2xl lg:p-10 shadow-sm lg:mt-6">
         <div className="space-y-5">
           <div className="text-center">
             <p className="text-black/60 mt-2">
@@ -170,7 +170,7 @@ function CreateGroupPageContent() {
               <button
                 type="submit"
                 disabled={!formData.name.trim() || isSubmitting}
-                className="flex-1 px-6 py-3 bg-black text-white rounded-xl font-medium hover:bg-gray-800 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
+                className="flex-1 px-2 py-3 bg-black text-white rounded-xl font-medium hover:bg-gray-800 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
               >
                 {isSubmitting ? (
                   <>

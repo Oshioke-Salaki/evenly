@@ -58,13 +58,7 @@ export function GroupsList({ onCreateGroup }: GroupsListProps) {
   return (
     <div className="bg-white mx-4 rounded-3xl p-6 mb-4">
       <div className="flex items-center justify-between mb-6">
-        <h3 className="text-lg lg:text-xl font-semibold text-gray-900">My Groups</h3>
-        <button 
-          onClick={handleViewAll}
-          className="text-black text-sm lg:text-base font-medium hover:text-gray-600 transition-colors"
-        >
-          View All
-        </button>
+        
       </div>
 
       <div className="space-y-3">

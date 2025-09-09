@@ -142,15 +142,16 @@ export default function GroupMembersPage() {
       
       <main className="px-4 py-6">
         {/* Add Member Button */}
-        <div className="mb-6">
+        <div className="flex justify-end mb-6">
           <button
             onClick={() => setIsAddFriendModalOpen(true)}
-            className="w-full bg-black text-white py-3 px-4 rounded-2xl font-semibold flex items-center justify-center space-x-2 hover:bg-gray-800 transition-colors"
+            className="w-fit bg-black text-white py-3 px-4 rounded-2xl font-semibold flex items-center justify-center space-x-2 hover:bg-gray-800 transition-colors"
           >
             <UserPlus className="w-5 h-5" />
             <span>Add Member</span>
           </button>
         </div>
+
         {isLoading ? (
           <div className="space-y-4">
             {[...Array(5)].map((_, i) => (
@@ -208,7 +209,6 @@ export default function GroupMembersPage() {
             <p className="text-gray-500">This group doesn't have any members yet</p>
           </div>
         )}
-
       </main>
 
       {/* Add Member Modal */}
