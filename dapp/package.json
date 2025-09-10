@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "vercel-build": "npm rebuild lightningcss --build-from-source && next build"
   },
   "dependencies": {
     "@prisma/client": "^6.15.0",
