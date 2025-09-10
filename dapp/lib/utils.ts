@@ -280,7 +280,7 @@ export function calculateGroupSettledPercentage(
 }
 
 export function formatBigIntAsFixed(raw: bigint): string {
-  const DECIMALS = 4n; // number of decimal places
+  const DECIMALS = 6n; // number of decimal places
   const divisor = 10n ** DECIMALS; // 10^4 = 10000n
 
   const integerPart = raw / divisor; // integer part

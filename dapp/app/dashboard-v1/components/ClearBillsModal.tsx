@@ -40,16 +40,15 @@ function ClearBillsModal({
 
   const handleClearBills = async () => {
     if (!address || !accessToken) return;
+    // console.log(Number(formatI129Balance(userDebtBalance)));
+    console.log(userDebtBalance, "debt balance");
     setIsLoading(true);
     try {
       let call = [
         {
           contractAddress: MOCK_USDC_CA,
           entrypoint: "approve",
-          calldata: [
-            BROKE_TOGETHER_CA,
-            cairo.uint256(Number(formatI129Balance(userDebtBalance)) * 1000000),
-          ],
+          calldata: [BROKE_TOGETHER_CA, cairo.uint256(userDebtBalance.mag)],
         },
         {
           contractAddress: BROKE_TOGETHER_CA,
@@ -58,6 +57,7 @@ function ClearBillsModal({
         },
       ];
 
+      console.log(call);
       const result = await cavosAuth.executeCalls(address, call, accessToken);
       if (result && result.txHash && username) {
         // Log transaction to history

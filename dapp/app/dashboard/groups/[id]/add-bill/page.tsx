@@ -25,7 +25,7 @@ function AddBillPageContent() {
   const [formData, setFormData] = useState({
     name: "",
     amount: "",
-    paidBy: username,
+    paidBy: username || "",
   });
 
   const [billTab, setBillTab] = useState<"manual" | "receipt">("manual");
@@ -147,7 +147,7 @@ function AddBillPageContent() {
     setIsSubmitting(true);
 
     try {
-      const cleanAmount = parseFloat(Number(formData.amount).toFixed(2)) * 100;
+      const cleanAmount = Number(Number(formData.amount).toFixed(2)) * 100;
       const result = await cavosAuth.executeCalls(
         address,
         [

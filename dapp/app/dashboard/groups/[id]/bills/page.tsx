@@ -239,7 +239,7 @@ export default function GroupBillsPage() {
                     </div>
                     <div className="text-right">
                       <p className="text-sm lg:text-lg font-bold text-gray-900">
-                        ${Number(bill.amount).toFixed(2)}
+                        ${Number(Number(bill.amount) / 100).toFixed(2)}
                       </p>
                     </div>
                   </div>
