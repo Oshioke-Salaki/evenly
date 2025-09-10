@@ -63,7 +63,7 @@ function ClearBillsModal({
         // Log transaction to history
         const settlementAmount = Number(formatI129Balance(userDebtBalance));
         await addTransactionHistory({
-          amount: settlementAmount,
+          amount: settlementAmount * 100,
           name: "Settlement - All Outstanding Bills",
           paidBy: username,
           type: "SETTLE_BILL",
