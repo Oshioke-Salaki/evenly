@@ -149,7 +149,7 @@ export default function GroupMembersPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 pb-20 lg:pb-0">
-      <AppHeader title="Members" onBack={handleBack} showBack={true} />
+      <AppHeader title="Members" onBack={handleBack} />
 
       <div className="min-h-screen lg:max-w-5xl mx-auto bg-gray-50 pb-20 lg:py-10">
         <main className="space-y-0">

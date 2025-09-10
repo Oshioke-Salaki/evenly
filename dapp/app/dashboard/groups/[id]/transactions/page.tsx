@@ -62,7 +62,7 @@ export default function GroupTransactionsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 pb-20 lg:pb-0">
-      <AppHeader title="Transactions" onBack={handleBack} showBack={true} />
+      <AppHeader title="Transactions" onBack={handleBack} />
 
       <main className="px-4 py-6">
         {isLoading ? (

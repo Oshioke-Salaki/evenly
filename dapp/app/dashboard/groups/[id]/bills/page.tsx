@@ -123,7 +123,7 @@ export default function GroupBillsPage() {
         );
 
         const billsWithDebtorUsernames = await Promise.all(
-          billsWithDebtsData.map(async (bill) => {
+          billsWithDebtsData.map(async (bill: any) => {
             const payerUsername = await readContractRaw(
               "get_username_by_address",
               [formatStarknetAddress(bill.payer)]
@@ -177,7 +177,7 @@ export default function GroupBillsPage() {
 
   return (
     <div className="min-h-screen l mx-auto bg-gray-50 pb-20 lg:pb-0">
-      <AppHeader title="Bills" onBack={handleBack} showBack={true} />
+      <AppHeader title="Bills" onBack={handleBack} />
 
       <main className="px-4 py-6 lg:max-w-5xl mx-auto">
         {isLoading ? (

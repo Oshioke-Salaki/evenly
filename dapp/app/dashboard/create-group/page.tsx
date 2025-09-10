@@ -87,7 +87,7 @@ function CreateGroupPageContent() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <AppHeader title="Create Group" onBack={handleBack} showBack={true} />
+      <AppHeader title="Create Group" onBack={handleBack} />
 
       <main className="px-10 py-6 mx-4 lg:max-w-xl lg:mx-auto bg-white rounded-2xl lg:p-10 shadow-sm lg:mt-6">
         <div className="space-y-5">

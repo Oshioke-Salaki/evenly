@@ -63,7 +63,7 @@ function SendMoneyPageContent() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <AppHeader title="Send Money" onBack={handleBack} showBack={true} />
+      <AppHeader title="Send Money" onBack={handleBack} />
 
       <main className="px-4 py-6">
         <div className="px-4 py-6 bg-white rounded-2xl lg:max-w-lg lg:mx-auto">

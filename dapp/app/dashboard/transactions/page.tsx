@@ -2,7 +2,14 @@
 
 import { useState, useEffect, Suspense } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Search, Receipt, Loader2, CreditCard, Users } from "lucide-react";
+import {
+  ArrowLeft,
+  Search,
+  Receipt,
+  Loader2,
+  CreditCard,
+  Users,
+} from "lucide-react";
 import { AppHeader } from "../components/navigation/AppHeader";
 import { useProfile } from "@/stores/profileStore";
 import { useUserGroups } from "@/hooks/useUserGroups";
@@ -13,7 +20,7 @@ interface Transaction {
   name: string;
   paidBy: string;
   date: string;
-  type: 'ADD_BILL' | 'SETTLE_BILL';
+  type: "ADD_BILL" | "SETTLE_BILL";
   groupId: string;
   userAddress: string;
 }
@@ -24,12 +31,11 @@ function TransactionsPageContent() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
-  const [filterType, setFilterType] = useState<'ALL' | 'ADD_BILL' | 'SETTLE_BILL'>('ALL');
-  
-  const {
-    groupsData,
-    isLoadingUserGroups,
-  } = useUserGroups(address);
+  const [filterType, setFilterType] = useState<
+    "ALL" | "ADD_BILL" | "SETTLE_BILL"
+  >("ALL");
+
+  const { groupsData, isLoadingUserGroups } = useUserGroups(address);
 
   // Fetch all transactions from all groups
   useEffect(() => {
@@ -47,19 +53,27 @@ function TransactionsPageContent() {
         for (const group of groupsData) {
           try {
             const groupId = (group as any).group_id;
-            const response = await fetch(`/api/transactions?groupId=${groupId}`);
+            const response = await fetch(
+              `/api/transactions?groupId=${groupId}`
+            );
             if (response.ok) {
               const groupTransactions = await response.json();
               allTransactions.push(...groupTransactions);
             }
           } catch (error) {
-            console.error(`Error fetching transactions for group ${(group as any).group_id}:`, error);
+            console.error(
+              `Error fetching transactions for group ${
+                (group as any).group_id
+              }:`,
+              error
+            );
           }
         }
 
         // Sort by date (newest first)
-        const sortedTransactions = allTransactions
-          .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+        const sortedTransactions = allTransactions.sort(
+          (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+        );
 
         setTransactions(sortedTransactions);
       } catch (error) {
@@ -77,34 +91,34 @@ function TransactionsPageContent() {
   };
 
   const formatAmount = (amount: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
     }).format(amount);
   };
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
+    return date.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
     });
   };
 
   const formatTime = (dateString: string) => {
     const date = new Date(dateString);
-    return date.toLocaleTimeString('en-US', {
-      hour: '2-digit',
-      minute: '2-digit',
+    return date.toLocaleTimeString("en-US", {
+      hour: "2-digit",
+      minute: "2-digit",
     });
   };
 
   const getTransactionIcon = (type: string) => {
     switch (type) {
-      case 'ADD_BILL':
+      case "ADD_BILL":
         return <Receipt className="w-5 h-5 text-blue-500" />;
-      case 'SETTLE_BILL':
+      case "SETTLE_BILL":
         return <CreditCard className="w-5 h-5 text-green-500" />;
       default:
         return <Receipt className="w-5 h-5 text-gray-500" />;
@@ -113,42 +127,46 @@ function TransactionsPageContent() {
 
   const getTransactionTypeLabel = (type: string) => {
     switch (type) {
-      case 'ADD_BILL':
-        return 'Bill Added';
-      case 'SETTLE_BILL':
-        return 'Bill Settled';
+      case "ADD_BILL":
+        return "Bill Added";
+      case "SETTLE_BILL":
+        return "Bill Settled";
       default:
-        return 'Transaction';
+        return "Transaction";
     }
   };
 
   // Filter transactions based on search and type filter
-  const filteredTransactions = transactions.filter(transaction => {
-    const matchesSearch = transaction.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         transaction.paidBy.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesType = filterType === 'ALL' || transaction.type === filterType;
+  const filteredTransactions = transactions.filter((transaction) => {
+    const matchesSearch =
+      transaction.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      transaction.paidBy.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesType = filterType === "ALL" || transaction.type === filterType;
     return matchesSearch && matchesType;
   });
 
   // Group transactions by date
-  const groupedTransactions = filteredTransactions.reduce((groups, transaction) => {
-    const date = new Date(transaction.date);
-    const dateKey = date.toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    });
-    
-    if (!groups[dateKey]) {
-      groups[dateKey] = [];
-    }
-    groups[dateKey].push(transaction);
-    
-    return groups;
-  }, {} as Record<string, Transaction[]>);
+  const groupedTransactions = filteredTransactions.reduce(
+    (groups, transaction) => {
+      const date = new Date(transaction.date);
+      const dateKey = date.toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      });
 
-  const sortedDateGroups = Object.entries(groupedTransactions).sort(([a], [b]) => 
-    new Date(b).getTime() - new Date(a).getTime()
+      if (!groups[dateKey]) {
+        groups[dateKey] = [];
+      }
+      groups[dateKey].push(transaction);
+
+      return groups;
+    },
+    {} as Record<string, Transaction[]>
+  );
+
+  const sortedDateGroups = Object.entries(groupedTransactions).sort(
+    ([a], [b]) => new Date(b).getTime() - new Date(a).getTime()
   );
 
   if (isLoading || isLoadingUserGroups) {
@@ -165,11 +183,7 @@ function TransactionsPageContent() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <AppHeader
-        title="Transactions"
-        onBack={handleBack}
-        showBack={true}
-      />
+      <AppHeader title="Transactions" onBack={handleBack} />
 
       {/* Main Content */}
       <main className="px-4 py-6">
@@ -190,31 +204,31 @@ function TransactionsPageContent() {
           {/* Filter Buttons */}
           <div className="flex space-x-2">
             <button
-              onClick={() => setFilterType('ALL')}
+              onClick={() => setFilterType("ALL")}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                filterType === 'ALL'
-                  ? 'bg-[#B3DE01] text-black'
-                  : 'bg-white text-gray-600 border border-gray-200'
+                filterType === "ALL"
+                  ? "bg-[#B3DE01] text-black"
+                  : "bg-white text-gray-600 border border-gray-200"
               }`}
             >
               All
             </button>
             <button
-              onClick={() => setFilterType('ADD_BILL')}
+              onClick={() => setFilterType("ADD_BILL")}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                filterType === 'ADD_BILL'
-                  ? 'bg-[#B3DE01] text-black'
-                  : 'bg-white text-gray-600 border border-gray-200'
+                filterType === "ADD_BILL"
+                  ? "bg-[#B3DE01] text-black"
+                  : "bg-white text-gray-600 border border-gray-200"
               }`}
             >
               Bills
             </button>
             <button
-              onClick={() => setFilterType('SETTLE_BILL')}
+              onClick={() => setFilterType("SETTLE_BILL")}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                filterType === 'SETTLE_BILL'
-                  ? 'bg-[#B3DE01] text-black'
-                  : 'bg-white text-gray-600 border border-gray-200'
+                filterType === "SETTLE_BILL"
+                  ? "bg-[#B3DE01] text-black"
+                  : "bg-white text-gray-600 border border-gray-200"
               }`}
             >
               Settlements
@@ -226,12 +240,13 @@ function TransactionsPageContent() {
         {filteredTransactions.length === 0 ? (
           <div className="text-center py-12">
             <Receipt className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">No transactions found</h3>
+            <h3 className="text-lg font-medium text-gray-900 mb-2">
+              No transactions found
+            </h3>
             <p className="text-gray-500">
-              {searchQuery || filterType !== 'ALL' 
+              {searchQuery || filterType !== "ALL"
                 ? "Try adjusting your search or filter criteria"
-                : "Your transaction history will appear here"
-              }
+                : "Your transaction history will appear here"}
             </p>
           </div>
         ) : (
@@ -262,7 +277,8 @@ function TransactionsPageContent() {
                               {transaction.name}
                             </h4>
                             <p className="text-sm text-gray-500">
-                              {getTransactionTypeLabel(transaction.type)} • {transaction.paidBy}
+                              {getTransactionTypeLabel(transaction.type)} •{" "}
+                              {transaction.paidBy}
                             </p>
                             <p className="text-xs text-gray-400">
                               {formatTime(transaction.date)}
@@ -289,14 +305,16 @@ function TransactionsPageContent() {
 
 export default function TransactionsPage() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <Loader2 className="w-8 h-8 animate-spin mx-auto mb-4 text-[#B3DE01]" />
-          <p className="text-gray-600">Loading...</p>
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+          <div className="text-center">
+            <Loader2 className="w-8 h-8 animate-spin mx-auto mb-4 text-[#B3DE01]" />
+            <p className="text-gray-600">Loading...</p>
+          </div>
         </div>
-      </div>
-    }>
+      }
+    >
       <TransactionsPageContent />
     </Suspense>
   );
