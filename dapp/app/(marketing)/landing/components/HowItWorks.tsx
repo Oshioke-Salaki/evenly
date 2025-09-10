@@ -157,12 +157,7 @@ export function HowItWorks() {
             </p>
           </div>
 
-          <PrimaryButton
-            size="lg"
-            onClick={() => console.log("Start now clicked")}
-          >
-            Start Your First Group
-          </PrimaryButton>
+          <PrimaryButton size="lg">Start Your First Group</PrimaryButton>
         </div>
       </div>
     </Section>

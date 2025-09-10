@@ -3,9 +3,11 @@
 import { useEffect, useState } from "react";
 import { PrimaryButton, SecondaryButton } from "./Shared";
 import { Section } from "./Section";
-import { DollarSign, Users, CreditCard, CheckCircle } from "lucide-react";
+import { Users, CreditCard, CheckCircle } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 export function Hero() {
+  const router = useRouter();
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -47,10 +49,7 @@ export function Hero() {
           </div>
 
           <div className="flex flex-col sm:flex-row gap-4">
-            <PrimaryButton
-              size="md"
-              onClick={() => console.log("Connect wallet clicked")}
-            >
+            <PrimaryButton size="md" onClick={() => router.push("/login")}>
               Get Started Free
             </PrimaryButton>
             <SecondaryButton

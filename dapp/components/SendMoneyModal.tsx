@@ -55,7 +55,6 @@ export default function SendMoneyModal({
       );
 
       if (result && result.txHash) {
-        console.log(result);
         toast.success("Tokens sent successfully!");
         setBalance(null);
         onClose();

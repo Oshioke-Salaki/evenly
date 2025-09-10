@@ -19,7 +19,6 @@ export const useAuth = () => {
         process.env.NEXT_PUBLIC_CAVOS_ORG_SECRET!
       );
       setBalance(bal);
-      console.log("STRK Balance:", bal);
     } catch (error) {
       console.error("Balance check failed:", error);
       clearBalance();
