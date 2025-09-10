@@ -388,7 +388,7 @@ function AddBillPageContent() {
             disabled={
               !formData.name.trim() || !formData.amount.trim() || isSubmitting
             }
-            className="w-full bg-black text-white py-3 rounded-full font-semibold text-lg transition-colors duration-200 hover:bg-[#A3CE01] disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full bg-black text-white py-3 rounded-full font-semibold text-sm lg:text-lg transition-colors duration-200 hover:bg-[#A3CE01] disabled:opacity-50 disabled:cursor-not-allowed hover:text-black"
           >
             {isSubmitting ? (
               <>

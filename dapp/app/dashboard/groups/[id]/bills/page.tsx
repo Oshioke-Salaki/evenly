@@ -13,6 +13,7 @@ import {
 import { cairo, shortString } from "starknet";
 import { AppHeader } from "@/app/dashboard/components/navigation/AppHeader";
 import { CreditCard, Calendar, Receipt, User } from "lucide-react";
+import Link from "next/link";
 
 interface GroupMember {
   username: string;
@@ -166,11 +167,6 @@ export default function GroupBillsPage() {
     router.back();
   };
 
-  const formatAddress = (address: any) => {
-    if (!address || typeof address !== "string") return "";
-    return `${address.slice(0, 6)}...${address.slice(-4)}`;
-  };
-
   const formatDate = (timestamp: bigint) => {
     return new Date(Number(timestamp) * 1000).toLocaleDateString("en-US", {
       month: "short",
@@ -205,6 +201,14 @@ export default function GroupBillsPage() {
           </div>
         ) : billsWithDebts.length > 0 ? (
           <div className="space-y-4">
+            <div className="flex justify-end">
+              <Link
+                href={`/dashboard/groups/${group_id}/add-bill`}
+                className="py-2 px-6 rounded-xl bg-black text-white text-xs lg:text-sm"
+              >
+                Add bill
+              </Link>
+            </div>
             {billsWithDebts.map((bill, index) => {
               return (
                 <div
@@ -220,7 +224,7 @@ export default function GroupBillsPage() {
                         <h3 className="text-base font-semibold text-gray-900">
                           {bill.description}
                         </h3>
-                        <div className="flex items-center space-x-2 text-sm text-gray-500 mt-1">
+                        <div className="flex items-center space-x-1 lg:space-x-2 text-xs lg:text-sm text-gray-500 mt-1">
                           <Calendar className="w-3 h-3" />
                           <span>{formatDate(bill.timestamp)}</span>
                           <span>•</span>
@@ -234,7 +238,7 @@ export default function GroupBillsPage() {
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className="text-lg font-bold text-gray-900">
+                      <p className="text-sm lg:text-lg font-bold text-gray-900">
                         ${Number(bill.amount).toFixed(2)}
                       </p>
                     </div>
@@ -244,29 +248,27 @@ export default function GroupBillsPage() {
                   {bill.debts && bill.debts.length > 0 && (
                     <div className="mt-3 pt-3 border-t border-gray-100">
                       <div className="space-y-2">
-                        {bill.debts
-                          .slice(0, 3)
-                          .map((debt: any, debtIndex: number) => (
-                            <div
-                              key={debtIndex}
-                              className="flex items-center justify-between py-2 px-3 bg-gray-50 rounded-lg"
-                            >
-                              <div className="flex items-center space-x-2">
-                                <User className="w-4 h-4 text-gray-500" />
-                                <span className="text-sm text-gray-700 capitalize">
-                                  {debt.username || "Unknown"}
-                                </span>
-                                <span className="text-xs text-gray-400">
-                                  owes
-                                </span>
-                              </div>
-                              <div className="flex items-center space-x-2">
-                                <span className="text-sm font-medium text-red-500">
-                                  ${formatBigIntAsFixed(debt.amount)}
-                                </span>
-                              </div>
+                        {bill.debts.map((debt: any, debtIndex: number) => (
+                          <div
+                            key={debtIndex}
+                            className="flex items-center justify-between py-2 px-3 bg-gray-50 rounded-lg"
+                          >
+                            <div className="flex items-center space-x-2">
+                              <User className="w-4 h-4 text-gray-500" />
+                              <span className="text-sm text-gray-700 capitalize">
+                                {debt.username || "Unknown"}
+                              </span>
+                              <span className="text-xs text-gray-400">
+                                owes
+                              </span>
                             </div>
-                          ))}
+                            <div className="flex items-center space-x-2">
+                              <span className="text-sm font-medium text-red-500">
+                                ${formatBigIntAsFixed(debt.amount)}
+                              </span>
+                            </div>
+                          </div>
+                        ))}
                         {bill.debts.length > 3 && (
                           <div className="text-center py-2">
                             <span className="text-xs text-gray-500">

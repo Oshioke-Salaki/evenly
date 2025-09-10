@@ -74,7 +74,7 @@ export default function Header() {
               <div className="w-10 h-10 bg-black rounded-2xl flex items-center justify-center shadow-lg">
                 <span className="text-white font-bold text-lg">B</span>
               </div>
-              <h1 className="text-xl font-bold text-black">BrokeTogether</h1>
+              <h1 className="text-xl font-bold text-black">Paypals</h1>
             </Link>
 
             {/* Connect Button */}
@@ -113,7 +113,6 @@ export default function Header() {
     setIsSendMoneyModalOpen(true);
     setIsProfileOpen(false);
   };
-
 
   const handleDisconnect = async () => {
     try {
@@ -255,7 +254,6 @@ export default function Header() {
                     </span>
                   </button>
 
-
                   <button
                     onClick={handleDisconnect}
                     className="w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-gray-50 transition-colors duration-200 group"
@@ -299,7 +297,6 @@ export default function Header() {
           }
         />
       )}
-
     </header>
   );
 }

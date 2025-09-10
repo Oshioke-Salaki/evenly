@@ -4,21 +4,34 @@ import { StarknetProvider } from "@/components/Providers";
 import { Toaster } from "react-hot-toast";
 
 export const metadata: Metadata = {
-  title: "BrokeTogether - Split Bills, Not Friendships",
-  description: "Split bills, not friendships. Making group expenses simple and stress-free with blockchain transparency.",
+  title: "PayPals - Split Bills, Not Friendships",
+  description:
+    "Split bills, not friendships. Making group expenses simple and stress-free with blockchain transparency.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "BrokeTogether",
+    title: "Paypals",
   },
   icons: {
     icon: [
-      { url: "/icons/icon-192x192.svg", sizes: "192x192", type: "image/svg+xml" },
-      { url: "/icons/icon-512x512.svg", sizes: "512x512", type: "image/svg+xml" },
+      {
+        url: "/icons/icon-192x192.svg",
+        sizes: "192x192",
+        type: "image/svg+xml",
+      },
+      {
+        url: "/icons/icon-512x512.svg",
+        sizes: "512x512",
+        type: "image/svg+xml",
+      },
     ],
     apple: [
-      { url: "/icons/icon-180x180.svg", sizes: "180x180", type: "image/svg+xml" },
+      {
+        url: "/icons/icon-180x180.svg",
+        sizes: "180x180",
+        type: "image/svg+xml",
+      },
     ],
   },
   other: {
@@ -51,7 +64,7 @@ export default function RootLayout({
         <meta name="theme-color" content="#3b82f6" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <meta name="apple-mobile-web-app-title" content="BrokeTogether" />
+        <meta name="apple-mobile-web-app-title" content="Paypals" />
         <link rel="apple-touch-icon" href="/icons/icon-180x180.svg" />
         <link rel="icon" type="image/svg+xml" href="/icons/icon-192x192.svg" />
       </head>
@@ -62,21 +75,21 @@ export default function RootLayout({
           toastOptions={{
             duration: 4000,
             style: {
-              background: '#363636',
-              color: '#fff',
+              background: "#363636",
+              color: "#fff",
             },
             success: {
               duration: 3000,
               iconTheme: {
-                primary: '#4ade80',
-                secondary: '#fff',
+                primary: "#4ade80",
+                secondary: "#fff",
               },
             },
             error: {
               duration: 5000,
               iconTheme: {
-                primary: '#ef4444',
-                secondary: '#fff',
+                primary: "#ef4444",
+                secondary: "#fff",
               },
             },
           }}

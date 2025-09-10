@@ -7,7 +7,11 @@ import useCavos from "@/hooks/useCavos";
 import { useRouter } from "next/navigation";
 import { Check, Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { validateSignupForm, type SignupFormData, getErrorMessage } from "@/lib/utils";
+import {
+  validateSignupForm,
+  type SignupFormData,
+  getErrorMessage,
+} from "@/lib/utils";
 import toast from "react-hot-toast";
 
 export default function SignupPage() {
@@ -21,9 +25,9 @@ export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isSigningUp, setIsSigningUp] = useState(false);
-  const [signupStatus, setSignupStatus] = useState<"idle" | "pending" | "success">(
-    "idle"
-  );
+  const [signupStatus, setSignupStatus] = useState<
+    "idle" | "pending" | "success"
+  >("idle");
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
   const validateForm = () => {
@@ -50,7 +54,9 @@ export default function SignupPage() {
         setSignupStatus("success");
         setTimeout(() => router.push("/login"), 1500);
       } else {
-        toast.error(result.error || result.message || "Signup failed. Please try again.");
+        toast.error(
+          result.error || result.message || "Signup failed. Please try again."
+        );
         setSignupStatus("idle");
       }
     } catch (err: any) {
@@ -77,11 +83,7 @@ export default function SignupPage() {
           <div className="flex items-center justify-between h-16">
             <Link href="/" className="flex items-center space-x-2 group">
               <div className="flex items-center space-x-1 flex-shrink-0">
-                <span className="text-2xl">💰</span>
-                <h1 className="text-xl font-bold text-black">
-                  Broke
-                  <span className="text-primary text-bounce">Together</span>
-                </h1>
+                <h1 className="text-xl font-bold text-black">Paypals</h1>
               </div>
             </Link>
           </div>
@@ -99,7 +101,7 @@ export default function SignupPage() {
               </h2>
               <p className="text-gray-600 font-sans text-lg">
                 {signupStatus === "idle" &&
-                  "Sign up to get started with BrokeTogether."}
+                  "Sign up to get started with Paypals."}
                 {signupStatus === "pending" && "Creating your account..."}
                 {signupStatus === "success" && "Account created successfully!"}
               </p>

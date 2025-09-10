@@ -61,7 +61,7 @@ export function BalanceCard({ onCreateGroup }: BalanceCardProps) {
         <div className="relative z-10">
           {/* Header */}
           <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center space-x-3">
+            <div className="flex items-start space-x-3">
               <div>
                 <h3 className="text-lg lg:text-xl font-semibold text-white flex items-center space-x-2">
                   <span>{formatAddress(address)}</span>
@@ -84,16 +84,16 @@ export function BalanceCard({ onCreateGroup }: BalanceCardProps) {
             </div>
 
             <button
-              className="bg-white/20 border border-white/30 text-white hover:text-white px-2 py-1 rounded-xl font-medium transition-all duration-200 hover:scale-105 flex items-center justify-center space-x-2 text-sm lg:text-base disabled:opacity-60 disabled:cursor-not-allowed"
+              className="bg-white/20 border border-white/30 text-white hover:text-white px-2 py-1 rounded-xl font-medium transition-all duration-200 hover:scale-105 flex items-center justify-center space-x-2 text-xs lg:text-base disabled:opacity-60 disabled:cursor-not-allowed"
               disabled={isFetchingBalance || isLoadingBalance}
               onClick={() => refetchBalance()}
             >
-              <RefreshCcw className="w-4 h-4" />
+              <RefreshCcw className="lg:w-4 w-3 h-3 lg:h-4" />
               <span>Refresh</span>
             </button>
           </div>
 
-          <div className="mb-8 flex justify-between items-center">
+          <div className="mb-8 flex justify-between items-start lg:items-center">
             <div>
               {isLoadingBalance || isFetchingBalance ? (
                 <div className="space-y-2">
@@ -102,7 +102,7 @@ export function BalanceCard({ onCreateGroup }: BalanceCardProps) {
                 </div>
               ) : (
                 <>
-                  <p className="text-4xl lg:text-5xl font-bold text-white mb-2">
+                  <p className="text-2xl lg:text-5xl font-bold text-white mb-2">
                     {showBalance
                       ? `${formatBalance(Number(balance) / 1000000 || 0)} USDC`
                       : "•••••"}
@@ -115,9 +115,9 @@ export function BalanceCard({ onCreateGroup }: BalanceCardProps) {
             </div>
             <button
               onClick={onCreateGroup}
-              className="bg-[#B3DE01] rounded-full p-3 hover:bg-white/30 transition-colors"
+              className="bg-[#B3DE01] rounded-full p-2 lg:p-3 hover:bg-white/30 transition-colors"
             >
-              <Plus className="w-8 h-8 text-black font-extrabold" />
+              <Plus className="w-5 h-5 lg:w-8 lg:h-8 text-black font-extrabold" />
             </button>
           </div>
         </div>

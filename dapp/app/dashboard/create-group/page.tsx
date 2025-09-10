@@ -89,7 +89,7 @@ function CreateGroupPageContent() {
     <div className="min-h-screen bg-gray-50">
       <AppHeader title="Create Group" onBack={handleBack} showBack={true} />
 
-      <main className="px-10 py-6 lg:max-w-xl lg:mx-auto bg-white rounded-2xl lg:p-10 shadow-sm lg:mt-6">
+      <main className="px-10 py-6 mx-4 lg:max-w-xl lg:mx-auto bg-white rounded-2xl lg:p-10 shadow-sm lg:mt-6">
         <div className="space-y-5">
           <div className="text-center">
             <p className="text-black/60 mt-2">
@@ -109,7 +109,7 @@ function CreateGroupPageContent() {
                   setFormData((prev) => ({ ...prev, name: e.target.value }))
                 }
                 placeholder="e.g., Weekend Trip, Dinner Club..."
-                className="w-full bg-white border border-black/20 rounded-xl px-4 py-3 text-black placeholder-black/40 focus:outline-none focus:ring-2 focus:ring-[#B3DE01] focus:border-transparent transition-all duration-200"
+                className="w-full bg-white border border-black/20 rounded-xl px-4 py-2 lg:py-3 text-black placeholder-black/40 focus:outline-none focus:ring-2 focus:ring-[#B3DE01] focus:border-transparent transition-all duration-200"
                 required
               />
             </div>
@@ -124,7 +124,7 @@ function CreateGroupPageContent() {
                     key={emoji}
                     type="button"
                     onClick={() => setFormData((prev) => ({ ...prev, emoji }))}
-                    className={`w-12 h-12 text-2xl rounded-xl border-2 transition-all duration-200 hover:scale-110 ${
+                    className={`lg:w-12 w-10 h-10 lg:h-12 text-base lg:text-2xl rounded-xl border-2 transition-all duration-200 hover:scale-110 ${
                       formData.emoji === emoji
                         ? "border-[#B3DE01] bg-green-50"
                         : "border-black/20 hover:border-green-200"
@@ -164,14 +164,14 @@ function CreateGroupPageContent() {
               <button
                 type="button"
                 onClick={handleBack}
-                className="flex-1 px-6 py-3 border border-gray-200 rounded-xl text-gray-700 font-medium hover:bg-gray-50 transition-colors"
+                className="flex-1 px-3 lg:px-6 py-3 border border-gray-200 rounded-xl text-gray-700 font-medium text-sm hover:bg-gray-50 transition-colors h-fit"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={!formData.name.trim() || isSubmitting}
-                className="flex-1 px-2 py-3 bg-black text-white rounded-xl font-medium hover:bg-gray-800 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
+                className="flex-1 px-2 py-3 bg-black text-white rounded-xl font-medium hover:bg-gray-800 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center space-x-2 text-sm shrink-0"
               >
                 {isSubmitting ? (
                   <>
@@ -180,7 +180,7 @@ function CreateGroupPageContent() {
                   </>
                 ) : (
                   <>
-                    <Smile className="w-4 h-4" />
+                    <Smile className="w-4 h-4 hidden lg:flex" />
                     <span>Create Group</span>
                   </>
                 )}

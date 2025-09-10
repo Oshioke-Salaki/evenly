@@ -38,10 +38,7 @@ export function Header() {
       <div className="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           <div className="flex items-center space-x-1 flex-shrink-0">
-            <span className="text-2xl">💰</span>
-            <h1 className="text-xl font-bold text-black">
-              Broke<span className="text-primary text-bounce">Together</span>
-            </h1>
+            <h1 className="text-xl font-bold text-black">Paypals</h1>
           </div>
 
           <nav className="hidden md:flex items-center space-x-8">
