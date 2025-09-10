@@ -147,6 +147,7 @@ function AddBillPageContent() {
     setIsSubmitting(true);
 
     try {
+      const fixedAmount = Number(formData.amount).toFixed(2);
       const result = await cavosAuth.executeCalls(
         address,
         [
@@ -155,7 +156,7 @@ function AddBillPageContent() {
             entrypoint: "add_expense",
             calldata: [
               cairo.uint256(Number(groupId)),
-              cairo.uint256(Number(formData.amount) * 100),
+              cairo.uint256(parseFloat(fixedAmount) * 100),
               byteArray.byteArrayFromString(formData.name),
             ],
           },
