@@ -1,31 +1,18 @@
 "use client";
 
-import { useState } from "react";
 import { AppHeader } from "../components/navigation/AppHeader";
 import { BalanceCard } from "../components/sections/BalanceCard";
 import { QuickActions } from "../components/sections/QuickActions";
 import { GroupsList } from "../components/sections/GroupsList";
-import { CreateGroupBottomSheet } from "../components/sections/CreateGroupBottomSheet";
 import { useRouter } from "next/navigation";
 
 export default function MobileAppHome() {
-  const [showCreateGroup, setShowCreateGroup] = useState(false);
-
   const router = useRouter();
-
-  const handleMenuClick = () => {
-    console.log("Menu clicked");
-  };
-
-  const handleCreateGroup = (groupData: any) => {
-    console.log("Creating group:", groupData);
-    // Here you would typically call an API to create the group
-  };
 
   return (
     <>
       {/* Header - Full width, not constrained */}
-      <AppHeader onMenuClick={handleMenuClick} title="Overview" />
+      <AppHeader title="Overview" />
 
       {/* Main Content - Constrained on desktop */}
       <div className="min-h-screen lg:max-w-5xl mx-auto bg-gray-50 pt-10 pb-20 lg:py-10">

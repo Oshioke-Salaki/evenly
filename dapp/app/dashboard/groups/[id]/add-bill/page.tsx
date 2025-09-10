@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useEffect, Suspense } from "react";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Upload, FileText, Loader2, X } from "lucide-react";
+import { useParams, useRouter } from "next/navigation";
+import { Loader2 } from "lucide-react";
 import { AppHeader } from "../../../components/navigation/AppHeader";
 import { useProfile } from "@/stores/profileStore";
 import useCavos from "@/hooks/useCavos";
@@ -192,7 +192,7 @@ function AddBillPageContent() {
 
   return (
     <div className="min-h-screen bg-gray-50 ">
-      <AppHeader title="Add Bill" onBack={handleBack} showBack={true} />
+      <AppHeader title="Add Bill" onBack={handleBack} />
 
       <main className="px-4 py-6 lg:max-w-2xl lg:mx-auto lg:bg-white lg:rounded-3xl lg:p-10 lg:shadow-sm lg:mt-6">
         <form
