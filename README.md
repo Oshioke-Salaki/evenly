@@ -1,13 +1,13 @@
-# BrokeTogether
+# Paypals
 
 Splitting bills, not friendships.
 
-**BrokeTogether** is the easiest way for friends to **split bills without stress**.  
-Instead of sending your wallet address 10 times (and hoping people pay 😭), BrokeTogether tracks shared bills and lets everyone clear their balance in one go.
+**Paypals** is the easiest way for friends to **split bills without stress**.  
+Instead of sending your wallet address 10 times (and hoping people pay 😭), Paypals tracks shared bills and lets everyone clear their balance in one go.
 
 ---
 
-## ✨ Why BrokeTogether?
+## ✨ Why Paypals?
 
 - **One link to rule them all** – No more dropping wallet addresses in group chats.
 - **Transparent tracking** – Everyone sees what they owe in real-time.
