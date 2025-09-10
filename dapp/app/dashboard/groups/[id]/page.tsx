@@ -23,6 +23,7 @@ import {
   calculateGroupSettledPercentage,
   formatEpochTimeLong,
   formatStarknetAddress,
+  formatBalance,
 } from "@/lib/utils";
 import { cairo, shortString } from "starknet";
 import { useProfile } from "@/stores/profileStore";
@@ -62,6 +63,10 @@ export default function MobileGroupDetailsPage() {
     "get_group_expenses",
     group_id ? [cairo.uint256(Number(group_id))] : undefined
   );
+
+  useEffect(() => {
+    console.log(group_bills, "group bills");
+  }, [group_bills]);
 
   const fetchGroupInfo = async (showLoading = false) => {
     if (showLoading) {
@@ -204,6 +209,7 @@ export default function MobileGroupDetailsPage() {
       const response = await fetch(`/api/transactions?groupId=${group_id}`);
       if (response.ok) {
         const data = await response.json();
+        console.log(data, "txnss");
         setTransactions(data);
       }
     } catch (error) {
@@ -356,7 +362,7 @@ export default function MobileGroupDetailsPage() {
               </div>
               <div className="text-right">
                 <div className="text-lg lg:text-3xl font-bold">
-                  ${groupData.total_expenses}
+                  ${Number(groupData.total_expenses) / 100}
                 </div>
                 <div className="text-gray-400 text-sm">Total Spending</div>
               </div>
@@ -508,7 +514,7 @@ export default function MobileGroupDetailsPage() {
                   </div>
                   <div className="text-right">
                     <p className="text-sm font-bold text-gray-900">
-                      ${Number(bill.amount)}
+                      {formatBalance(bill.amount)}
                     </p>
                     <p className="text-xs text-gray-500">
                       {/* by {shortString.decodeShortString(bill.payer) || "Unknown"} */}
@@ -595,7 +601,7 @@ export default function MobileGroupDetailsPage() {
                     </div>
                     <div className="text-right">
                       <p className="text-base font-semibold text-gray-900">
-                        ${transaction.amount.toFixed(0)} USDC
+                        ${Number(transaction.amount / 100).toFixed(2)} USDC
                       </p>
                     </div>
                   </div>

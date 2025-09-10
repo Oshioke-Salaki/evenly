@@ -25,7 +25,7 @@ function AddBillPageContent() {
   const [formData, setFormData] = useState({
     name: "",
     amount: "",
-    paidBy: "you",
+    paidBy: username,
   });
 
   const [billTab, setBillTab] = useState<"manual" | "receipt">("manual");
@@ -147,7 +147,7 @@ function AddBillPageContent() {
     setIsSubmitting(true);
 
     try {
-      const fixedAmount = Number(formData.amount).toFixed(2);
+      const cleanAmount = parseFloat(Number(formData.amount).toFixed(2)) * 100;
       const result = await cavosAuth.executeCalls(
         address,
         [
@@ -156,7 +156,7 @@ function AddBillPageContent() {
             entrypoint: "add_expense",
             calldata: [
               cairo.uint256(Number(groupId)),
-              cairo.uint256(parseFloat(fixedAmount) * 100),
+              cairo.uint256(cleanAmount),
               byteArray.byteArrayFromString(formData.name),
             ],
           },
@@ -167,7 +167,7 @@ function AddBillPageContent() {
       if (result && result.txHash && username) {
         // Log transaction to history
         await addTransactionHistory({
-          amount: parseFloat(formData.amount),
+          amount: cleanAmount,
           name: formData.name,
           paidBy: username,
           type: "ADD_BILL",

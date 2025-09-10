@@ -7,8 +7,16 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export const formatBalance = (amount: number) => {
-  return amount.toFixed(2);
+export const formatBalance = (amount: number | bigint) => {
+  // Convert BigInt to number if needed
+  const numAmount =
+    typeof amount === "bigint" ? Number(amount) / 100 : amount / 100;
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(Math.abs(numAmount));
 };
 
 export const BROKE_TOGETHER_CA =
@@ -223,7 +231,7 @@ export function parseI129(
 
 export function formatI129Balance(
   value: { mag: bigint; sign: boolean } | undefined | null,
-  decimals = 4
+  decimals = 6
 ): string {
   if (!value) return "0";
   const { mag } = value;

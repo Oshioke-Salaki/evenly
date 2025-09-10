@@ -60,6 +60,8 @@ function AddBillModal({
 
     setIsLoading(true);
     try {
+      const cleanAmount =
+        parseFloat(Number(newBillData.amount).toFixed(2)) * 100;
       const result = await cavosAuth.executeCalls(
         address,
         [

@@ -104,11 +104,11 @@ export function BalanceCard({ onCreateGroup }: BalanceCardProps) {
                 <>
                   <p className="text-2xl lg:text-5xl font-bold text-white mb-2">
                     {showBalance
-                      ? `${formatBalance(Number(balance) / 1000000 || 0)} USDC`
+                      ? `${formatBalance(Number(balance) / 10000 || 0)} USDC`
                       : "•••••"}
                   </p>
                   <p className="text-white/60 text-sm lg:text-base">
-                    ≈ ${formatBalance(Number(balance) / 1000000 || 0)}
+                    ≈ {formatBalance(Number(balance) / 10000 || 0)}
                   </p>
                 </>
               )}

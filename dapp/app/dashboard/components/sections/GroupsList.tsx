@@ -30,7 +30,8 @@ export function GroupsList({
 
   const formatBalance = (amount: number | bigint) => {
     // Convert BigInt to number if needed
-    const numAmount = typeof amount === "bigint" ? Number(amount) : amount;
+    const numAmount =
+      typeof amount === "bigint" ? Number(amount) / 1000000 : amount / 1000000;
     return new Intl.NumberFormat("en-US", {
       style: "currency",
       currency: "USD",
@@ -123,7 +124,7 @@ export function GroupsList({
                         <Users className="w-3 h-3" />
                         <span>{memberCount} members</span>
                       </span>
-                      <span>{formatBalance(totalExpenses)}</span>
+                      <span>${Number(totalExpenses) / 100}</span>
                     </div>
                   </div>
 

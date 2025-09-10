@@ -41,11 +41,11 @@ export function AddBillBottomSheet({
     if (!billData.name.trim() || !billData.amount.trim()) return;
 
     setIsSubmitting(true);
-    
+
     // Simulate API call
     setTimeout(() => {
       onAddBill?.(billData);
-      
+
       // Reset form
       resetBillModal();
       setIsSubmitting(false);
@@ -279,9 +279,7 @@ export function AddBillBottomSheet({
 
         {/* Paid By */}
         <div className="space-y-2">
-          <label className="text-sm font-medium text-gray-700">
-            Paid By
-          </label>
+          <label className="text-sm font-medium text-gray-700">Paid By</label>
           <select
             value={billData.paidBy}
             onChange={(e) =>
@@ -322,7 +320,9 @@ export function AddBillBottomSheet({
             {isSubmitting ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>{billTab === "receipt" ? "Processing..." : "Adding..."}</span>
+                <span>
+                  {billTab === "receipt" ? "Processing..." : "Adding..."}
+                </span>
               </>
             ) : (
               "Add Bill"
