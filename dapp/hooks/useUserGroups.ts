@@ -31,7 +31,6 @@ export function useUserGroups(walletAddress?: string) {
             readContractRaw("get_group", [groupId])
           )
         );
-        console.log(groupResults);
         setGroupsData(groupResults);
       } catch (err) {
         console.error("Error fetching groups:", err);

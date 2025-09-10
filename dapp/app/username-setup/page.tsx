@@ -38,7 +38,6 @@ export default function UsernameSetupPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log(status, address, accessToken, "status, address, accessToken");
 
     if (!address || !accessToken) {
       toast.error("Please signin to your account to continue");

@@ -1,16 +1,16 @@
-'use client'
+"use client";
 
-import { RefreshCcw, Plus } from 'lucide-react'
-import GroupsGrid from '@/app/dashboard/components/GroupsGrid'
+import GroupsGrid from "@/app/dashboard-v1/components/GroupsGrid";
+import { RefreshCcw, Plus } from "lucide-react";
 
 interface GroupsSectionProps {
-  groupsData: any[]
-  refetchUserGroups: () => void
-  isFetchingUserGroups: boolean
-  isLoadingUserGroups: boolean
-  isLoading: boolean
-  error: string | null
-  onCreateGroup: () => void
+  groupsData: any[];
+  refetchUserGroups: () => void;
+  isFetchingUserGroups: boolean;
+  isLoadingUserGroups: boolean;
+  isLoading: boolean;
+  error: string | null;
+  onCreateGroup: () => void;
 }
 
 export default function GroupsSection({
@@ -20,9 +20,8 @@ export default function GroupsSection({
   isLoadingUserGroups,
   isLoading,
   error,
-  onCreateGroup
-}: GroupsSectionProps ) {
-
+  onCreateGroup,
+}: GroupsSectionProps) {
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -55,5 +54,5 @@ export default function GroupsSection({
         error={error}
       />
     </div>
-  )
+  );
 }

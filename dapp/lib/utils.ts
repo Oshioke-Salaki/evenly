@@ -226,8 +226,7 @@ export function formatI129Balance(
   decimals = 4
 ): string {
   if (!value) return "0";
-  console.log(value);
-  const { mag, sign } = value;
+  const { mag } = value;
 
   const divisor = 10n ** BigInt(decimals);
 
@@ -247,16 +246,7 @@ export function formatI129Balance(
   if (mag === 0n) {
     return "0";
   }
-
-  // if (sign) {
-  //   // negative
-  //   return `+$${formatted}`;
-  // } else {
-  //   // positive
-  //   return `-$${formatted}`;
-  // }
-
-  return formatted;
+  return Number(formatted).toFixed(2);
 }
 
 export function calculateGroupSettledPercentage(
@@ -279,4 +269,17 @@ export function calculateGroupSettledPercentage(
   const percentage = Math.max(0, (1 - owedFraction) * 100);
 
   return Math.min(100, percentage); // clamp between 0 and 100
+}
+
+export function formatBigIntAsFixed(raw: bigint): string {
+  const DECIMALS = 4n; // number of decimal places
+  const divisor = 10n ** DECIMALS; // 10^4 = 10000n
+
+  const integerPart = raw / divisor; // integer part
+  const fractionalPart = raw % divisor; // fractional part (0 to 9999)
+
+  // Pad fractional part to ensure exactly 4 digits
+  const fractionStr = fractionalPart.toString().padStart(Number(DECIMALS), "0");
+
+  return Number(`${integerPart}.${fractionStr}`).toFixed(2);
 }

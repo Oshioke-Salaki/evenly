@@ -65,7 +65,6 @@ export default function SignupModal({ isOpen, onClose }: SignupModalProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     try {
       e.preventDefault();
-      console.log("clicked");
 
       if (!validateForm()) return;
 
@@ -76,8 +75,6 @@ export default function SignupModal({ isOpen, onClose }: SignupModalProps) {
         "Sassword123",
         process.env.NEXT_PUBLIC_CAVOS_ORG_SECRET!
       );
-      console.log(result);
-      console.log("Access token:", result.data.authData.accessToken);
 
       localStorage.setItem("accessToken", result.data.authData.accessToken);
       localStorage.setItem("refreshToken", result.data.authData.refreshToken);
@@ -185,7 +182,9 @@ export default function SignupModal({ isOpen, onClose }: SignupModalProps) {
                   </button>
                 </div>
                 {errors.password && (
-                  <p className="text-blue-500 text-sm mt-1">{errors.password}</p>
+                  <p className="text-blue-500 text-sm mt-1">
+                    {errors.password}
+                  </p>
                 )}
               </div>
 
