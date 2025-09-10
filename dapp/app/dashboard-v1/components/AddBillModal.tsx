@@ -35,7 +35,7 @@ function AddBillModal({
   setIsLoading,
 }: AddBillModalProps) {
   const { cavosAuth } = useCavos();
-  const { address, accessToken } = useProfile();
+  const { address, accessToken, username } = useProfile();
   const { addTransactionHistory } = useTransactionHistory();
   const [newBillData, setNewBillData] = useState({
     name: "",
@@ -75,12 +75,12 @@ function AddBillModal({
         ],
         accessToken
       );
-      if (result && result.txHash) {
+      if (result && result.txHash && username) {
         // Log transaction to history
         await addTransactionHistory({
           amount: parseFloat(newBillData.amount),
           name: newBillData.name,
-          paidBy: newBillData.paidBy,
+          paidBy: username,
           type: "ADD_BILL",
           groupId: groupId.toString(),
           userAddress: address,
@@ -326,6 +326,7 @@ function AddBillModal({
             </label>
             <select
               value={newBillData.paidBy}
+              disabled={true}
               onChange={(e) =>
                 setNewBillData((prev) => ({
                   ...prev,

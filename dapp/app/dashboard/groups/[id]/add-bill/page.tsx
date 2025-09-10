@@ -17,7 +17,7 @@ import toast from "react-hot-toast";
 function AddBillPageContent() {
   const router = useRouter();
   const { id: groupId } = useParams();
-  const { address, accessToken } = useProfile();
+  const { address, accessToken, username } = useProfile();
   const { cavosAuth } = useCavos();
 
   const { addTransactionHistory } = useTransactionHistory();
@@ -163,12 +163,12 @@ function AddBillPageContent() {
         accessToken
       );
 
-      if (result && result.txHash) {
+      if (result && result.txHash && username) {
         // Log transaction to history
         await addTransactionHistory({
           amount: parseFloat(formData.amount),
           name: formData.name,
-          paidBy: formData.paidBy,
+          paidBy: username,
           type: "ADD_BILL",
           groupId: groupId.toString(),
           userAddress: address,
@@ -370,8 +370,9 @@ function AddBillPageContent() {
             <select
               name="paidBy"
               value={formData.paidBy}
+              disabled={true}
               onChange={handleInputChange}
-              className="w-full px-4 py-3 bg-white border border-black/20 rounded-xl text-black focus:outline-none focus:ring-2 focus:ring-[#B3DE01] focus:border-transparent transition-all duration-200"
+              className="w-full px-4 py-3 bg-white border border-black/20 rounded-xl text-black focus:outline-none focus:ring-2 focus:ring-[#B3DE01] focus:border-transparent transition-all duration-200 disabled:cursor-not-allowed opacity-60"
             >
               <option value="you">You</option>
               {groupMembersData.map((friend, i) => (

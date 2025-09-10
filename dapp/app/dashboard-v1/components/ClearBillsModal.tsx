@@ -33,7 +33,7 @@ function ClearBillsModal({
   groupId,
 }: ClearBillsModalProps) {
   const { cavosAuth } = useCavos();
-  const { address, accessToken } = useProfile();
+  const { address, accessToken, username } = useProfile();
   // const { addTransactionHistory } = useTransactionHistory(groupId.toString());
   const { addTransactionHistory } = useTransactionHistory();
   const [isLoading, setIsLoading] = useState(false);
@@ -59,13 +59,13 @@ function ClearBillsModal({
       ];
 
       const result = await cavosAuth.executeCalls(address, call, accessToken);
-      if (result && result.txHash) {
+      if (result && result.txHash && username) {
         // Log transaction to history
         const settlementAmount = Number(formatI129Balance(userDebtBalance));
         await addTransactionHistory({
           amount: settlementAmount,
           name: "Settlement - All Outstanding Bills",
-          paidBy: address,
+          paidBy: username,
           type: "SETTLE_BILL",
           groupId: groupId.toString(),
           userAddress: address,
