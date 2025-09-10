@@ -33,7 +33,7 @@ export async function readContractRaw(
   args: unknown[] = []
 ): Promise<unknown> {
   const provider = new RpcProvider({
-    nodeUrl: "https://starknet-sepolia.public.blastapi.io",
+    nodeUrl: process.env.NEXT_PUBLIC_RPC_URL,
   });
 
   // Instantiate contract

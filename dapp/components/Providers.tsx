@@ -7,7 +7,7 @@ import { StarknetConfig, voyager, jsonRpcProvider } from "@starknet-react/core";
 export function StarknetProvider({ children }: { children: React.ReactNode }) {
   const rpc = useCallback((chain: Chain) => {
     return {
-      nodeUrl: "https://starknet-sepolia.public.blastapi.io",
+      nodeUrl: process.env.NEXT_PUBLIC_RPC_URL,
     };
   }, []);
 
