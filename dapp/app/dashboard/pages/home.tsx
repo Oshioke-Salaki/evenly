@@ -28,7 +28,7 @@ export default function MobileAppHome() {
       <AppHeader onMenuClick={handleMenuClick} title="Overview" />
 
       {/* Main Content - Constrained on desktop */}
-      <div className="min-h-screen lg:max-w-5xl mx-auto bg-gray-50 pb-20 lg:py-10">
+      <div className="min-h-screen lg:max-w-5xl mx-auto bg-gray-50 pt-10 pb-20 lg:py-10">
         <main className="space-y-0">
           {/* Balance Card */}
           <BalanceCard

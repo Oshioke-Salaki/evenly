@@ -153,7 +153,7 @@ export function HowItWorks() {
               🚀 <strong>Ready to make bill-splitting effortless?</strong>
             </p>
             <p className="text-gray-600 text-sm font-modern">
-              Join thousands of groups already using BrokeTogether
+              Join thousands of groups already using Paypals
             </p>
           </div>
 

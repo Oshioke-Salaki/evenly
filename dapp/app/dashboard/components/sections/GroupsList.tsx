@@ -73,12 +73,14 @@ export function GroupsList({
             Create Group
           </Link>
         )}
-        <Link
-          href="/dashboard/groups"
-          className="py-2 bg-black rounded-lg text-white px-5"
-        >
-          View all groups
-        </Link>
+        {!all && (
+          <Link
+            href="/dashboard/groups"
+            className="py-2 bg-black rounded-lg text-white px-5"
+          >
+            View all groups
+          </Link>
+        )}
       </div>
 
       <div className="space-y-3">

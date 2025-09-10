@@ -347,11 +347,15 @@ export default function MobileGroupDetailsPage() {
           <div className="relative z-10">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h2 className="text-2xl font-bold mb-2">Group Overview</h2>
-                <p className="text-gray-300">Track expenses and settle debts</p>
+                <h2 className="text-base lg:text-2xl font-bold mb-1 lg:mb-2">
+                  Group Overview
+                </h2>
+                <p className="text-gray-300 text-xs lg:text-base">
+                  Track expenses and settle debts
+                </p>
               </div>
               <div className="text-right">
-                <div className="text-3xl font-bold">
+                <div className="text-lg lg:text-3xl font-bold">
                   ${groupData.total_expenses}
                 </div>
                 <div className="text-gray-400 text-sm">Total Spending</div>
@@ -360,7 +364,7 @@ export default function MobileGroupDetailsPage() {
 
             <button
               onClick={handleAddBill}
-              className="w-full  lg:w-fit px-8 bg-[#B3DE01]  text-black py-3 rounded-xl font-semibold text-base transition-colors duration-200 hover:bg-[#A3CE01] flex items-center justify-center space-x-2"
+              className="w-full lg:w-fit px-8 bg-[#B3DE01]  text-black py-2 lg:py-3 rounded-xl font-semibold text-sm lg:text-base transition-colors duration-200 hover:bg-[#A3CE01] flex items-center justify-center space-x-2"
             >
               <Plus className="w-4 h-4" />
               <span>Add Bill</span>
@@ -369,7 +373,7 @@ export default function MobileGroupDetailsPage() {
         </div>
 
         {/* Quick Stats */}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
           <div className="bg-white rounded-2xl p-4 border border-gray-100">
             <div className="flex items-center space-x-3">
               <div className="w-10 h-10 bg-gray-100 rounded-xl flex items-center justify-center">
@@ -378,7 +382,7 @@ export default function MobileGroupDetailsPage() {
               <div>
                 <p className="text-xs text-gray-600">Your Debt</p>
                 <p
-                  className={`text-sm font-bold ${
+                  className={`text-xs lg:text-sm font-bold ${
                     userDebtBalance?.sign && Number(userDebtBalance?.mag) !== 0
                       ? "text-red-600"
                       : "text-gray-900"
@@ -407,7 +411,7 @@ export default function MobileGroupDetailsPage() {
               </div>
               <div>
                 <p className="text-xs text-gray-600">Members</p>
-                <p className="text-sm font-bold text-gray-900">
+                <p className="text-xs lg:text-sm font-bold text-gray-900">
                   {totalMembers}
                 </p>
               </div>
@@ -424,12 +428,14 @@ export default function MobileGroupDetailsPage() {
               </div>
               <div>
                 <p className="text-xs text-gray-600">Active Bills</p>
-                <p className="text-sm font-bold text-gray-900">{totalBills}</p>
+                <p className="text-xs lg:text-sm font-bold text-gray-900">
+                  {totalBills}
+                </p>
               </div>
             </div>
           </button>
 
-          <div className="bg-white rounded-2xl p-4 border border-gray-100">
+          {/* <div className="bg-white rounded-2xl p-4 border border-gray-100">
             <div className="flex items-center space-x-3">
               <div className="w-10 h-10 bg-gray-100 rounded-xl flex items-center justify-center">
                 <PieChart className="w-5 h-5 text-gray-700" />
@@ -446,7 +452,7 @@ export default function MobileGroupDetailsPage() {
                 </p>
               </div>
             </div>
-          </div>
+          </div> */}
         </div>
 
         {/* Settle All Bills Button */}

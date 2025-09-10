@@ -43,7 +43,6 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
-
       // inititate login
       const response = await fetch("/api/login", {
         method: "POST",
@@ -78,7 +77,6 @@ export default function LoginPage() {
 
           router.push("/username-setup");
         }
-
       } else {
         const errorMessage =
           result.error || result.message || "Login failed. Please try again.";
@@ -96,13 +94,6 @@ export default function LoginPage() {
       setIsLoading(false);
     }
   };
-
-
-
-
-
-
-
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-accent/10 relative overflow-hidden">
@@ -127,11 +118,7 @@ export default function LoginPage() {
           <div className="flex items-center justify-between h-16">
             <Link href="/" className="flex items-center space-x-2 group">
               <div className="flex items-center space-x-1 flex-shrink-0">
-                <span className="text-2xl">💰</span>
-                <h1 className="text-xl font-bold text-black">
-                  Broke
-                  <span className="text-primary text-bounce">Together</span>
-                </h1>
+                <h1 className="text-xl font-bold text-black">Paypals</h1>
               </div>
             </Link>
           </div>
