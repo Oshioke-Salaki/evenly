@@ -143,12 +143,12 @@ export function GroupsList({
             <p className="text-sm lg:text-base text-gray-500 mb-4">
               Create your first group to start splitting expenses
             </p>
-            <button
-              onClick={onCreateGroup}
+            <Link
+              href="/dashboard/create-group"
               className="text-black text-sm lg:text-base font-medium hover:text-gray-600 transition-colors"
             >
               Create Group
-            </button>
+            </Link>
           </div>
         )}
       </div>

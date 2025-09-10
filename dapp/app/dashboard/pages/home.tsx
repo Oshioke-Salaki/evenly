@@ -40,15 +40,15 @@ export default function MobileAppHome() {
           {/* Recent Transactions */}
           {/* <RecentTransactions /> */}
 
-          <GroupsList onCreateGroup={() => setShowCreateGroup(true)} />
+          <GroupsList />
         </main>
 
         {/* Create Group Bottom Sheet */}
-        <CreateGroupBottomSheet
+        {/* <CreateGroupBottomSheet
           open={showCreateGroup}
           onOpenChange={setShowCreateGroup}
           onCreateGroup={handleCreateGroup}
-        />
+        /> */}
       </div>
     </>
   );

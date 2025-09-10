@@ -9,7 +9,7 @@ export default function MobileAppGroups() {
 
       {/* Main Content */}
       <main className="pt-4 lg:max-w-5xl mx-auto">
-        <GroupsList all={true} showCreate={true} />
+        <GroupsList all={true} />
       </main>
     </div>
   );
