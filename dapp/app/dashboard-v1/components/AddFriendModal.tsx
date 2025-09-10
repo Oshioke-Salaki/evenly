@@ -96,6 +96,9 @@ function AddFriendModal({
               placeholder="Enter username or wallet address..."
               className="w-full px-4 py-3 bg-white border border-black/20 rounded-xl text-black placeholder-black/40 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
             />
+            {isValid === false && (
+              <p className="text-red-500 text-sm py-1">Not a registered user</p>
+            )}
           </div>
         </div>
 
@@ -108,9 +111,6 @@ function AddFriendModal({
             >
               {isLoading ? "Adding..." : "Add Friend"}
             </Button>
-            {isValid === false && (
-              <p className="text-blue-500 text-sm">Not a registered user</p>
-            )}
           </div>
         </ModalFooter>
       </ModalContent>

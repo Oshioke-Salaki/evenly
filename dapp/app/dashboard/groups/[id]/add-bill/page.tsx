@@ -155,7 +155,7 @@ function AddBillPageContent() {
             entrypoint: "add_expense",
             calldata: [
               cairo.uint256(Number(groupId)),
-              cairo.uint256(formData.amount),
+              cairo.uint256(Number(formData.amount) * 100),
               byteArray.byteArrayFromString(formData.name),
             ],
           },
