@@ -11,7 +11,8 @@ import { TxResult } from "@/lib/types";
 
 export default function UsernameSetupPage() {
   const router = useRouter();
-  const { user, address, accessToken, setUsername } = useProfile();
+  const { user, address, accessToken, setUsername, setAccessToken } =
+    useProfile();
 
   const { cavosAuth } = useCavos();
 
@@ -62,7 +63,9 @@ export default function UsernameSetupPage() {
         accessToken
       );
 
-      if (result && result.txHash) {
+      if (result && result.txHash && result.accessToken) {
+        setAccessToken(result.accessToken);
+
         setUsername(username);
         toast.success("Username set successfully!");
         router.push("/dashboard");

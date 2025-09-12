@@ -79,6 +79,7 @@ export default function CreateGroupModal({
       );
 
       if (result && result.txHash) {
+        
         toast.success("Group created successfully!");
         onClose();
       }

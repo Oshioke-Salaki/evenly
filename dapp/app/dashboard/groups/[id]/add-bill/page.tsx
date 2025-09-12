@@ -17,7 +17,7 @@ import toast from "react-hot-toast";
 function AddBillPageContent() {
   const router = useRouter();
   const { id: groupId } = useParams();
-  const { address, accessToken, username } = useProfile();
+  const { address, accessToken, username, setAccessToken } = useProfile();
   const { cavosAuth } = useCavos();
 
   const { addTransactionHistory } = useTransactionHistory();
@@ -164,7 +164,9 @@ function AddBillPageContent() {
         accessToken
       );
 
-      if (result && result.txHash && username) {
+      if (result && result.txHash && username && result.accessToken) {
+        setAccessToken(result.accessToken);
+
         // Log transaction to history
         await addTransactionHistory({
           amount: cleanAmount,

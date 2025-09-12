@@ -291,3 +291,6 @@ export function formatBigIntAsFixed(raw: bigint): string {
 
   return Number(`${integerPart}.${fractionStr}`).toFixed(2);
 }
+
+
+

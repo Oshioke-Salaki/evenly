@@ -13,7 +13,7 @@ import { useUserGroups } from "@/hooks/useUserGroups";
 
 function CreateGroupPageContent() {
   const router = useRouter();
-  const { address, accessToken } = useProfile();
+  const { address, accessToken, setAccessToken } = useProfile();
   const { refetchUserGroups } = useUserGroups(address);
   const { cavosAuth } = useCavos();
 
@@ -65,7 +65,8 @@ function CreateGroupPageContent() {
         accessToken
       );
 
-      if (result && result.txHash) {
+      if (result && result.txHash && result.accessToken) {
+        setAccessToken(result.accessToken);
         await refetchUserGroups();
         toast.success("Group created successfully!");
         router.back();

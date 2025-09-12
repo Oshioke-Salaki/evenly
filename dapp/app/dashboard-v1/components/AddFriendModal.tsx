@@ -31,7 +31,7 @@ function AddFriendModal({
   setIsLoading,
 }: AddFriendModalProps) {
   const { cavosAuth } = useCavos();
-  const { address, accessToken } = useProfile();
+  const { address, accessToken, setAccessToken } = useProfile();
   const [newFriendInput, setNewFriendInput] = useState("");
   const isValid = useValidateFriendInput(newFriendInput);
   const handleAddFriend = async () => {
@@ -59,7 +59,9 @@ function AddFriendModal({
       }
       const result = await cavosAuth.executeCalls(address, [call], accessToken);
 
-      if (result && result.txHash) {
+      if (result && result.txHash && result.accessToken) {
+        setAccessToken(result.accessToken);
+
         toast.success("Friend added successfully!");
         setIsAddFriendModalOpen(false);
       }
