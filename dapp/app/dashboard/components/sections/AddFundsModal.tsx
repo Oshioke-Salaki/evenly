@@ -5,6 +5,7 @@ import { Copy, AlertCircle, Check } from "lucide-react";
 import QRCode from "qrcode";
 import { Modal, ModalContent } from "@/components/ui/modal";
 import { useClipboard } from "@/hooks/useClipboard";
+import { normalizeAddress } from "@/lib/utils";
 
 interface AddFundsModalProps {
   isOpen: boolean;
@@ -70,7 +71,12 @@ export default function AddFundsModal({
           {/* Copy Address Button */}
           <div className="text-center">
             <button
-              onClick={() => copyToClipboard(walletAddress, "wallet address")}
+              onClick={() =>
+                copyToClipboard(
+                  normalizeAddress(walletAddress),
+                  "wallet address"
+                )
+              }
               className="bg-black hover:bg-gray-900 text-white px-4 py-3 rounded-lg flex items-center space-x-2 mx-auto transition-colors duration-200 text-sm"
             >
               {copied ? (

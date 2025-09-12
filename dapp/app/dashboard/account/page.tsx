@@ -5,6 +5,7 @@ import { User, LogOut, Copy, Check } from "lucide-react";
 import { useProfile } from "@/stores/profileStore";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { normalizeAddress } from "@/lib/utils";
 
 export default function AccountPage() {
   const { address, username, logout } = useProfile();
@@ -15,7 +16,7 @@ export default function AccountPage() {
     if (!address) return;
 
     try {
-      await navigator.clipboard.writeText(address);
+      await navigator.clipboard.writeText(normalizeAddress(address));
       setCopySuccess(true);
       setTimeout(() => setCopySuccess(false), 2000);
     } catch (err) {

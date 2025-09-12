@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Plus, Copy, Check, RefreshCcw } from "lucide-react";
 import { useProfile } from "@/stores/profileStore";
-import { formatBalance, USDC_CA } from "@/lib/utils";
+import { formatBalance, normalizeAddress, USDC_CA } from "@/lib/utils";
 import { useContractRead } from "@/hooks/useBlockchain";
 import { ERC20_ABI } from "@/abi/erc20_abi";
 import AddFundsModal from "@/components/AddFundsModal";
@@ -37,7 +37,7 @@ export function BalanceCard({ onCreateGroup }: BalanceCardProps) {
     if (!address) return;
 
     try {
-      await navigator.clipboard.writeText(address);
+      await navigator.clipboard.writeText(normalizeAddress(address));
       setCopySuccess(true);
       setTimeout(() => setCopySuccess(false), 2000);
     } catch (err) {

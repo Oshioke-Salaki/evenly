@@ -1,5 +1,6 @@
 import { Check, Copy } from "lucide-react";
 import { useClipboard } from "@/hooks/useClipboard";
+import { normalizeAddress } from "@/lib/utils";
 
 function MemberCardBasic({ member }: { member: any }) {
   const { copied, copyToClipboard } = useClipboard();
@@ -18,7 +19,12 @@ function MemberCardBasic({ member }: { member: any }) {
         <div className="flex gap-x-1 items-center">
           <p className="text-xs">{formatAddress(member?.address)}</p>
           <button
-            onClick={() => copyToClipboard(member?.address, "wallet address")}
+            onClick={() =>
+              copyToClipboard(
+                normalizeAddress(member?.address),
+                "wallet address"
+              )
+            }
             className="p-1 rounded-lg hover:bg-gray-200 transition-colors"
           >
             {copied ? (
