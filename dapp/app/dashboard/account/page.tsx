@@ -7,7 +7,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 export default function AccountPage() {
-  const { address, username } = useProfile();
+  const { address, username, logout } = useProfile();
   const [copySuccess, setCopySuccess] = useState(false);
   const router = useRouter();
 
@@ -24,8 +24,7 @@ export default function AccountPage() {
   };
 
   const handleLogout = () => {
-    // Clear profile data and redirect to login
-    // This would typically clear the store and redirect
+    logout();
     router.push("/login");
   };
 
@@ -39,7 +38,6 @@ export default function AccountPage() {
       <AppHeader title="Account" />
 
       <main className="px-4 py-6 lg:max-w-lg lg:mx-auto">
-        {/* User Profile Section */}
         <div className="bg-white rounded-3xl p-6 mb-6">
           <div className="text-center mb-6">
             <div className="w-20 h-20 bg-black rounded-full flex items-center justify-center mx-auto mb-4">
@@ -51,9 +49,7 @@ export default function AccountPage() {
             <p className="text-gray-500">Connected Account</p>
           </div>
 
-          {/* User Details */}
           <div className="space-y-4">
-            {/* Username */}
             <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
               <div>
                 <p className="text-sm font-medium text-gray-600">Username</p>
@@ -63,7 +59,6 @@ export default function AccountPage() {
               </div>
             </div>
 
-            {/* Wallet Address */}
             <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
               <div className="flex-1">
                 <p className="text-sm font-medium text-gray-600">
@@ -89,7 +84,6 @@ export default function AccountPage() {
           </div>
         </div>
 
-        {/* Logout Button */}
         <button
           onClick={handleLogout}
           className="w-full bg-white rounded-3xl p-6 flex items-center space-x-4 hover:bg-red-50 transition-colors"

@@ -66,6 +66,9 @@ export const useProfile = create<ProfileState>()(
         set({
           user: null,
           balance: null,
+          username: null,
+          accessToken: null,
+          address: "",
           isAuthenticated: false,
           isLoading: false,
         });
