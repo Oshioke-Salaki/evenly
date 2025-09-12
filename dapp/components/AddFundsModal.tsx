@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { Copy, Check, AlertCircle } from "lucide-react";
 import QRCode from "qrcode";
 import { Modal, ModalContent } from "@/components/ui/modal";
+import { normalizeAddress } from "@/lib/utils";
 
 interface AddFundsModalProps {
   isOpen: boolean;
@@ -41,7 +42,7 @@ export default function AddFundsModal({
 
   const handleCopyAddress = async () => {
     try {
-      await navigator.clipboard.writeText(walletAddress);
+      await navigator.clipboard.writeText(normalizeAddress(walletAddress));
       setCopySuccess(true);
       setTimeout(() => setCopySuccess(false), 2000);
     } catch (err) {
