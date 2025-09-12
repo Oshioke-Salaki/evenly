@@ -48,7 +48,7 @@ export default function MobileAppLayout({
         </div>
 
         {/* Bottom nav for mobile */}
-        {!isDesktop && <BottomNav variant="bottom" />}
+        <BottomNav variant="bottom" />
       </div>
     </div>
   );
