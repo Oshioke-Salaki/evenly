@@ -289,5 +289,5 @@ export function formatBigIntAsFixed(raw: bigint): string {
   // Pad fractional part to ensure exactly 4 digits
   const fractionStr = fractionalPart.toString().padStart(Number(DECIMALS), "0");
 
-  return Number(`${integerPart}.${fractionStr}`).toFixed(2);
+  return Number(`${integerPart}.${fractionStr}`).toFixed(4);
 }

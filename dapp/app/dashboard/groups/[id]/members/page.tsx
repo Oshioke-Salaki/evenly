@@ -176,7 +176,12 @@ export default function GroupMembersPage() {
                 >
                   <div className="flex items-center space-x-4">
                     <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center">
-                      <User className="w-6 h-6 text-gray-600" />
+                      <img
+                        src="/user-avatar.svg"
+                        className="w-10 h-10 mt-1"
+                        alt=""
+                      />
+                      {/* <User className="w-6 h-6 text-gray-600" /> */}
                     </div>
                     <div className="flex-1 min-w-0">
                       <h3 className="text-base font-semibold text-gray-900 truncate capitalize">

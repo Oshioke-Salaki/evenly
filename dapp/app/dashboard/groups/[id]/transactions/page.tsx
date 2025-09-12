@@ -117,7 +117,7 @@ export default function GroupTransactionsPage() {
                     >
                       <div className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center">
                         <span className="text-black text-lg">
-                          {transaction.type === "ADD_BILL" ? "↑" : "+"}
+                          {transaction.type === "ADD_BILL" ? "+" : "↑"}
                         </span>
                       </div>
                       <div className="flex-1 min-w-0">
@@ -125,14 +125,21 @@ export default function GroupTransactionsPage() {
                           {transaction.name}
                         </p>
                         <p className="text-sm text-gray-500">
-                          {transaction.type === "ADD_BILL" ? "Paid" : "Added"} ·{" "}
-                          {new Date(transaction.date).toLocaleDateString(
-                            "en-US",
-                            {
-                              month: "short",
-                              day: "numeric",
-                            }
-                          )}
+                          <span>
+                            {transaction.type === "ADD_BILL"
+                              ? "Bill added "
+                              : "Debt paid "}
+                            by {transaction.paidBy} ·{" "}
+                          </span>
+                          <span>
+                            {new Date(transaction.date).toLocaleDateString(
+                              "en-US",
+                              {
+                                month: "short",
+                                day: "numeric",
+                              }
+                            )}
+                          </span>
                         </p>
                       </div>
                       <div className="text-right">

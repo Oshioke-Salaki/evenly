@@ -102,7 +102,8 @@ export function GroupsList({
           ))
         ) : groupsData && groupsData.length > 0 ? (
           // Show actual groups data (limit to 3 for mobile view)
-          groupsData
+          [...groupsData]
+            .reverse()
             .slice(0, all ? groupsData.length + 1 : 3)
             .map((group: any, index: number) => {
               // Decode the group name and emoji properly

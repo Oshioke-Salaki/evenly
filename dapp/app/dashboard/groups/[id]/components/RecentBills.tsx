@@ -36,9 +36,9 @@ function RecentBills({
         <div className="flex justify-end mx-4 mb-6">
           <button
             onClick={() => setIsClearBillsModalOpen(true)}
-            className="w-fit bg-transparent text-black py-3 px-4 border-[0.08px] rounded-2xl text-sm font-semibold flex items-center space-x-2 hover:bg-[#A3DE01] hover:border-[#A3DE01] transition-colors"
+            className="w-fit bg-transparent text-black py-2 px-4 border-[0.08px] rounded-xl text-sm font-medium flex items-center space-x-2 hover:bg-[#A3DE01] hover:border-[#A3DE01] transition-colors"
           >
-            <CheckCircle className="w-4 h-4" />
+            <CheckCircle className="w-3 h-3" />
             <span>Settle All Bills</span>
           </button>
         </div>
@@ -100,7 +100,7 @@ function RecentBills({
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="text-sm font-bold text-gray-900">
+                    <p className="text-lg font-bold text-gray-900">
                       {formatBalance(bill.amount)}
                     </p>
                     <p className="text-xs text-gray-500"></p>

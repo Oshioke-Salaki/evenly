@@ -76,7 +76,7 @@ export default function AddFundsModal({
               {copied ? (
                 <Check className="w-3.5 h-3.5 text-green-600" />
               ) : (
-                <Copy className="w-3.5 h-3.5 text-gray-600" />
+                <Copy className="w-3.5 h-3.5 text-white" />
               )}
               <span>Copy address</span>
             </button>

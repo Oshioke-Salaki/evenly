@@ -1,50 +1,46 @@
-'use client'
+"use client";
 
-import { useState, useMemo } from 'react'
-import { useTransactionHistory } from '@/hooks/useTransactionHistory'
-import { Receipt, CreditCard, Wallet } from 'lucide-react'
+import { useState, useMemo } from "react";
+import { useTransactionHistory } from "@/hooks/useTransactionHistory";
+import { Receipt, CreditCard, Wallet } from "lucide-react";
 
 interface GroupTransactionsProps {
-  groupId: string
+  groupId: string;
 }
 
 export default function GroupTransactions({ groupId }: GroupTransactionsProps) {
-  const [showAll, setShowAll] = useState(false)
-  
-  const { isLoading, error } = useTransactionHistory()
-  
+  const [showAll, setShowAll] = useState(false);
+
+  const { isLoading, error } = useTransactionHistory();
+
   // Mock transactions data for now - replace with actual data fetching
-  const transactions: any[] = []
+  const transactions: any[] = [];
 
   // Group transactions by date
   const groupedTransactions = useMemo(() => {
-    const groups: { [key: string]: any[] } = {}
-    
-    transactions.forEach(transaction => {
-      const date = new Date(transaction.date)
-      const dateKey = date.toLocaleDateString('en-US', { 
-        year: 'numeric', 
-        month: 'long', 
-        day: 'numeric' 
-      })
-      
+    const groups: { [key: string]: any[] } = {};
+
+    transactions.forEach((transaction) => {
+      const date = new Date(transaction.date);
+      const dateKey = date.toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      });
+
       if (!groups[dateKey]) {
-        groups[dateKey] = []
+        groups[dateKey] = [];
       }
-      groups[dateKey].push(transaction)
-    })
-    
+      groups[dateKey].push(transaction);
+    });
+
     // Sort dates in descending order (newest first)
-    const sortedGroups = Object.entries(groups).sort(([a], [b]) => 
-      new Date(b).getTime() - new Date(a).getTime()
-    )
-    
-    return sortedGroups
-  }, [transactions])
+    const sortedGroups = Object.entries(groups).sort(
+      ([a], [b]) => new Date(b).getTime() - new Date(a).getTime()
+    );
 
-
-
-
+    return sortedGroups;
+  }, [transactions]);
 
   if (isLoading) {
     return (
@@ -74,7 +70,7 @@ export default function GroupTransactions({ groupId }: GroupTransactionsProps) {
           ))}
         </div>
       </div>
-    )
+    );
   }
 
   if (error) {
@@ -85,10 +81,12 @@ export default function GroupTransactions({ groupId }: GroupTransactionsProps) {
         </div>
         <div className="text-center py-8">
           <div className="text-red-600 mb-2">Failed to load transactions</div>
-          <div className="text-sm text-gray-500">Please refresh the page to try again</div>
+          <div className="text-sm text-gray-500">
+            Please refresh the page to try again
+          </div>
         </div>
       </div>
-    )
+    );
   }
 
   if (transactions.length === 0) {
@@ -100,13 +98,17 @@ export default function GroupTransactions({ groupId }: GroupTransactionsProps) {
         <div className="text-center py-8">
           <Receipt className="w-12 h-12 text-gray-400 mx-auto mb-3" />
           <div className="text-gray-600 mb-2">No transactions yet</div>
-          <div className="text-sm text-gray-500">Transactions will appear here when bills are added or settled</div>
+          <div className="text-sm text-gray-500">
+            Transactions will appear here when bills are added or settled
+          </div>
         </div>
       </div>
-    )
+    );
   }
 
-  const displayGroups = showAll ? groupedTransactions : groupedTransactions.slice(0, 2)
+  const displayGroups = showAll
+    ? groupedTransactions
+    : groupedTransactions.slice(0, 2);
 
   return (
     <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm">
@@ -117,11 +119,13 @@ export default function GroupTransactions({ groupId }: GroupTransactionsProps) {
             onClick={() => setShowAll(!showAll)}
             className="text-blue-600 hover:text-blue-700 text-sm font-medium"
           >
-            {showAll ? 'Show less' : `Show all (${groupedTransactions.length} days)`}
+            {showAll
+              ? "Show less"
+              : `Show all (${groupedTransactions.length} days)`}
           </button>
         )}
       </div>
-      
+
       <div className="space-y-4">
         {displayGroups.map(([date, dayTransactions]) => (
           <div key={date} className="space-y-4">
@@ -146,7 +150,7 @@ export default function GroupTransactions({ groupId }: GroupTransactionsProps) {
                       <div
                         className={`w-10 h-10 rounded-xl flex items-center justify-center  `}
                       >
-                        {transaction.type === 'ADD_BILL' ? (
+                        {transaction.type === "ADD_BILL" ? (
                           <Wallet className="w-5 h-5 " />
                         ) : (
                           <CreditCard className="w-5 h-5 text-green-600" />
@@ -157,12 +161,16 @@ export default function GroupTransactions({ groupId }: GroupTransactionsProps) {
                           {transaction.name}
                         </h3>
                         <div className="flex items-center space-x-2 text-sm text-gray-500">
-                          <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                            transaction.type === 'ADD_BILL'
-                              ? 'bg-red-100 text-red-700'
-                              : 'bg-green-100 text-green-700'
-                          }`}>
-                            {transaction.type === 'ADD_BILL' ? 'Bill Added' : 'Bill Settled'}
+                          <span
+                            className={`px-2 py-1 rounded-full text-xs font-medium ${
+                              transaction.type === "ADD_BILL"
+                                ? "bg-red-100 text-red-700"
+                                : "bg-green-100 text-green-700"
+                            }`}
+                          >
+                            {transaction.type === "ADD_BILL"
+                              ? "Bill Added"
+                              : "Bill Settled"}
                           </span>
                           <span>•</span>
                           <span>{transaction.paidBy}</span>
@@ -170,11 +178,13 @@ export default function GroupTransactions({ groupId }: GroupTransactionsProps) {
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className={`text-xl font-bold ${
-                        transaction.type === 'ADD_BILL' 
-                          ? 'text-red-600' 
-                          : 'text-green-600'
-                      }`}>
+                      <p
+                        className={`text-xl font-bold ${
+                          transaction.type === "ADD_BILL"
+                            ? "text-red-600"
+                            : "text-green-600"
+                        }`}
+                      >
                         ${transaction.amount.toFixed(2)}
                       </p>
                       <p className="text-sm text-gray-500">
@@ -189,5 +199,5 @@ export default function GroupTransactions({ groupId }: GroupTransactionsProps) {
         ))}
       </div>
     </div>
-  )
+  );
 }
