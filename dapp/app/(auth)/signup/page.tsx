@@ -1,0 +1,301 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { Section } from "../../components/landing-ui/Section";
+import useCavos from "@/hooks/useCavos";
+import { useRouter } from "next/navigation";
+import { Check, Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  validateSignupForm,
+  type SignupFormData,
+  getErrorMessage,
+} from "@/lib/utils";
+import toast from "react-hot-toast";
+
+export default function SignupPage() {
+  const router = useRouter();
+  const [formData, setFormData] = useState<SignupFormData>({
+    email: "",
+    password: "",
+    confirmPassword: "",
+  });
+  const { cavosAuth } = useCavos();
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isSigningUp, setIsSigningUp] = useState(false);
+  const [signupStatus, setSignupStatus] = useState<
+    "idle" | "pending" | "success"
+  >("idle");
+  const [errors, setErrors] = useState<{ [key: string]: string }>({});
+
+  const validateForm = () => {
+    const validation = validateSignupForm(formData);
+    setErrors(validation.errors);
+    return validation.success;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!validateForm()) return;
+
+    setIsSigningUp(true);
+    setSignupStatus("pending");
+
+    try {
+      const result = await cavosAuth.signUp(
+        formData.email,
+        formData.password,
+        process.env.NEXT_PUBLIC_CAVOS_ORG_SECRET!
+      );
+
+      if (result.success) {
+        setSignupStatus("success");
+        setTimeout(() => router.push("/login"), 1500);
+      } else {
+        toast.error(
+          result.error || result.message || "Signup failed. Please try again."
+        );
+        setSignupStatus("idle");
+      }
+    } catch (err: any) {
+      toast.error(getErrorMessage(err, "Signup failed. Please try again."));
+      setSignupStatus("idle");
+    } finally {
+      setIsSigningUp(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-background via-background to-accent/10 relative overflow-hidden">
+      {/* Floating Elements */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-20 left-10 w-2 h-2 bg-primary rounded-full animate-bounce delay-300"></div>
+        <div className="absolute top-40 right-20 w-3 h-3 bg-accent rounded-full animate-bounce delay-700"></div>
+        <div className="absolute bottom-40 left-20 w-2 h-2 bg-primary rounded-full animate-bounce delay-1000"></div>
+        <div className="absolute bottom-20 right-10 w-3 h-3 bg-accent rounded-full animate-bounce delay-500"></div>
+      </div>
+
+      {/* Header */}
+      <header className="relative z-10 bg-white/95 backdrop-blur-md border-b border-gray-200/50">
+        <div className="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16">
+            <Link href="/" className="flex items-center space-x-2 group">
+              <div className="flex items-center space-x-1 flex-shrink-0">
+                <h1 className="text-xl font-bold text-black">Evenly</h1>
+              </div>
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      {/* Login Form */}
+      <Section className="relative z-[100] flex items-center justify-center min-h-[calc(100vh-4rem)]">
+        <div className="w-full max-w-lg">
+          <div className="bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl p-10 border border-white/20 relative overflow-hidden">
+            {/* Header */}
+            <div className="relative z-10 text-center mb-8">
+              <h2 className="text-4xl font-bold mb-3 bg-gradient-to-r from-background to-accent bg-clip-text text-transparent">
+                Create Account
+              </h2>
+              <p className="text-gray-600 font-sans text-lg">
+                {signupStatus === "idle" &&
+                  "Sign up to get started with evenly."}
+                {signupStatus === "pending" && "Creating your account..."}
+                {signupStatus === "success" && "Account created successfully!"}
+              </p>
+            </div>
+
+            <div className="py-4">
+              {signupStatus === "idle" && (
+                <form onSubmit={handleSubmit} className="space-y-4 z-10">
+                  {/* Email Field */}
+                  <div>
+                    <label className="block text-sm font-medium text-black mb-2">
+                      Email Address
+                    </label>
+                    <div className="relative">
+                      <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-black/40" />
+                      <input
+                        type="email"
+                        value={formData.email}
+                        onChange={(e) =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            email: e.target.value,
+                          }))
+                        }
+                        placeholder="Enter your email"
+                        className={`w-full pl-10 pr-4 py-3 bg-white border rounded-xl text-black placeholder-black/40 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 ${
+                          errors.email ? "border-red-500" : "border-black/20"
+                        }`}
+                      />
+                    </div>
+                    {errors.email && (
+                      <p className="text-red-500 text-sm mt-1">
+                        {errors.email}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Password Field */}
+                  <div>
+                    <label className="block text-sm font-medium text-black mb-2">
+                      Password
+                    </label>
+                    <div className="relative">
+                      <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-black/40" />
+                      <input
+                        type={showPassword ? "text" : "password"}
+                        value={formData.password}
+                        onChange={(e) =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            password: e.target.value,
+                          }))
+                        }
+                        placeholder="Create a password"
+                        className={`w-full pl-10 pr-12 py-3 bg-white border rounded-xl text-black placeholder-black/40 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 ${
+                          errors.password ? "border-red-500" : "border-black/20"
+                        }`}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-3 top-1/2 transform -translate-y-1/2 text-black/40 hover:text-black/60"
+                      >
+                        {showPassword ? (
+                          <EyeOff className="w-4 h-4" />
+                        ) : (
+                          <Eye className="w-4 h-4" />
+                        )}
+                      </button>
+                    </div>
+                    {errors.password && (
+                      <p className="text-red-500 text-sm mt-1">
+                        {errors.password}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Confirm Password Field */}
+                  <div>
+                    <label className="block text-sm font-medium text-black mb-2">
+                      Confirm Password
+                    </label>
+                    <div className="relative">
+                      <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-black/40" />
+                      <input
+                        type={showConfirmPassword ? "text" : "password"}
+                        value={formData.confirmPassword}
+                        onChange={(e) =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            confirmPassword: e.target.value,
+                          }))
+                        }
+                        placeholder="Confirm your password"
+                        className={`w-full pl-10 pr-12 py-3 bg-white border rounded-xl text-black placeholder-black/40 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 ${
+                          errors.confirmPassword
+                            ? "border-red-500"
+                            : "border-black/20"
+                        }`}
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setShowConfirmPassword(!showConfirmPassword)
+                        }
+                        className="absolute right-3 top-1/2 transform -translate-y-1/2 text-black/40 hover:text-black/60"
+                      >
+                        {showConfirmPassword ? (
+                          <EyeOff className="w-4 h-4" />
+                        ) : (
+                          <Eye className="w-4 h-4" />
+                        )}
+                      </button>
+                    </div>
+                    {errors.confirmPassword && (
+                      <p className="text-red-500 text-sm mt-1">
+                        {errors.confirmPassword}
+                      </p>
+                    )}
+                  </div>
+
+                  <Button
+                    type="submit"
+                    disabled={isSigningUp}
+                    className="w-full"
+                  >
+                    {isSigningUp ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        Creating Account...
+                      </>
+                    ) : (
+                      "Create Account"
+                    )}
+                  </Button>
+
+                  {signupStatus === "idle" && (
+                    <div className="">
+                      <div className="bg-red-50 border border-red-200 rounded-xl p-4">
+                        <h4 className="font-medium text-black text-sm mb-2">
+                          Powered by Cavos
+                        </h4>
+                        <p className="text-black/60 text-sm">
+                          Cavos will create a Starknet account and bind it to
+                          your email and password. You'll have full control over
+                          your funds and can access them anytime.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Login Link */}
+                  <div className="text-center mt-4">
+                    <p className="text-sm text-black/60">
+                      Already have an account?{" "}
+                      <a
+                        href="/login"
+                        className="text-primary hover:text-accent transition-colors duration-200 font-medium"
+                        onClick={() => {
+                          router.push("/login");
+                        }}
+                      >
+                        Sign in
+                      </a>
+                    </p>
+                  </div>
+                </form>
+              )}
+
+              {signupStatus === "pending" && (
+                <div className="text-center py-12">
+                  <div className="w-16 h-16 bg-red-50 border border-red-200 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Loader2 className="w-8 h-8 text-primary animate-spin" />
+                  </div>
+                  <h3 className="text-lg font-semibold text-black mb-2">
+                    Creating your account...
+                  </h3>
+                </div>
+              )}
+
+              {signupStatus === "success" && (
+                <div className="text-center py-12">
+                  <div className="w-16 h-16 bg-red-50 border border-red-200 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Check className="w-8 h-8 text-primary" />
+                  </div>
+                  <h3 className="text-lg font-semibold text-black mb-2">
+                    Account Created!
+                  </h3>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </Section>
+    </div>
+  );
+}

@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Plus, Copy, Check, RefreshCcw } from "lucide-react";
 import { useProfile } from "@/stores/profileStore";
-import { formatBalance, MOCK_USDC_CA } from "@/lib/utils";
+import { formatBalance, USDC_CA } from "@/lib/utils";
 import { useContractRead } from "@/hooks/useBlockchain";
 import { ERC20_ABI } from "@/abi/erc20_abi";
 import AddFundsModal from "@/components/AddFundsModal";
@@ -27,7 +27,7 @@ export function BalanceCard({ onCreateGroup }: BalanceCardProps) {
     refetch: refetchBalance,
     isLoading: isLoadingBalance,
     isFetching: isFetchingBalance,
-  } = useContractRead(MOCK_USDC_CA, ERC20_ABI, "balance_of", [address]);
+  } = useContractRead(USDC_CA, ERC20_ABI, "balance_of", [address]);
 
   const formatAddress = (address: string) => {
     return `${address.slice(0, 6)}...${address.slice(-4)}`;

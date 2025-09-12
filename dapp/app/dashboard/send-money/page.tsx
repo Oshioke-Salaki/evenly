@@ -6,7 +6,7 @@ import { ArrowLeft, Loader2 } from "lucide-react";
 import { AppHeader } from "../components/navigation/AppHeader";
 import { useProfile } from "@/stores/profileStore";
 import useCavos from "@/hooks/useCavos";
-import { MOCK_USDC_CA } from "@/lib/utils";
+import { USDC_CA } from "@/lib/utils";
 import { cairo } from "starknet";
 import { TxResult } from "@/lib/types";
 import toast from "react-hot-toast";
@@ -38,7 +38,7 @@ function SendMoneyPageContent() {
         address,
         [
           {
-            contractAddress: MOCK_USDC_CA,
+            contractAddress: USDC_CA,
             entrypoint: "transfer",
             calldata: [recipient, cairo.uint256(Number(amount) * 1000000)],
           },

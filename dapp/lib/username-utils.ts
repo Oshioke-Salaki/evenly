@@ -1,4 +1,4 @@
-import { BROKE_TOGETHER_ABI } from "@/abi/broketogether_abi";
+import { EVENLY_ABI } from "@/abi/evenly_abi";
 import { shortString } from "starknet";
 
 /**
@@ -6,16 +6,18 @@ import { shortString } from "starknet";
  * @param walletAddress - The user's wallet address
  * @returns Promise<boolean> - true if username exists, false otherwise
  */
-export async function hasUsernameSetup(walletAddress: string): Promise<boolean> {
+export async function hasUsernameSetup(
+  walletAddress: string
+): Promise<boolean> {
   try {
     // TODO: Replace with actual contract call when ready
     // For now, simulate checking if username exists
-    // const username = await contractRead(BROKE_TOGETHER_ABI, "get_username_by_address", [walletAddress]);
+    // const username = await contractRead(EVENLY_ABI, "get_username_by_address", [walletAddress]);
     // return username && username !== "0x0";
-    
+
     // Simulate API delay
-    await new Promise(resolve => setTimeout(resolve, 500));
-    
+    await new Promise((resolve) => setTimeout(resolve, 500));
+
     // For demo purposes, return false to always show username setup
     // In production, this would check the actual contract state
     return false;
@@ -30,23 +32,29 @@ export async function hasUsernameSetup(walletAddress: string): Promise<boolean> 
  * @param username - The username to validate
  * @returns object with isValid boolean and error message if invalid
  */
-export function validateUsername(username: string): { isValid: boolean; error?: string } {
+export function validateUsername(username: string): {
+  isValid: boolean;
+  error?: string;
+} {
   if (!username) {
     return { isValid: false, error: "Username is required" };
   }
-  
+
   if (username.length < 3) {
     return { isValid: false, error: "Username must be at least 3 characters" };
   }
-  
+
   if (username.length > 20) {
     return { isValid: false, error: "Username must be 20 characters or less" };
   }
-  
+
   if (!/^[a-zA-Z0-9_]+$/.test(username)) {
-    return { isValid: false, error: "Username can only contain letters, numbers, and underscores" };
+    return {
+      isValid: false,
+      error: "Username can only contain letters, numbers, and underscores",
+    };
   }
-  
+
   return { isValid: true };
 }
 
@@ -57,7 +65,7 @@ export function validateUsername(username: string): { isValid: boolean; error?: 
  */
 export function formatUsername(username: string | undefined): string {
   if (!username) return "Unknown";
-  
+
   try {
     // Try to decode if it's a short string from contract
     if (username.startsWith("0x")) {

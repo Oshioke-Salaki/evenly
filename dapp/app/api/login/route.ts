@@ -14,7 +14,7 @@ export async function POST(request: NextRequest) {
     }
 
     const APP_ID = "app-3b35b8860b9ef249f74b13b1254f761b";
-    const cavosAuth = new CavosAuth("sepolia", APP_ID);
+    const cavosAuth = new CavosAuth("mainnet", APP_ID);
 
     // Call Cavos authentication
     const result = await cavosAuth.signIn(

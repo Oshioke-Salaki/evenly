@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Smile, Loader2 } from "lucide-react";
 import { AppHeader } from "../components/navigation/AppHeader";
 import useCavos from "@/hooks/useCavos";
-import { BROKE_TOGETHER_CA } from "@/lib/utils";
+import { EVENLY_CA } from "@/lib/utils";
 import { byteArray } from "starknet";
 import { useProfile } from "@/stores/profileStore";
 import toast from "react-hot-toast";
@@ -52,7 +52,7 @@ function CreateGroupPageContent() {
         address,
         [
           {
-            contractAddress: BROKE_TOGETHER_CA,
+            contractAddress: EVENLY_CA,
             entrypoint: "create_group",
             calldata: [
               formData.name,
@@ -83,17 +83,17 @@ function CreateGroupPageContent() {
   };
 
   const handleBack = () => {
-    router.back();
+    router.push("/dashboard");
   };
 
   return (
     <div className="min-h-screen bg-gray-50">
       <AppHeader title="Create Group" onBack={handleBack} />
 
-      <main className="px-10 py-6 mx-4 lg:max-w-xl lg:mx-auto bg-white rounded-2xl lg:p-10 shadow-sm lg:mt-6">
+      <main className="px-5 py-4 mx-4 lg:max-w-xl lg:mx-auto bg-white rounded-2xl lg:p-10 shadow-sm mt-6">
         <div className="space-y-5">
           <div className="text-center">
-            <p className="text-black/60 mt-2">
+            <p className="text-black/60 mt-2 text-sm">
               Set up a new expense sharing group with your friends.
             </p>
           </div>
@@ -106,10 +106,12 @@ function CreateGroupPageContent() {
               <input
                 type="text"
                 value={formData.name}
-                onChange={(e) =>
-                  setFormData((prev) => ({ ...prev, name: e.target.value }))
-                }
+                onChange={(e) => {
+                  const value = e.target.value.slice(0, 31);
+                  setFormData((prev) => ({ ...prev, name: value }));
+                }}
                 placeholder="e.g., Weekend Trip, Dinner Club..."
+                maxLength={31}
                 className="w-full bg-white border border-black/20 rounded-xl px-4 py-2 lg:py-3 text-black placeholder-black/40 focus:outline-none focus:ring-2 focus:ring-[#B3DE01] focus:border-transparent transition-all duration-200"
                 required
               />
@@ -137,42 +139,18 @@ function CreateGroupPageContent() {
               </div>
             </div>
 
-            {/* <div>
-              <label className="block text-sm font-medium text-black mb-2">
-                Invite Members (Optional)
-              </label>
-              <div className="relative">
-                <Users className="absolute left-3 top-3 w-4 h-4 text-black/40" />
-                <textarea
-                  value={formData.members}
-                  onChange={(e) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      members: e.target.value,
-                    }))
-                  }
-                  placeholder="Enter email addresses separated by commas..."
-                  rows={3}
-                  className="w-full bg-white border border-black/20 rounded-xl px-4 py-3 pl-10 text-black placeholder-black/40 focus:outline-none focus:ring-2 focus:ring-[#B3DE01] focus:border-transparent transition-all duration-200 resize-none"
-                />
-              </div>
-              <p className="text-xs text-black/50 mt-1">
-                You can add members later from the group settings
-              </p>
-            </div> */}
-
             <div className="flex space-x-3 pt-4">
               <button
                 type="button"
                 onClick={handleBack}
-                className="flex-1 px-3 lg:px-6 py-3 border border-gray-200 rounded-xl text-gray-700 font-medium text-sm hover:bg-gray-50 transition-colors h-fit"
+                className="flex-1 px-3 lg:px-6 py-3 border border-gray-200 rounded-xl text-gray-700 font-medium text-xs lg:text-sm hover:bg-gray-50 transition-colors h-fit"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={!formData.name.trim() || isSubmitting}
-                className="flex-1 px-2 py-3 bg-black text-white rounded-xl font-medium hover:bg-gray-800 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center space-x-2 text-sm shrink-0"
+                className="flex-1 px-2 py-3 bg-black text-white rounded-xl font-medium hover:bg-gray-800 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center space-x-2 text-xs lg:text-sm shrink-0"
               >
                 {isSubmitting ? (
                   <>

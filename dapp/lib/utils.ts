@@ -19,11 +19,11 @@ export const formatBalance = (amount: number | bigint) => {
   }).format(Math.abs(numAmount));
 };
 
-export const BROKE_TOGETHER_CA =
-  "0x073d5fedd3ef7cfdba4aa1cb639e7174d12fd38e6b0339e0d4fc241f25f7eb15";
+export const EVENLY_CA =
+  "0x03be49ae12862b95b0a3e751aa2fdd76c72c193b9a40926a45f3f67cfe4de619";
 
-export const MOCK_USDC_CA =
-  "0x05ce50f20396d8aa6c1c8638bbfee5a5cae5fcec5b4192a774e45ca814fb508c";
+export const USDC_CA =
+  "0x053c91253bc9682c04929ca02ed00b3e423f6710d2ee7e0d5ebb06f3ecf368a8";
 
 // For converting Hex to contract address
 export function bigIntToHex(value: bigint): `0x${string}` {
@@ -291,6 +291,3 @@ export function formatBigIntAsFixed(raw: bigint): string {
 
   return Number(`${integerPart}.${fractionStr}`).toFixed(2);
 }
-
-
-

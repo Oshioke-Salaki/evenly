@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useProfile } from "@/stores/profileStore";
 import { User, Check, X, Loader2 } from "lucide-react";
 import useCavos from "@/hooks/useCavos";
-import { BROKE_TOGETHER_CA, checkUsernameStatus } from "@/lib/utils";
+import { EVENLY_CA, checkUsernameStatus } from "@/lib/utils";
 import toast from "react-hot-toast";
 import { TxResult } from "@/lib/types";
 
@@ -52,7 +52,7 @@ export default function UsernameSetupPage() {
 
     try {
       const call = {
-        contractAddress: BROKE_TOGETHER_CA,
+        contractAddress: EVENLY_CA,
         entrypoint: "register_username",
         calldata: [username.toLowerCase()],
       };
