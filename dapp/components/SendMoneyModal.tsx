@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Modal, ModalContent } from "@/components/ui/modal";
 import useCavos from "@/hooks/useCavos";
 import { useProfile } from "@/stores/profileStore";
-import { BROKE_TOGETHER_CA, MOCK_USDC_CA } from "@/lib/utils";
+import { EVENLY_CA, USDC_CA } from "@/lib/utils";
 import { cairo } from "starknet";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
@@ -46,7 +46,7 @@ export default function SendMoneyModal({
         address,
         [
           {
-            contractAddress: MOCK_USDC_CA,
+            contractAddress: USDC_CA,
             entrypoint: "transfer",
             calldata: [recipient, cairo.uint256(Number(amount) * 1000000)],
           },

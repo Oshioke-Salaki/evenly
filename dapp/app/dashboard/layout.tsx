@@ -32,7 +32,7 @@ export default function MobileAppLayout({
         {isDesktop && (
           <div className="hidden lg:block w-64 bg-white border-r border-gray-200 min-h-screen lg:max-h-[100vh] lg:h-[100vh]">
             <div className="p-6">
-              <h2 className="text-xl font-bold text-gray-900 mb-8">PayPals</h2>
+              <h2 className="text-xl font-bold text-gray-900 mb-8">Evenly</h2>
               <BottomNav variant="sidebar" />
             </div>
           </div>

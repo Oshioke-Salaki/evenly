@@ -11,15 +11,11 @@ export function middleware(request: NextRequest) {
 
   const accessToken = request.cookies.get("accessToken")?.value;
 
+  console.log(accessToken, "accessToken");
 
-  console.log(accessToken, "accessToken")
-
-
-  if (!accessToken) {
-    return NextResponse.redirect(new URL("/login", request.url));
-  }
-
-  
+  // if (!accessToken) {
+  //   return NextResponse.redirect(new URL("/login", request.url));
+  // }
 
   // Token is valid, continue to the requested route
   return NextResponse.next();

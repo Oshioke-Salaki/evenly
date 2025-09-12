@@ -1,5 +1,5 @@
-import { BROKE_TOGETHER_ABI } from "@/abi/broketogether_abi";
-import { BROKE_TOGETHER_CA } from "@/lib/utils";
+import { EVENLY_ABI } from "@/abi/evenly_abi";
+import { EVENLY_CA } from "@/lib/utils";
 import { useReadContract } from "@starknet-react/core";
 import { Abi, Contract, RpcProvider } from "starknet";
 
@@ -37,11 +37,7 @@ export async function readContractRaw(
   });
 
   // Instantiate contract
-  const contract = new Contract(
-    BROKE_TOGETHER_ABI,
-    BROKE_TOGETHER_CA,
-    provider
-  );
+  const contract = new Contract(EVENLY_ABI, EVENLY_CA, provider);
 
   // Dynamically call the function
   if (typeof contract[functionName] !== "function") {

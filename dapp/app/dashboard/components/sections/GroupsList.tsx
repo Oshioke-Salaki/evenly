@@ -1,6 +1,6 @@
 "use client";
 
-import { Users, ArrowRight, Plus } from "lucide-react";
+import { Users, ArrowRight, Plus, RefreshCcw } from "lucide-react";
 import { useUserGroups } from "@/hooks/useUserGroups";
 import { useProfile } from "@/stores/profileStore";
 import { useRouter } from "next/navigation";
@@ -64,8 +64,8 @@ export function GroupsList({
   );
 
   return (
-    <div className="bg-white mx-4 rounded-3xl p-6 mb-4">
-      <div className="flex items-center justify-end mb-6 gap-x-4 text-sm">
+    <div className="bg-white mx-4 rounded-3xl p-4 lg:p-6 mb-4">
+      <div className="flex items-center justify-end mb-4 lg:mb-6 gap-x-2 lg:gap-x-4 text-xs lg:text-sm">
         {showCreate && (
           <Link
             href="/dashboard/create-group"
@@ -75,12 +75,22 @@ export function GroupsList({
           </Link>
         )}
         {!all && (
-          <Link
-            href="/dashboard/groups"
-            className="py-2 bg-black rounded-lg text-white px-5"
-          >
-            View all groups
-          </Link>
+          <>
+            <button
+              className="border  border-[#d7d7d7] text-black py-2 px-5 rounded-xl font-medium transition-all duration-200 hover:scale-105 flex items-center justify-center space-x-2 disabled:opacity-60 disabled:cursor-not-allowed"
+              disabled={isFetchingUserGroups || isLoadingUserGroups}
+              onClick={() => refetchUserGroups()}
+            >
+              <RefreshCcw className="lg:w-4 w-3 h-3 lg:h-4" />
+              <span>Refresh</span>
+            </button>
+            <Link
+              href="/dashboard/groups"
+              className="py-2 bg-black rounded-lg text-white px-5"
+            >
+              View all groups
+            </Link>
+          </>
         )}
       </div>
 
@@ -109,7 +119,7 @@ export function GroupsList({
                 <div
                   key={group.group_id || index}
                   onClick={() => handleGroupClick(group.group_id)}
-                  className="flex items-center space-x-4 py-3 hover:bg-gray-50 rounded-xl transition-colors cursor-pointer"
+                  className="flex items-center space-x-4 py-2 lg:py-3 hover:bg-gray-50 rounded-xl transition-colors cursor-pointer px-3 lg:px-5"
                 >
                   <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl bg-gray-50 border border-gray-200">
                     {groupEmoji}
@@ -153,6 +163,20 @@ export function GroupsList({
           </div>
         )}
       </div>
+
+      {!all &&
+        groupsData.length > 3 &&
+        !isFetchingUserGroups &&
+        !isLoadingUserGroups && (
+          <div className="mt-3 pt-2 border-t border-gray-100">
+            <button
+              onClick={() => router.push(`/dashboard/groups/`)}
+              className="w-full text-center text-sm text-gray-600 hover:text-gray-800 transition-colors"
+            >
+              +{groupsData.length - 3} more groups
+            </button>
+          </div>
+        )}
     </div>
   );
 }

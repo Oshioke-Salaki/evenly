@@ -6,7 +6,7 @@ import { Loader2 } from "lucide-react";
 import { AppHeader } from "../../../components/navigation/AppHeader";
 import { useProfile } from "@/stores/profileStore";
 import useCavos from "@/hooks/useCavos";
-import { BROKE_TOGETHER_CA } from "@/lib/utils";
+import { EVENLY_CA } from "@/lib/utils";
 import { byteArray, cairo } from "starknet";
 import { readContractRaw } from "@/hooks/useBlockchain";
 import { formatStarknetAddress } from "@/lib/utils";
@@ -152,7 +152,7 @@ function AddBillPageContent() {
         address,
         [
           {
-            contractAddress: BROKE_TOGETHER_CA,
+            contractAddress: EVENLY_CA,
             entrypoint: "add_expense",
             calldata: [
               cairo.uint256(Number(groupId)),

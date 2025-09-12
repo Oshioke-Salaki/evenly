@@ -1,7 +1,7 @@
 "use client";
 import React, { useCallback } from "react";
 
-import { sepolia, mainnet, Chain } from "@starknet-react/chains";
+import { mainnet, Chain } from "@starknet-react/chains";
 import { StarknetConfig, voyager, jsonRpcProvider } from "@starknet-react/core";
 
 export function StarknetProvider({ children }: { children: React.ReactNode }) {
@@ -14,11 +14,7 @@ export function StarknetProvider({ children }: { children: React.ReactNode }) {
   const provider = jsonRpcProvider({ rpc });
 
   return (
-    <StarknetConfig
-      chains={[mainnet, sepolia]}
-      provider={provider}
-      explorer={voyager}
-    >
+    <StarknetConfig chains={[mainnet]} provider={provider} explorer={voyager}>
       {children}
     </StarknetConfig>
   );

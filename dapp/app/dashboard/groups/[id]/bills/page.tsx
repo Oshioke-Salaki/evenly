@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { readContractRaw, useContractRead } from "@/hooks/useBlockchain";
-import { BROKE_TOGETHER_ABI } from "@/abi/broketogether_abi";
+import { EVENLY_ABI } from "@/abi/evenly_abi";
 import {
-  BROKE_TOGETHER_CA,
+  EVENLY_CA,
   formatBigIntAsFixed,
   formatI129Balance,
   formatStarknetAddress,
@@ -40,15 +40,15 @@ export default function GroupBillsPage() {
 
   // Contract reads
   const { data: group_members_addresses } = useContractRead(
-    BROKE_TOGETHER_CA,
-    BROKE_TOGETHER_ABI,
+    EVENLY_CA,
+    EVENLY_ABI,
     "get_group_members",
     group_id ? [group_id] : undefined
   );
 
   const { data: group_bills } = useContractRead(
-    BROKE_TOGETHER_CA,
-    BROKE_TOGETHER_ABI,
+    EVENLY_CA,
+    EVENLY_ABI,
     "get_group_expenses",
     group_id ? [cairo.uint256(Number(group_id))] : undefined
   );

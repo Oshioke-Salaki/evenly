@@ -1,8 +1,8 @@
-import { Header } from './(marketing)/landing/components/Header';
-import { Hero } from './(marketing)/landing/components/Hero';
-import { WhatWeDo } from './(marketing)/landing/components/WhatWeDo';
-import { HowItWorks } from './(marketing)/landing/components/HowItWorks';
-import { Footer } from './(marketing)/landing/components/Footer';
+import { Header } from "./components/landing-ui/Header";
+import { Hero } from "./components/landing-ui/Hero";
+import { WhatWeDo } from "./components/landing-ui/WhatWeDo";
+import { HowItWorks } from "./components/landing-ui/HowItWorks";
+import { Footer } from "./components/landing-ui/Footer";
 
 export default function Home() {
   return (

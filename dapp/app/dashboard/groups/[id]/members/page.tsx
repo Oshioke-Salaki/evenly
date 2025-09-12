@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { readContractRaw, useContractRead } from "@/hooks/useBlockchain";
-import { BROKE_TOGETHER_ABI } from "@/abi/broketogether_abi";
+import { EVENLY_ABI } from "@/abi/evenly_abi";
 import {
-  BROKE_TOGETHER_CA,
+  EVENLY_CA,
   formatI129Balance,
   formatStarknetAddress,
 } from "@/lib/utils";
@@ -13,7 +13,7 @@ import { cairo, shortString } from "starknet";
 import { useProfile } from "@/stores/profileStore";
 import { AppHeader } from "@/app/dashboard/components/navigation/AppHeader";
 import { Users, User, UserPlus } from "lucide-react";
-import AddFriendModal from "@/app/dashboard-v1/components/AddFriendModal";
+import AddFriendModal from "@/app/dashboard/components/ui/AddFriendModal";
 
 interface GroupMember {
   username: string;
@@ -36,8 +36,8 @@ export default function GroupMembersPage() {
 
   // Contract reads
   const { data: group_members_addresses } = useContractRead(
-    BROKE_TOGETHER_CA,
-    BROKE_TOGETHER_ABI,
+    EVENLY_CA,
+    EVENLY_ABI,
     "get_group_members",
     group_id ? [group_id] : undefined
   );
@@ -113,20 +113,6 @@ export default function GroupMembersPage() {
 
   const handleBack = () => {
     router.back();
-  };
-
-  const handleMemberAdded = () => {
-    // Refresh the members list after adding a new member
-    fetchMembers();
-  };
-
-  const formatBalance = (
-    balance: { mag: bigint; sign: boolean } | undefined
-  ) => {
-    if (!balance) return "$0.00";
-    const amount = Number(balance.mag) / 1e6; // Assuming 6 decimal places
-    const sign = balance.sign ? 1 : -1;
-    return `$${(amount * sign).toFixed(2)}`;
   };
 
   const getBalanceColor = (

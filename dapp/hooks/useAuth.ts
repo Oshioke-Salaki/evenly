@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { getBalanceOf } from "cavos-service-sdk";
 import { useProfile } from "@/stores/profileStore";
-import { MOCK_USDC_CA } from "@/lib/utils";
+import { USDC_CA } from "@/lib/utils";
 
 export const useAuth = () => {
   const { user, setBalance, clearBalance } = useProfile();
@@ -14,7 +14,7 @@ export const useAuth = () => {
       // TODO: Change to USDC
       const bal = await getBalanceOf(
         user.wallet_address,
-        MOCK_USDC_CA,
+        USDC_CA,
         "6",
         process.env.NEXT_PUBLIC_CAVOS_ORG_SECRET!
       );

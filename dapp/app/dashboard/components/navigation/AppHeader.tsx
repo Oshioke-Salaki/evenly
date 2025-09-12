@@ -9,7 +9,7 @@ interface AppHeaderProps {
   onBack?: () => void;
 }
 
-export function AppHeader({ title = "PayPals", onBack }: AppHeaderProps) {
+export function AppHeader({ title = "evenly", onBack }: AppHeaderProps) {
   const { user } = useProfile();
 
   return (

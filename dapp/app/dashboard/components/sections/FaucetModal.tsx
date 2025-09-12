@@ -6,7 +6,7 @@ import useCavos from "@/hooks/useCavos";
 import { useProfile } from "@/stores/profileStore";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
-import { MOCK_USDC_CA } from "@/lib/utils";
+import { USDC_CA } from "@/lib/utils";
 import { TxResult } from "@/lib/types";
 import { cairo } from "starknet";
 import { BottomSheet } from "../ui/BottomSheet";
@@ -46,7 +46,7 @@ export function FaucetModal({ isOpen, onClose }: FaucetModalProps) {
 
     try {
       const call = {
-        contractAddress: MOCK_USDC_CA,
+        contractAddress: USDC_CA,
         entrypoint: "faucet",
         calldata: [cairo.uint256(20000000)],
       };
