@@ -1,13 +1,13 @@
-# Paypals
+# Evenly
 
 Splitting bills, not friendships.
 
-**Paypals** is the easiest way for friends to **split bills without stress**.  
-Instead of sending your wallet address 10 times (and hoping people pay 😭), Paypals tracks shared bills and lets everyone clear their balance in one go.
+**Evenly** is the easiest way for friends to **split bills without stress**.  
+Instead of sending your wallet address 10 times (and hoping people pay 😭), evenly tracks shared bills and lets everyone clear their balance in one go.
 
 ---
 
-## ✨ Why Paypals?
+## ✨ Why Evenly?
 
 - **One link to rule them all** – No more dropping wallet addresses in group chats.
 - **Transparent tracking** – Everyone sees what they owe in real-time.
